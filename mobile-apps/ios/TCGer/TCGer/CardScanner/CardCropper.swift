@@ -547,11 +547,30 @@ nonisolated struct CardCropper {
         )
     }
 
+    static func imageWithExteriorPadding(_ image: CGImage, observation: VNRectangleObservation) -> CIImage {
+        let imageSize = CGSize(width: image.width, height: image.height)
+        var ciImage = CIImage(cgImage: image)
+        let corners = [observation.topLeft, observation.topRight, observation.bottomRight, observation.bottomLeft]
+        if corners.contains(where: { $0.x < 0 || $0.x > 1 || $0.y < 0 || $0.y > 1 }) {
+            // Partial-card server quads preserve their exterior corners. Use a
+            // finite opaque black canvas so perspective correction pads the
+            // unseen card pixels instead of clamping edges or emitting alpha.
+            let pixelCorners = corners.map { CGPoint(x: $0.x * imageSize.width, y: $0.y * imageSize.height) }
+            let left = min(0, pixelCorners.map(\.x).min() ?? 0)
+            let bottom = min(0, pixelCorners.map(\.y).min() ?? 0)
+            let right = max(imageSize.width, pixelCorners.map(\.x).max() ?? imageSize.width)
+            let top = max(imageSize.height, pixelCorners.map(\.y).max() ?? imageSize.height)
+            let extent = CGRect(x: left, y: bottom, width: right - left, height: top - bottom)
+            let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 1)).cropped(to: extent)
+            ciImage = ciImage.composited(over: black).cropped(to: extent)
+        }
+        return ciImage
+    }
+
     func makeNormalizedCrop(from image: CGImage, observation: VNRectangleObservation) -> CGImage? {
         let imageSize = CGSize(width: image.width, height: image.height)
-        let ciImage = CIImage(cgImage: image)
         let perspectiveFilter = CIFilter.perspectiveCorrection()
-        perspectiveFilter.inputImage = ciImage
+        perspectiveFilter.inputImage = Self.imageWithExteriorPadding(image, observation: observation)
         perspectiveFilter.topLeft = convert(observation.topLeft, in: imageSize)
         perspectiveFilter.topRight = convert(observation.topRight, in: imageSize)
         perspectiveFilter.bottomLeft = convert(observation.bottomLeft, in: imageSize)

@@ -87,6 +87,13 @@ import com.ahmadjalil.tcger.data.backup.*
 import java.util.UUID
 import java.time.Instant
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -352,6 +359,37 @@ class DefaultTCGerRepository(
         remote = { api, auth -> api.discoverCards(auth, tcg, count.coerceIn(1, 24)).cards.map(CardDto::toDomain) },
     )
 
+    override suspend fun scannerGeometry(
+        jpeg: ByteArray, width: Int, height: Int,
+        options: com.ahmadjalil.tcger.data.scanner.ScannerSessionOptions, source: String,
+    ): com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry? {
+        val settings = preferencesStore.current()
+        if (!options.outlineMode.permitsUpload(settings.dataSourceMode, settings.isSignedIn, options.recognitionEngine, source)) return null
+        require(jpeg.isNotEmpty() && jpeg.size <= com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry.MAX_BYTES)
+        require(width in 1..24_000 && height in 1..24_000 && width.toLong() * height <= com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry.MAX_PIXELS)
+        return coroutineScope {
+            val requestScope = this
+            // Observe all session changes, including A -> B -> A. A response
+            // cannot survive logout/reconfiguration even if credentials recur.
+            val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+                preferencesStore.preferences.first {
+                    it.dataSourceMode != settings.dataSourceMode || it.serverUrl != settings.serverUrl || it.authToken != settings.authToken
+                }
+                requestScope.cancel(CancellationException("Scanner session changed"))
+            }
+            try {
+                val geometry = com.ahmadjalil.tcger.data.remote.ScannerGeometryTransport.fetch(
+                    remoteFactory.create(settings.serverUrl), "Bearer ${settings.authToken}", jpeg, width, height)
+                ensureActive()
+                val current = preferencesStore.current()
+                if (current.dataSourceMode != settings.dataSourceMode || current.serverUrl != settings.serverUrl || current.authToken != settings.authToken) {
+                    throw CancellationException("Scanner session changed")
+                }
+                geometry?.validated(width, height)
+            } finally { watcher.cancel() }
+        }
+    }
+
     override suspend fun scanCard(imageBytes: ByteArray, tcg: String, options: CardScanOptions): CardScanResult {
         require(imageBytes.isNotEmpty()) { "Capture or choose a card image first" }
         val settings = preferencesStore.current()
@@ -492,6 +530,11 @@ class DefaultTCGerRepository(
         null -> Unit
         }
 
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val activeSettings = preferencesStore.current()
+        if (activeSettings.dataSourceMode != settings.dataSourceMode || activeSettings.serverUrl != settings.serverUrl || activeSettings.authToken != settings.authToken) {
+            throw CancellationException("Scanner session changed")
+        }
         if (options.engine != CardScanEngine.ON_DEVICE_OCR && settings.dataSourceMode == DataSourceMode.SERVER && settings.isSignedIn) {
             runCatching {
                 val mediaType = "image/jpeg".toMediaType()

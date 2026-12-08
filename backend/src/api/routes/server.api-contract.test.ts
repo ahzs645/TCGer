@@ -16,6 +16,10 @@ vi.mock("../../modules/sealed/sealed.service", () => ({ createSealedOpening: vi.
 vi.mock("../../utils/upload", () => ({ uploadImages: { single: () => (_req: unknown, _res: unknown, next: () => void) => next(), array: () => (_req: unknown, _res: unknown, next: () => void) => next() } }));
 vi.mock("../../modules/cards/cards.service", () => ({ searchAllCardsWithStatus: vi.fn() }));
 vi.mock("../../modules/adapters/adapter-registry", () => ({ adapterRegistry: {} }));
+vi.mock("../../modules/card-scan/card-geometry.service", async importOriginal => ({
+  ...await importOriginal<typeof import("../../modules/card-scan/card-geometry.service")>(),
+  cardGeometryService: { availability: vi.fn(), infer: vi.fn() },
+}));
 import { getUserBinders, createBinder, updateBinder, deleteBinder, addCardToBinder, updateCardInBinder, removeCardFromBinder, removeCopyFromBinder } from "../../modules/collections/collections.service";
 import { searchAllCardsWithStatus } from "../../modules/cards/cards.service";
 import { createSealedOpening } from "../../modules/sealed/sealed.service";
@@ -26,6 +30,9 @@ import { collectionsRouter } from "./collections.router";
 import { backupsRouter } from "./backups.router";
 import { cardsRouter } from "./cards.router";
 import { errorHandler } from "../middleware/error-handler";
+import { requireAuth } from "../middleware/auth";
+import { cardGeometryRouter } from "./card-geometry.router";
+import { cardGeometryService, CardGeometryServiceError } from "../../modules/card-scan/card-geometry.service";
 
 let server: Server | undefined;
 afterEach(async () => {
@@ -37,6 +44,11 @@ afterEach(async () => {
 
 for (const interaction of contracts.interactions as any[]) {
   test(`[api:${interaction.id}] express provider`, async () => {
+    vi.mocked(cardGeometryService.availability).mockResolvedValue(interaction.response.body as never);
+    vi.mocked(cardGeometryService.infer).mockImplementation(async () => {
+      if (interaction.state === "geometry-unavailable") throw new CardGeometryServiceError(503, interaction.response.body.message);
+      return interaction.response.body as never;
+    });
     // Services are isolated here; Convex tests below verify real persistence.
     vi.mocked(getUserBinders).mockResolvedValue(interaction.response.body as never);
     vi.mocked(createBinder).mockImplementation(async (_user, input) => ({
@@ -102,6 +114,7 @@ for (const interaction of contracts.interactions as any[]) {
     app.use("/backups", backupsRouter);
     app.use("/collections", interaction.operation === "commitIntake" ? convexCollectionsRouter : collectionsRouter);
     app.use("/finance", convexFinanceRouter);
+    app.use("/cards/scan/geometry", requireAuth, cardGeometryRouter);
     app.use("/cards", cardsRouter);
     app.use("/sealed", sealedRouter);
     app.use(errorHandler);
@@ -109,10 +122,18 @@ for (const interaction of contracts.interactions as any[]) {
     const address = server!.address() as { port: number };
     const url = new URL(interaction.request.path, `http://127.0.0.1:${address.port}`);
     for (const [key, value] of Object.entries(interaction.request.query ?? {})) url.searchParams.set(key, String(value));
+    let body: BodyInit | undefined = interaction.request.body === undefined ? undefined : JSON.stringify(interaction.request.body);
+    const headers = { ...interaction.request.headers };
+    if (interaction.request.multipart) {
+      const form = new FormData();
+      const image = interaction.request.multipart.image;
+      form.append("image", new Blob([Buffer.from(image.base64, "base64")], { type: image.contentType }), image.filename);
+      body = form;
+    } else if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(url, {
       method: interaction.request.method,
-      headers: { ...interaction.request.headers, "Content-Type": "application/json" },
-      body: interaction.request.body === undefined ? undefined : JSON.stringify(interaction.request.body),
+      headers,
+      body,
     });
     expect(response.status).toBe(interaction.response.status);
     if (response.status !== 204) expect(response.headers.get("content-type")).toContain("application/json");
@@ -126,6 +147,15 @@ for (const interaction of contracts.interactions as any[]) {
       expect(removeCardFromBinder).not.toHaveBeenCalled();
       expect(removeCopyFromBinder).not.toHaveBeenCalled();
       expect(createSealedOpening).not.toHaveBeenCalled();
+      expect(cardGeometryService.availability).not.toHaveBeenCalled();
+      expect(cardGeometryService.infer).not.toHaveBeenCalled();
+    } else if (interaction.operation === "getCardGeometryAvailability") {
+      expect(cardGeometryService.availability).toHaveBeenCalledOnce();
+    } else if (interaction.operation === "refineCardGeometry") {
+      expect(cardGeometryService.infer).toHaveBeenCalledWith(
+        Buffer.from(interaction.request.multipart.image.base64, "base64"),
+        "application/octet-stream", expect.any(AbortSignal),
+      );
     } else if (interaction.operation === "createBinder") {
       expect(createBinder).toHaveBeenCalledWith("contract-user", expect.objectContaining(interaction.request.body));
     } else if (interaction.operation === "listBinders") {

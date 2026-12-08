@@ -56,6 +56,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
     case scannerCapturePhoto = "scanner.capture.photo"
     case scannerCaptureBulkPhoto = "scanner.capture.bulkPhoto"
     case scannerCaptureAutomatic = "scanner.capture.automatic"
+    case scannerGeometryYoloCardstream = "scanner.geometry.yoloCardstream"
     case scannerCaptureBinderPage = "scanner.capture.binderPage"
     case scannerModePokemon = "scanner.mode.pokemon"
     case scannerModeYugioh = "scanner.mode.yugioh"
@@ -177,6 +178,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .scannerCapturePhoto,
         .scannerCaptureBulkPhoto,
         .scannerCaptureAutomatic,
+        .scannerGeometryYoloCardstream,
         .scannerCaptureBinderPage,
         .scannerModePokemon,
         .scannerModeYugioh,
@@ -294,6 +296,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .scannerCapturePhoto: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerCaptureBulkPhoto: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerCaptureAutomatic: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift"),
+        .scannerGeometryYoloCardstream: ParityFeatureSupport(status: .implemented, limitation: "Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and Local Only remain local. Requires a running geometry service.", modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift"),
         .scannerCaptureBinderPage: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/BinderPageScanner.swift"),
         .scannerModePokemon: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"),
         .scannerModeYugioh: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"),

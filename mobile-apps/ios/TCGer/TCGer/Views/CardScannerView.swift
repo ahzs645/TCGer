@@ -248,6 +248,7 @@ struct CardScannerView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             viewModel.setApplicationActive(phase == .active)
         }
+        .onDisappear { viewModel.cancelFinalCapture() }
         .onAppear {
             viewModel.setAutomaticallyPresentsResults(shouldPresentResults)
             viewModel.updateEnvironment(environmentStore, prepareCamera: cameraEnabled)
@@ -508,6 +509,27 @@ struct CardScannerView: View {
             ) {
                 gameControl
             }
+
+            VStack(alignment: .leading, spacing: 4) {
+                if viewModel.serverOutlinesAvailableForSession {
+                    Picker("Card outlines", selection: $viewModel.outlineMode) {
+                        ForEach(ScannerOutlineMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .disabled(isProcessingPhoto)
+                } else {
+                    Text("Local Outlines").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                }
+                Text(viewModel.outlineStatus ?? (viewModel.serverOutlinesAvailableForSession && viewModel.outlineMode == .serverPrecision
+                    ? "Captured photos go to your server for precise card outlines. Live preview stays on this device."
+                    : "Card outlines stay on this device. Local Only and demos never use server outlines."))
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+            .padding(8)
+            .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
 
             if devModeRecordingEnabled {
                 devModeRecordingBadge
@@ -1247,7 +1269,7 @@ struct CardScannerView: View {
             viewModel.errorMessage = "The bundled scanner demo fixtures are unavailable."
             return
         }
-        Task { await viewModel.scanCurrentCaptureMode(image: image) }
+        Task { await viewModel.scanCurrentCaptureMode(image: image, isDemo: true) }
     }
 
     private func presentPhotoPicker(_ mode: ScannerPhotoPickerMode) {

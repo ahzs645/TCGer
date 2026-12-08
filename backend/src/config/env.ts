@@ -31,6 +31,12 @@ const envSchema = z.object({
   CARD_SCAN_EMBEDDING_MODEL_PATH: z.string().optional(),
   CARD_SCAN_EMBEDDING_INDEX_PATH: z.string().optional(),
   CARD_SCAN_EMBEDDING_META_PATH: z.string().optional(),
+  CARD_GEOMETRY_URL: z.preprocess(
+    (value) => typeof value === 'string' && !value.trim() ? undefined : value,
+    z.string().url().optional(),
+  ),
+  CARD_GEOMETRY_SERVICE_TOKEN: optionalSecretEnv,
+  CARD_GEOMETRY_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(45_000),
   CARD_SCAN_CATALOG_TOTAL_MAGIC: z.coerce.number().int().nonnegative().optional(),
   CARD_SCAN_CATALOG_TOTAL_POKEMON: z.coerce.number().int().nonnegative().optional(),
   CARD_SCAN_CATALOG_TOTAL_YUGIOH: z.coerce.number().int().nonnegative().optional(),

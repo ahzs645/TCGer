@@ -1,6 +1,7 @@
 // @tcger-feature {"id":"packOpening.save.collection","platform":"web","status":"implemented","modes":["server"],"requires":["authenticated-server","atomic-intake"]}
 // @tcger-feature {"id":"packOpening.save.sealedLedger","platform":"web","status":"implemented","modes":["server"],"requires":["authenticated-server","atomic-intake"]}
 // @tcger-feature {"id":"scanner.engine.serverEmbedding","platform":"web","status":"implemented","modes":["server"],"requires":["authenticated-server"]}
+// @tcger-feature {"id":"scanner.geometry.yoloCardstream","platform":"web","status":"implemented","modes":["server"],"requires":["authenticated-server","precision-geometry-service"]}
 // @tcger-feature {"id":"scanner.options.torch","platform":"web","status":"implemented","requires":["camera-torch"]}
 // @tcger-feature {"id":"scanner.results.autoOpen","platform":"web","status":"implemented"}
 // @tcger-feature {"id":"scanner.results.priceMode","platform":"web","status":"implemented","modes":["demo","server"],"requires":["pricing-provider"]}
@@ -44,7 +45,10 @@ import {
   getSealedInventory,
   type SealedInventoryResponse,
 } from "@/lib/api/sealed";
-import { capturePrivateSession } from "@/lib/private-session";
+import {
+  capturePrivateSession,
+  subscribePrivateSession,
+} from "@/lib/private-session";
 import {
   loadIntakeDraft,
   prepareIntakeDraft,
@@ -58,11 +62,26 @@ import { POKEMON_FINISH_CATALOG } from "@/lib/pokemon-variants";
 import { getGameDefinitionOrDefault, type BinderPage } from "@tcg/api-types";
 import { saveBinderPage, getBinderPages } from "@/lib/api/binder-pages";
 import { scanCardImageApi, type CardScanMatch } from "@/lib/api/scan";
+import { cardGeometryClient } from "@/lib/api/card-geometry";
 import { useVideoScanData } from "./use-video-scan-data";
 import type { ScanFilter } from "./video-scan-types";
 import type { VideoQuad } from "@/lib/scan/scan-types";
 import { recognizeCrop } from "@/lib/scan/recognize-crop";
 import { warpCanvasFromQuad } from "@/lib/scan/quad-warp";
+import { warpCaptureCanvas } from "@/lib/scan/capture-warp";
+import {
+  scannerInDemo,
+  useCaptureProcessing,
+  useGeometryAvailability,
+} from "@/lib/scan/use-capture-processing";
+import {
+  CaptureCancelledError,
+  CaptureGeneration,
+  quadArea,
+  resolveCaptureGeometry,
+  type CaptureRequest,
+  type ScannerEngine,
+} from "@/lib/scan/capture-geometry";
 import { detectCards, ensureYoloModel } from "@/lib/scan/yolo-detector";
 import {
   gridQuads,
@@ -133,6 +152,8 @@ export function ScannerWorkbench() {
   const stream = useRef<MediaStream | null>(null);
   const working = useRef(false);
   const cameraGeneration = useRef(0);
+  const captureGeneration = useRef(new CaptureGeneration());
+  const mounted = useRef(true);
   const consensus = useRef(new ScanConsensus());
   const [camera, setCamera] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
@@ -140,9 +161,15 @@ export function ScannerWorkbench() {
   const [automatic, setAutomatic] = useState(false);
   const [autoOpen, setAutoOpen] = useState(true);
   const [filter, setFilter] = useState<ScanFilter>("pokemon");
-  const [engine, setEngine] = useState<"local" | "embedding" | "phash">(
-    "local",
-  );
+  const { engine, chooseEngine, demo, connected } = useCaptureProcessing(token);
+  const geometryService = useGeometryAvailability(token, connected);
+  const geometryAvailable = geometryService.available;
+  const [geometryNotice, setGeometryNotice] = useState("");
+  const [geometryPending, setGeometryPending] = useState(false);
+  useEffect(() => {
+    captureGeneration.current.invalidate();
+    consensus.current.nextCard();
+  }, [engine, filter, token, demo]);
   const [debug, setDebug] = useState(false);
   const [developer, setDeveloper] = useState(false);
   const activations = useRef(0);
@@ -244,17 +271,19 @@ export function ScannerWorkbench() {
     setRecording(false);
   }, [draftKey]);
   async function reviewSavedPage() {
+    const request = beginCapture();
     const page = savedPages.find((page) => page.id === savedPageId);
     if (!page?.imageUrl)
       throw new Error(
         "This saved page has no photo. Choose its page number and upload a replacement photo.",
       );
-    const response = await fetch(page.imageUrl);
+    const response = await fetch(page.imageUrl, { signal: request.signal });
     if (!response.ok) throw new Error("Could not load the saved page photo");
     const photo = await response.blob();
     const bitmap = await createImageBitmap(photo);
     const { width, height } = bitmap;
     bitmap.close();
+    request.assertCurrent();
     const regions: ScanRegion[] = page.placements.map((placement) => ({
       id: `${page.id}:${placement.slotIndex}`,
       quad: [
@@ -284,6 +313,9 @@ export function ScannerWorkbench() {
       included: true,
     }));
     setPhoto(photo);
+    setGeometryNotice(
+      "Saved corners restored. Recognize this crop preserves your adjustments.",
+    );
     setDimensions({ width, height });
     setPageNumber(page.pageNumber);
     setRegions(regions);
@@ -316,14 +348,26 @@ export function ScannerWorkbench() {
     },
     [sourceUrl],
   );
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    const captures = captureGeneration.current;
+    const cameraRevision = cameraGeneration;
+    const unsubscribe = subscribePrivateSession(() => {
+      captureGeneration.current.invalidate();
       cameraGeneration.current++;
+      consensus.current.nextCard();
+      setAutomatic(false);
+      setGeometryNotice("");
+    });
+    return () => {
+      mounted.current = false;
+      unsubscribe();
+      captures.invalidate();
+      cameraRevision.current++;
       stream.current?.getTracks().forEach((track) => track.stop());
       stream.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
   useEffect(() => {
     if (camera && video.current) video.current.srcObject = stream.current;
   }, [camera]);
@@ -350,6 +394,7 @@ export function ScannerWorkbench() {
   }, [token]);
   useEffect(() => {
     let cancelled = false;
+    captureGeneration.current.invalidate();
     setHydrated(false);
     hydratedOwner.current = null;
     const { db, table } = sessionTable();
@@ -357,6 +402,7 @@ export function ScannerWorkbench() {
       .get(draftKey)
       .then((draft) => {
         if (cancelled) return;
+        captureGeneration.current.invalidate();
         setRegions(draft?.regions ?? []);
         setSession(draft?.session ?? []);
         setPhoto(draft?.photo ?? null);
@@ -406,17 +452,25 @@ export function ScannerWorkbench() {
     working.current = true;
     setBusy(true);
     setError("");
+    const origin = capturePrivateSession();
     try {
       await action();
     } catch (e) {
-      setError(errorText(e));
-      setAutomatic(false);
+      if (
+        mounted.current &&
+        origin.current() &&
+        !(e instanceof CaptureCancelledError)
+      ) {
+        setError(errorText(e));
+        setAutomatic(false);
+      }
     } finally {
       working.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }, []);
   function stopCamera() {
+    captureGeneration.current.invalidate();
     cameraGeneration.current++;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
@@ -447,7 +501,7 @@ export function ScannerWorkbench() {
     setCamera(true);
     // Warm-up is useful, but must not keep camera controls busy. An early
     // capture awaits the same cached model/index loaders through matches().
-    if (warmStart && engine === "local") {
+    if (warmStart && (engine === "local" || engine === "precision")) {
       setStatus("Camera ready · Preparing scanner…");
       void (async () => {
         const indexes = await ensureEmbeddingIndexes(filter);
@@ -501,12 +555,27 @@ export function ScannerWorkbench() {
     bitmap.close();
     return result;
   }
-  async function recognize(crop: HTMLCanvasElement) {
-    if (engine === "local") {
+  function beginCapture(): CaptureRequest {
+    const origin = capturePrivateSession(token);
+    const wasDemo = scannerInDemo(token);
+    return captureGeneration.current.begin(
+      () =>
+        mounted.current && origin.current() && scannerInDemo(token) === wasDemo,
+    );
+  }
+  async function recognize(
+    crop: HTMLCanvasElement,
+    request?: CaptureRequest,
+    preview = false,
+  ) {
+    request?.assertCurrent();
+    if (engine === "local" || engine === "precision" || preview || demo) {
       const indexes = await ensureEmbeddingIndexes(filter);
+      request?.assertCurrent();
       if (!indexes.length)
         throw new Error("No recognition package is available for this game.");
       const candidates = await recognizeCrop(crop, indexes);
+      request?.assertCurrent();
       const best = candidates[0];
       return {
         candidates,
@@ -515,14 +584,18 @@ export function ScannerWorkbench() {
       };
     }
     if (!token) throw new Error("Sign in to use server recognition.");
+    const blob = await toBlob(crop);
+    request?.assertCurrent();
     const result = await scanCardImageApi({
       token,
-      file: new File([await toBlob(crop)], "card.jpg", { type: "image/jpeg" }),
+      file: new File([blob], "card.jpg", { type: "image/jpeg" }),
       tcg: filter,
       scanEngine: engine,
       saveDebugCapture: debug,
       captureSource: "web-workbench",
+      signal: request?.signal,
     });
+    request?.assertCurrent();
     return {
       candidates: result.candidates,
       accepted:
@@ -532,19 +605,24 @@ export function ScannerWorkbench() {
           : result.match,
     };
   }
-  async function matches(crop: HTMLCanvasElement) {
+  async function matches(
+    crop: HTMLCanvasElement,
+    request?: CaptureRequest,
+    preview = false,
+  ) {
     const started = performance.now();
-    const result = await recognize(crop);
+    const result = await recognize(crop, request, preview);
     if (recording) {
       const attempt: RecordedAttempt = {
         id: crypto.randomUUID(),
         at: new Date().toISOString(),
-        engine,
+        engine: preview ? "local-preview" : engine,
         elapsedMs: performance.now() - started,
         accepted: result.accepted,
         candidates: result.candidates,
         crop: saveAttemptImages ? await toBlob(crop) : undefined,
       };
+      request?.assertCurrent();
       setAttempts((previous) => [...previous, attempt].slice(-500));
     }
     return result;
@@ -558,35 +636,94 @@ export function ScannerWorkbench() {
     if (autoOpen) setDetail(card);
   }
   async function capture(page: boolean) {
+    const request = beginCapture();
     const source = frame();
     setAutomatic(false);
-    setPhoto(await toBlob(source));
+    const blob = await toBlob(source);
+    request.assertCurrent();
+    setPhoto(blob);
     setDimensions({ width: source.width, height: source.height });
-    await prepare(source, page);
+    setRegions([]);
+    setActive(null);
+    await prepare(source, page, request);
   }
-  async function prepare(source: HTMLCanvasElement, page: boolean) {
-    let quads: VideoQuad[];
-    if (page) {
-      setStatus("Finding cards on the page…");
-      await ensureYoloModel();
-      const detected = await detectCards(source);
-      quads = detected
-        .sort(
-          (a, b) =>
-            Math.round(a.cy / (source.height / rows)) -
-              Math.round(b.cy / (source.height / rows)) || a.cx - b.cx,
-        )
-        .slice(0, 100)
-        .map((item) => item.quad);
-      if (!quads.length) {
-        setStatus(
-          "No card boundaries found. Adjust the grid corners before recognizing.",
-        );
-        quads = gridQuads(source.width, source.height, rows, columns);
+  async function geometryFor(
+    source: HTMLCanvasElement,
+    request: CaptureRequest,
+    local: () => Promise<VideoQuad[]>,
+  ) {
+    return resolveCaptureGeometry({
+      engine,
+      connected,
+      demo,
+      available: geometryAvailable,
+      width: source.width,
+      height: source.height,
+      request,
+      server: async () => {
+        setGeometryPending(true);
+        try {
+          const image = await toBlob(source);
+          request.assertCurrent();
+          return await cardGeometryClient.detect({
+            token: token!,
+            image,
+            signal: request.signal,
+          });
+        } finally {
+          if (mounted.current) setGeometryPending(false);
+        }
+      },
+      local,
+    });
+  }
+  async function prepare(
+    source: HTMLCanvasElement,
+    page: boolean,
+    request = beginCapture(),
+  ) {
+    request.assertCurrent();
+    setStatus(
+      engine !== "local" && connected && geometryAvailable
+        ? "Finding precise card outlines on the server…"
+        : "Preparing the on-device card outline…",
+    );
+    let manual = !page;
+    const geometry = await geometryFor(source, request, async () => {
+      if (page) {
+        try {
+          await ensureYoloModel();
+          request.assertCurrent();
+          const detected = await detectCards(source);
+          request.assertCurrent();
+          if (detected.length)
+            return detected.slice(0, 100).map((item) => item.quad);
+        } catch {
+          request.assertCurrent();
+        }
+        manual = true;
       }
-    } else {
-      quads = gridQuads(source.width, source.height, 1, 1);
-    }
+      return gridQuads(
+        source.width,
+        source.height,
+        page ? rows : 1,
+        page ? columns : 1,
+      );
+    });
+    request.assertCurrent();
+    const center = (quad: VideoQuad, axis: "x" | "y") =>
+      quad.reduce((sum, p) => sum + p[axis], 0) / 4;
+    const quads = page
+      ? geometry.quads.sort(
+          (a, b) =>
+            Math.round(center(a, "y") / (source.height / rows)) -
+              Math.round(center(b, "y") / (source.height / rows)) ||
+            center(a, "x") - center(b, "x"),
+        )
+      : geometry.quads.sort((a, b) => quadArea(b) - quadArea(a)).slice(0, 1);
+    setGeometryNotice(
+      `${geometry.notice}${geometry.provider === "local" && manual ? " Manual grid shown: move its corners to the card edges." : ""}${!page && geometry.quads.length > 1 ? " Multiple cards were found; the largest is selected. Use Detect page to review all cards." : ""}`,
+    );
     const next = quads.map((quad) => ({
       id: crypto.randomUUID(),
       quad,
@@ -597,13 +734,28 @@ export function ScannerWorkbench() {
     }));
     setRegions(next);
     setActive(next[0]?.id ?? null);
-    if (!page) await recognizeRegions(source, next);
+    if (!page) await recognizeRegions(source, next, request);
+    else setStatus("Review the card outlines, then choose Recognize regions.");
+  }
+  async function preparePhoto(page: boolean) {
+    const request = beginCapture();
+    const source = await fromPhoto();
+    request.assertCurrent();
+    await prepare(source, page, request);
+  }
+  async function recognizePhoto(targets: ScanRegion[]) {
+    const request = beginCapture();
+    const source = await fromPhoto();
+    request.assertCurrent();
+    await recognizeRegions(source, targets, request);
   }
   async function recognizeRegions(
     source: HTMLCanvasElement,
     targets: ScanRegion[],
+    request: CaptureRequest,
   ) {
     for (const region of targets) {
+      request.assertCurrent();
       if (!region.included) continue;
       if (!validQuad(region.quad))
         throw new Error(
@@ -612,7 +764,11 @@ export function ScannerWorkbench() {
       setStatus(
         `Recognizing card ${targets.indexOf(region) + 1} of ${targets.length}…`,
       );
-      const result = await matches(warpCanvasFromQuad(source, region.quad));
+      const result = await matches(
+        warpCaptureCanvas(source, region.quad),
+        request,
+      );
+      request.assertCurrent();
       setRegions((previous) =>
         previous.map((item) =>
           item.id === region.id
@@ -629,16 +785,20 @@ export function ScannerWorkbench() {
         ),
       );
     }
+    request.assertCurrent();
     setStatus("Review each card and choose its exact printing before adding.");
   }
   const automaticStep = useRef<() => Promise<void>>(async () => {});
   automaticStep.current = async () => {
     if (!camera || !automatic || working.current) return;
     await run(async () => {
+      const request = beginCapture();
       const generation = cameraGeneration.current;
       const source = frame();
       await ensureYoloModel();
+      request.assertCurrent();
       const detections = await detectCards(source);
+      request.assertCurrent();
       if (detections.length !== 1) {
         consensus.current.observe(null);
         setStatus("Show one card, fully in frame.");
@@ -657,10 +817,68 @@ export function ScannerWorkbench() {
         consensus.current.observe(null);
         return;
       }
-      const { accepted } = await matches(warpCanvasFromQuad(source, quad));
+      // Preview consensus stays local. Only the stable final frame reaches the service.
+      const { accepted } = await matches(
+        warpCanvasFromQuad(source, quad),
+        request,
+        true,
+      );
       if (generation !== cameraGeneration.current) return;
       if (consensus.current.observe(accepted)) {
-        addToSession(accepted!);
+        setStatus("Card held steady. Checking its final outline…");
+        const geometry = await geometryFor(source, request, async () => [quad]);
+        request.assertCurrent();
+        setGeometryNotice(geometry.notice);
+        if (geometry.quads.length !== 1) {
+          const photo = await toBlob(source);
+          request.assertCurrent();
+          setAutomatic(false);
+          setPhoto(photo);
+          setDimensions({ width: source.width, height: source.height });
+          const next = geometry.quads.map((quad) => ({
+            id: crypto.randomUUID(),
+            quad,
+            candidates: [],
+            selected: 0,
+            confirmed: false,
+            included: true,
+          }));
+          setRegions(next);
+          setActive(next[0]?.id ?? null);
+          setStatus(
+            "More than one card was found in the final capture. Review its outlines before adding.",
+          );
+          return;
+        }
+        const final = await matches(
+          warpCaptureCanvas(source, geometry.quads[0]),
+          request,
+        );
+        request.assertCurrent();
+        if (!final.accepted || key(final.accepted) !== key(accepted!)) {
+          const photo = await toBlob(source);
+          request.assertCurrent();
+          setAutomatic(false);
+          setPhoto(photo);
+          setDimensions({ width: source.width, height: source.height });
+          const id = crypto.randomUUID();
+          setRegions([
+            {
+              id,
+              quad: geometry.quads[0],
+              candidates: final.candidates,
+              selected: 0,
+              confirmed: false,
+              included: true,
+            },
+          ]);
+          setActive(id);
+          setStatus(
+            "The final crop needs review. Check its corners, printed orientation and exact printing.",
+          );
+          return;
+        }
+        addToSession(final.accepted);
         setStatus(
           "Card added to session. Remove it from view before showing the next card.",
         );
@@ -673,7 +891,16 @@ export function ScannerWorkbench() {
     return () => clearInterval(timer);
   }, [automatic, intervalMs]);
   const selected = regions.find((item) => item.id === active);
-  const patch = (id: string, update: Partial<ScanRegion>) =>
+  const patch = (id: string, update: Partial<ScanRegion>) => {
+    if (update.quad || update.candidates || update.selected !== undefined) {
+      captureGeneration.current.invalidate();
+      if (update.quad) {
+        setGeometryNotice(
+          "Your adjusted corners are in use. Recognize this crop preserves them.",
+        );
+        setStatus("Corners changed. Recognize this crop to update its match.");
+      }
+    }
     setRegions((previous) =>
       previous.map((item) =>
         item.id === id
@@ -691,6 +918,7 @@ export function ScannerWorkbench() {
           : item,
       ),
     );
+  };
   const reviewed = regions.filter(
     (item) =>
       item.included &&
@@ -873,7 +1101,10 @@ export function ScannerWorkbench() {
           <select
             aria-label="Scanner game"
             value={filter}
-            onChange={(e) => setFilter(e.target.value as ScanFilter)}
+            onChange={(e) => {
+              captureGeneration.current.invalidate();
+              setFilter(e.target.value as ScanFilter);
+            }}
           >
             {["pokemon", "magic", "yugioh", "all"].map((game) => (
               <option key={game}>{game}</option>
@@ -881,16 +1112,26 @@ export function ScannerWorkbench() {
           </select>
         </label>
         <label>
-          Recognition{" "}
+          Processing{" "}
           <select
+            aria-label="Scanner processing"
             value={engine}
-            onChange={(e) => setEngine(e.target.value as typeof engine)}
+            onChange={(e) => {
+              const next = e.target.value as ScannerEngine;
+              captureGeneration.current.invalidate();
+              setAutomatic(false);
+              chooseEngine(next);
+              setGeometryNotice("");
+            }}
           >
+            <option value="precision" disabled={!connected}>
+              Precision (server)
+            </option>
             <option value="local">On this device</option>
-            <option value="embedding" disabled={!token}>
+            <option value="embedding" disabled={!connected}>
               Server embedding
             </option>
-            <option value="phash" disabled={!token}>
+            <option value="phash" disabled={!connected}>
               Server image matching
             </option>
           </select>
@@ -903,7 +1144,7 @@ export function ScannerWorkbench() {
           />{" "}
           Open card after capture
         </label>
-        {engine !== "local" && (
+        {(engine === "embedding" || engine === "phash") && connected && (
           <label>
             <input
               type="checkbox"
@@ -914,6 +1155,32 @@ export function ScannerWorkbench() {
           </label>
         )}
       </div>
+      <p className="text-sm text-muted-foreground">
+        {engine === "local" || !connected
+          ? "On this device: outlines and recognition run locally. No photo is uploaded for scanning; you can adjust card corners manually."
+          : engine === "precision"
+            ? "Precision sends each final captured photo to your connected server for card outlines. Recognition and the live preview run on this device."
+            : "Final photos and card crops are sent to your connected server for outlines and recognition. The live preview runs on this device."}
+      </p>
+      {engine !== "local" && connected && (
+        <div className="flex items-center gap-2 text-sm">
+          <span>
+            {geometryService.checking
+              ? "Checking precision outlines…"
+              : geometryAvailable
+                ? "Precision outlines ready."
+                : "Precision outlines unavailable. Captures use on-device or manual corners."}
+          </span>
+          {!geometryAvailable && (
+            <Button
+              disabled={geometryService.checking || busy}
+              onClick={geometryService.retry}
+            >
+              Check again
+            </Button>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={busy && !camera}
@@ -939,6 +1206,7 @@ export function ScannerWorkbench() {
               type="checkbox"
               checked={automatic}
               onChange={(e) => {
+                captureGeneration.current.invalidate();
                 setAutomatic(e.target.checked);
                 consensus.current.nextCard();
               }}
@@ -972,6 +1240,8 @@ export function ScannerWorkbench() {
               e.target.value = "";
               if (file)
                 void run(async () => {
+                  const request = beginCapture();
+                  setAutomatic(false);
                   const bitmap = await createImageBitmap(file);
                   const source = document.createElement("canvas");
                   const scale = Math.min(
@@ -984,15 +1254,40 @@ export function ScannerWorkbench() {
                     .getContext("2d")!
                     .drawImage(bitmap, 0, 0, source.width, source.height);
                   bitmap.close();
-                  setPhoto(await toBlob(source));
+                  const photo = await toBlob(source);
+                  request.assertCurrent();
+                  setPhoto(photo);
                   setDimensions({ width: source.width, height: source.height });
                   setRegions([]);
-                  setStatus("Choose Detect page, Grid, or Single card below.");
+                  setActive(null);
+                  setGeometryNotice("");
+                  if (engine !== "local" && connected)
+                    await prepare(source, true, request);
+                  else
+                    setStatus(
+                      "Choose Detect page, Grid, or Single card below.",
+                    );
                 });
             }}
           />
         </label>
       </div>
+      {geometryPending && (
+        <Button
+          onClick={() => {
+            captureGeneration.current.invalidate();
+            setAutomatic(false);
+            setGeometryNotice(
+              "Precision request cancelled. Adjust the existing corners or choose a manual grid.",
+            );
+            setStatus(
+              "Capture cancelled. Choose Detect page or Single card to try again.",
+            );
+          }}
+        >
+          Cancel outline request
+        </Button>
+      )}
       {camera && (
         <video
           className="max-h-96 w-full rounded-lg bg-black"
@@ -1010,22 +1305,26 @@ export function ScannerWorkbench() {
       <p role="status" className="text-sm text-muted-foreground">
         {status}
       </p>
+      {geometryNotice && (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="capture-geometry-status"
+        >
+          {geometryNotice}
+        </p>
+      )}
       {photo && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               disabled={busy}
-              onClick={() =>
-                void run(async () => prepare(await fromPhoto(), true))
-              }
+              onClick={() => void run(() => preparePhoto(true))}
             >
               Detect page
             </Button>
             <Button
               disabled={busy}
-              onClick={() =>
-                void run(async () => prepare(await fromPhoto(), false))
-              }
+              onClick={() => void run(() => preparePhoto(false))}
             >
               Single card
             </Button>
@@ -1062,6 +1361,7 @@ export function ScannerWorkbench() {
             <Button
               disabled={busy}
               onClick={() => {
+                captureGeneration.current.invalidate();
                 const next = gridQuads(
                   dimensions.width,
                   dimensions.height,
@@ -1077,17 +1377,16 @@ export function ScannerWorkbench() {
                 }));
                 setRegions(next);
                 setActive(next[0]?.id ?? null);
+                setGeometryNotice(
+                  "Manual grid in use. Adjust its corners before recognizing; no photo was sent for this grid.",
+                );
               }}
             >
               Use grid
             </Button>
             <Button
               disabled={busy || !regions.length}
-              onClick={() =>
-                void run(async () =>
-                  recognizeRegions(await fromPhoto(), regions),
-                )
-              }
+              onClick={() => void run(() => recognizePhoto(regions))}
             >
               Recognize regions
             </Button>
@@ -1234,13 +1533,26 @@ export function ScannerWorkbench() {
               </div>
               <Button
                 disabled={busy}
-                onClick={() =>
-                  void run(async () =>
-                    recognizeRegions(await fromPhoto(), [selected]),
-                  )
-                }
+                onClick={() => void run(() => recognizePhoto([selected]))}
               >
                 Recognize this crop
+              </Button>
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  patch(selected.id, {
+                    quad: [
+                      selected.quad[3],
+                      selected.quad[0],
+                      selected.quad[1],
+                      selected.quad[2],
+                    ],
+                    candidates: [],
+                    confirmed: false,
+                  })
+                }
+              >
+                Rotate crop 90°
               </Button>
               {selected.error && <p>{selected.error}</p>}
               <select

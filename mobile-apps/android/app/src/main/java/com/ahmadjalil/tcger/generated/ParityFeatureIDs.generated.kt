@@ -53,6 +53,7 @@ object ParityFeatureIDs {
     const val SCANNER_CAPTURE_PHOTO = "scanner.capture.photo"
     const val SCANNER_CAPTURE_BULK_PHOTO = "scanner.capture.bulkPhoto"
     const val SCANNER_CAPTURE_AUTOMATIC = "scanner.capture.automatic"
+    const val SCANNER_GEOMETRY_YOLO_CARDSTREAM = "scanner.geometry.yoloCardstream"
     const val SCANNER_CAPTURE_BINDER_PAGE = "scanner.capture.binderPage"
     const val SCANNER_MODE_POKEMON = "scanner.mode.pokemon"
     const val SCANNER_MODE_YUGIOH = "scanner.mode.yugioh"
@@ -171,6 +172,7 @@ object ParityFeatureIDs {
         SCANNER_CAPTURE_PHOTO,
         SCANNER_CAPTURE_BULK_PHOTO,
         SCANNER_CAPTURE_AUTOMATIC,
+        SCANNER_GEOMETRY_YOLO_CARDSTREAM,
         SCANNER_CAPTURE_BINDER_PAGE,
         SCANNER_MODE_POKEMON,
         SCANNER_MODE_YUGIOH,
@@ -270,6 +272,7 @@ object ParityFeatureIDs {
         SCANNER_CAPTURE_PHOTO to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_BULK_PHOTO to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_AUTOMATIC to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt"),
+        SCANNER_GEOMETRY_YOLO_CARDSTREAM to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, "Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and On-Device remain local. Requires a running geometry service.", listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt"),
         SCANNER_CAPTURE_BINDER_PAGE to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/binder/BinderPageQuadDetector.kt"),
         SCANNER_MODE_POKEMON to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_MODE_YUGIOH to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),

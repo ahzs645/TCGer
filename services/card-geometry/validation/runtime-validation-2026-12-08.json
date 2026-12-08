@@ -1,0 +1,223 @@
+{
+  "schema": "tcger-card-geometry-runtime-validation-v1",
+  "date": "2026-12-08",
+  "job": {
+    "id": "6b188357126924c4c851ae84",
+    "url": "https://huggingface.co/jobs/ahzs645/6b188357126924c4c851ae84",
+    "status": "COMPLETED",
+    "flavor": "cpu-upgrade",
+    "modelThreads": 2,
+    "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+    "codeOnlyPayloadSha256": "8fc2d00fdc1e2a9a2b6333089b20ac2119f0093d400bc9cef392b3d63dff6b2a"
+  },
+  "previousAttempts": [
+    {
+      "id": "6b1882ac126924c4c851ad8d",
+      "url": "https://huggingface.co/jobs/ahzs645/6b1882ac126924c4c851ad8d",
+      "status": "ERROR",
+      "codeOnlyPayloadSha256": "aa8a03265f5409dc5aa467189a1285cd093479f5ca9f6937a5d35ebabc38ce44",
+      "reason": "Models loaded and warmed; validation helper then assumed an optional transport-layout descriptor existed. The canonical-path evaluation release returned404 for that optional file. The helper was fixed and rerun; no model or decoding change was needed."
+    }
+  ],
+  "actualModelChecks": {
+    "byScene": {
+      "binder_page": {
+        "assignedIoUSum": 26.99434741819847,
+        "images": 3,
+        "live": 27,
+        "matchedAt095": 27,
+        "matchedAt099": 27,
+        "nonIdentityExif": 0,
+        "refined": 27,
+        "saved": 27
+      },
+      "duel_field": {
+        "assignedIoUSum": 4.997799988688207,
+        "images": 3,
+        "live": 5,
+        "matchedAt095": 5,
+        "matchedAt099": 5,
+        "nonIdentityExif": 0,
+        "refined": 4,
+        "saved": 5
+      },
+      "single_card_archive": {
+        "assignedIoUSum": 2.99946204399148,
+        "images": 3,
+        "live": 3,
+        "matchedAt095": 3,
+        "matchedAt099": 3,
+        "nonIdentityExif": 0,
+        "refined": 3,
+        "saved": 3
+      },
+      "single_handheld": {
+        "assignedIoUSum": 2.9993553671220794,
+        "images": 3,
+        "live": 3,
+        "matchedAt095": 3,
+        "matchedAt099": 3,
+        "nonIdentityExif": 0,
+        "refined": 3,
+        "saved": 3
+      },
+      "steep_playmat": {
+        "assignedIoUSum": 2.9991269569011783,
+        "images": 3,
+        "live": 3,
+        "matchedAt095": 3,
+        "matchedAt099": 3,
+        "nonIdentityExif": 0,
+        "refined": 3,
+        "saved": 3
+      }
+    },
+    "datasetRevision": "3e03b753158b602b9f4ec3bdace2de05a5b2e5f2",
+    "limitations": [
+      "Sample validates runtime equivalence, not a new full-corpus accuracy benchmark.",
+      "Stored-pixel comparison follows benchmark; HTTP additionally applies EXIF transpose.",
+      "CPU live proposals can have small numerical differences from saved GPU proposals."
+    ],
+    "liveHttpInferencePassed": true,
+    "models": {
+      "proposalSha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327",
+      "refinerSha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d"
+    },
+    "pipeline": "yolo11s-cardstream-v1",
+    "pipelineLatencyMs": {
+      "maximum": 2835.609611007385,
+      "median": 398.94157397793606,
+      "p95": 2817.8510247031227
+    },
+    "productionVsBenchmarkMaximumNormalizedCornerDifference": 0,
+    "productionVsOriginalProposalExact": true,
+    "schemaVersion": 1,
+    "selection": "up to three records per scene in manifest order, round-robin, capped at 24; no label-based selection",
+    "status": "passed",
+    "totals": {
+      "assignedIoUSum": 40.99009177490141,
+      "images": 15,
+      "live": 41,
+      "matchedAt095": 41,
+      "matchedAt099": 41,
+      "nonIdentityExif": 0,
+      "refined": 40,
+      "saved": 41
+    },
+    "versions": {
+      "Pillow": "11.1.0",
+      "fastapi": "0.165.2",
+      "numpy": "1.26.4",
+      "onnxruntime": "1.32.0",
+      "opencv-python": "4.10.0.84",
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "ultralytics": "8.4.138",
+      "uvicorn": "0.56.0"
+    }
+  },
+  "savedProposalMeanAssignedIoU": 0.9997583359732051,
+  "observedMaximumReturnedDetections": 9,
+  "observedCasesAtOrOverFinalOutputCap": 0,
+  "tensorContract": {
+    "input": {
+      "name": "input",
+      "shape": [
+        1,
+        3,
+        312,
+        312
+      ],
+      "type": "tensor(float)"
+    },
+    "outputs": [
+      {
+        "name": "dets",
+        "shape": [
+          1,
+          100,
+          4
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "labels",
+        "shape": [
+          1,
+          100,
+          2
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "masks",
+        "shape": [
+          1,
+          100,
+          78,
+          78
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  },
+  "servingAdjustmentsAfterCloudModelCheck": [
+    {
+      "change": "Accept still WebP by image/webp or octet-stream; reject animated WebP.",
+      "verification": "Final local HTTP tests exercise both accepted content types and animation rejection; these final format changes were not rerun with model inference on the cloud."
+    },
+    {
+      "change": "Retain at most100 results after shared NMS, in its stable confidence order.",
+      "verification": "Final local pipeline test produces102 distinct refinements from two proposals and verifies the strongest100. No cloud sample returned more than9, so the serving cap would not change its outputs."
+    },
+    {
+      "change": "Copy NOTICE and Cardstream license into the Docker image.",
+      "verification": "Source review only; no local Docker build claimed."
+    }
+  ],
+  "verification": {
+    "cloudUnitSuite": {
+      "run": 15,
+      "passed": 14,
+      "skipped": 1,
+      "skippedReason": "Isolated cloud payload did not include the repository-wide golden fixture. Vendored decoder SHA was checked before this skip."
+    },
+    "finalLocalUnitSuite": {
+      "command": "python -m unittest discover -s tests -v",
+      "run": 18,
+      "passed": 18,
+      "skipped": 0,
+      "includes": "Shared golden fixtures and decoder SHA; BGR/context; ROI mapping; abstention; NMS/output cap; EXIF; still/animated WebP; byte/pixel/side bounds; auth/readiness/concurrency; sanitized failures; atomic verified loader.",
+      "runtime": {
+        "python": "3.12",
+        "numpy": "2.3.5",
+        "Pillow": "13.0.0",
+        "fastapi": "0.141.1",
+        "httpx": "0.28.1"
+      }
+    },
+    "scope": "Runtime equivalence and HTTP/model-path validation only. This is not a new accuracy benchmark, Docker-image verification, or on-device app run. No images or model binaries were downloaded to the local workspace."
+  },
+  "finalSourceSha256": {
+    "app.py": "3c1c17c1835f6f8a68dbae7825d4924ca1b3a7f4bb7c59ab3f572b6e4561ff9a",
+    "card_geometry/artifacts.py": "3932cbf8064a45cd8521fe428a29a830eaec5e099dc8e0d9dcbb596d726a126b",
+    "card_geometry/models.py": "52aa112b7bbc40d4bfde745a01bc3e68fceeb6bdff5a3aee3af71259b4ee8a85",
+    "card_geometry/pipeline.py": "61f83135ff7a05228c21a93cbca23b8367ead5f465ba67e014dbc64f54444bf4",
+    "card_geometry/reference_geometry.py": "2a206ff22c0f3249010b59e555db8ad262d6a712a1e98fdd37b9888e23f5f185",
+    "card_geometry/runtime.py": "e8e31e84b579070b883f2c102054e84928aa272ced1b5bf6c4ec5cda91904700",
+    "models.json": "d7fa70db60f153f0cbfbfde6849659477bb022225c1037c272193e04c9806a06",
+    "requirements.txt": "d42d73ef7e00db39c0399642c59dd617cfc514f7d708471cbbfa93a2ffa4740a",
+    "validation/cloud_smoke.py": "3c2aa06a62a449c4d8deccb95ebc9d644387668c520f53fe0bfc9fb13483a011"
+  },
+  "modelSmokeSourceSha256": {
+    "app.py": "7c8fdc90791510eaca2d7f87de2138945cabf1f6854945549ad9ac30f34ee4f4",
+    "card_geometry/artifacts.py": "3932cbf8064a45cd8521fe428a29a830eaec5e099dc8e0d9dcbb596d726a126b",
+    "card_geometry/models.py": "52aa112b7bbc40d4bfde745a01bc3e68fceeb6bdff5a3aee3af71259b4ee8a85",
+    "card_geometry/pipeline.py": "00fc0978161f5429f71e4c4debc3e8cf2c2bc51676bd3778fca0cd9ab636f8a5",
+    "card_geometry/reference_geometry.py": "2a206ff22c0f3249010b59e555db8ad262d6a712a1e98fdd37b9888e23f5f185",
+    "card_geometry/runtime.py": "d77de268df72db70df4261daffac6266993915e68b50cdc25f0a7d07fe2fd825",
+    "models.json": "0cef6796f20267093765878836ded61f43f4e438278ddb3c62e43ea719f48407",
+    "requirements.txt": "d42d73ef7e00db39c0399642c59dd617cfc514f7d708471cbbfa93a2ffa4740a",
+    "validation/cloud_smoke.py": "79971deccb596005dc4716e705da99a45544db7a43fbb281c29bd355b159c6ad"
+  }
+}

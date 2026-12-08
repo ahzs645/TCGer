@@ -294,15 +294,17 @@ actor BinderPageScanner {
     func scan(
         image: CGImage,
         context: CardScannerContext,
-        protectedRect: CGRect? = nil
+        protectedRect: CGRect? = nil,
+        externalObservations: [VNRectangleObservation]? = nil
     ) async throws -> BinderPageScanResult {
         let start = Date()
-        let observations = try detectCardQuads(
+        let observations = try externalObservations ?? detectCardQuads(
             in: image,
             intrinsics: context.cameraIntrinsics
         )
         let croppedObservations = observations.compactMap { observation -> (VNRectangleObservation, NormalizedCrop)? in
-            guard let crop = makeNormalizedCrop(from: image, observation: observation) else {
+            guard let crop = makeNormalizedCrop(from: image, observation: observation,
+                                               normalizePortrait: externalObservations != nil) else {
                 return nil
             }
             return (observation, crop)
@@ -740,11 +742,12 @@ actor BinderPageScanner {
 
     private func makeNormalizedCrop(
         from image: CGImage,
-        observation: VNRectangleObservation
+        observation: VNRectangleObservation,
+        normalizePortrait: Bool = false
     ) -> NormalizedCrop? {
         let imageSize = CGSize(width: image.width, height: image.height)
         let filter = CIFilter.perspectiveCorrection()
-        filter.inputImage = CIImage(cgImage: image)
+        filter.inputImage = CardCropper.imageWithExteriorPadding(image, observation: observation)
         filter.topLeft = convert(observation.topLeft, in: imageSize)
         filter.topRight = convert(observation.topRight, in: imageSize)
         filter.bottomLeft = convert(observation.bottomLeft, in: imageSize)
@@ -755,6 +758,9 @@ actor BinderPageScanner {
               corrected.extent.height > 0
         else { return nil }
 
+        let rotated = normalizePortrait && corrected.extent.width > corrected.extent.height
+        if rotated { corrected = corrected.oriented(.right) }
+        corrected = corrected.transformed(by: CGAffineTransform(translationX: -corrected.extent.minX, y: -corrected.extent.minY))
         let nativePixelWidth = Int(corrected.extent.width.rounded())
         let nativePixelHeight = Int(corrected.extent.height.rounded())
 
@@ -774,7 +780,7 @@ actor BinderPageScanner {
             image: output,
             nativePixelWidth: nativePixelWidth,
             nativePixelHeight: nativePixelHeight,
-            rotationDegreesApplied: 0
+            rotationDegreesApplied: rotated ? 90 : 0
         )
     }
 

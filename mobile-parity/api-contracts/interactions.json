@@ -13,7 +13,8 @@
         "frontend/src/lib/api/search-completeness.ts",
         "frontend/src/lib/api/inventory-intake.ts",
         "frontend/src/lib/api/pricing.ts",
-        "frontend/src/lib/api/session-fetch.ts"
+        "frontend/src/lib/api/session-fetch.ts",
+        "frontend/src/lib/api/card-geometry.ts"
       ],
       "test": "frontend/src/lib/api/server.api-contract.test.ts"
     },
@@ -24,7 +25,9 @@
         "mobile-apps/ios/TCGer/TCGer/Services/CacheManager.swift",
         "mobile-apps/ios/TCGer/TCGer/Services/APIService+Sealed.swift",
         "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
-        "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift"
+        "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift",
+        "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScannerGeometry.swift",
+        "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift"
       ],
       "test": "mobile-apps/ios/TCGer/TCGerTests/ServerAPIContractTests.swift"
     },
@@ -33,7 +36,8 @@
         "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
         "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/RemoteServiceFactory.kt",
         "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ApiModels.kt",
-        "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+        "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+        "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt"
       ],
       "test": "mobile-apps/android/app/src/test/java/com/ahmadjalil/tcger/data/remote/ServerAPIContractTest.kt"
     }
@@ -51,7 +55,10 @@
         "backend/src/modules/adapters/magic-adapter.ts",
         "backend/src/api/routes/collections.convex.router.ts",
         "backend/src/api/routes/finance.convex.router.ts",
-        "backend/src/api/routes/atomic-operations.guard.ts"
+        "backend/src/api/routes/atomic-operations.guard.ts",
+        "backend/src/api/routes/card-geometry.router.ts",
+        "backend/src/modules/card-scan/card-geometry.service.ts",
+        "packages/api-types/src/card-geometry.ts"
       ],
       "test": "backend/src/api/routes/server.api-contract.test.ts",
       "limitation": "Domain services and auth-session lookup are stubbed; this verifies real routing, validation, middleware and HTTP envelopes, not Prisma persistence or live identity."
@@ -2265,6 +2272,210 @@
         }
       },
       "iosTest": "testInventorySaleForeign"
+    },
+    {
+      "id": "geometry.availability.available",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "getCardGeometryAvailability",
+      "state": "available",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "available": true,
+          "pipeline": "yolo11s-cardstream-v1"
+        }
+      },
+      "iosTest": "testGeometryAvailabilityAvailable"
+    },
+    {
+      "id": "geometry.availability.unconfigured",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "getCardGeometryAvailability",
+      "state": "unconfigured",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "available": false,
+          "pipeline": "yolo11s-cardstream-v1",
+          "reason": "not_configured"
+        }
+      },
+      "iosTest": "testGeometryAvailabilityUnconfigured"
+    },
+    {
+      "id": "geometry.availability.unauthorized",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "getCardGeometryAvailability",
+      "state": "unauthorized",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer invalid-token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "UNAUTHORIZED",
+          "message": "Not authenticated"
+        }
+      },
+      "iosTest": "testGeometryAvailabilityUnauthorized"
+    },
+    {
+      "id": "geometry.refine.success",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "refineCardGeometry",
+      "state": "geometry",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer contract-token"
+        },
+        "multipart": {
+          "image": {
+            "filename": "capture.jpg",
+            "contentType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAOCAIAAACZwRr8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFUlEQVQYlWN49+U3HsQwKv1lkAULANjvkOwmT0sAAAAAAElFTkSuQmCC"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "schemaVersion": 1,
+          "pipeline": "yolo11s-cardstream-v1",
+          "image": {
+            "width": 10,
+            "height": 14
+          },
+          "detections": [
+            {
+              "id": "card-0",
+              "confidence": 0.96,
+              "quad": [
+                {
+                  "x": -0.05,
+                  "y": 0.1
+                },
+                {
+                  "x": 0.9,
+                  "y": 0.1
+                },
+                {
+                  "x": 0.9,
+                  "y": 0.95
+                },
+                {
+                  "x": -0.05,
+                  "y": 0.95
+                }
+              ]
+            }
+          ],
+          "timings": {
+            "proposalMs": 24,
+            "refinementMs": 18,
+            "totalMs": 42
+          },
+          "models": {
+            "proposalSha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327",
+            "refinerSha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d"
+          },
+          "printedOrientationKnown": false
+        }
+      },
+      "iosTest": "testGeometryRefineSuccess"
+    },
+    {
+      "id": "geometry.refine.unavailable",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "refineCardGeometry",
+      "state": "geometry-unavailable",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer contract-token"
+        },
+        "multipart": {
+          "image": {
+            "filename": "capture.jpg",
+            "contentType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAOCAIAAACZwRr8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFUlEQVQYlWN49+U3HsQwKv1lkAULANjvkOwmT0sAAAAAAElFTkSuQmCC"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "body": {
+          "error": "GEOMETRY_UNAVAILABLE",
+          "message": "Precision outlines are unavailable. Use local scanning or try again shortly."
+        }
+      },
+      "iosTest": "testGeometryRefineUnavailable"
+    },
+    {
+      "id": "geometry.refine.unauthorized",
+      "featureId": "scanner.geometry.yoloCardstream",
+      "operation": "refineCardGeometry",
+      "state": "unauthorized",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/cards/scan/geometry",
+        "headers": {
+          "Authorization": "Bearer invalid-token"
+        },
+        "multipart": {
+          "image": {
+            "filename": "capture.jpg",
+            "contentType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAOCAIAAACZwRr8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFUlEQVQYlWN49+U3HsQwKv1lkAULANjvkOwmT0sAAAAAAElFTkSuQmCC"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "UNAUTHORIZED",
+          "message": "Not authenticated"
+        }
+      },
+      "iosTest": "testGeometryRefineUnauthorized"
     }
   ]
 }

@@ -26,7 +26,7 @@ export function validateContracts(registry, definitions, { checkFiles = true } =
   check(Array.isArray(registry.interactions) && registry.interactions.length > 0, "API interactions required");
   const ids = new Set();
   const iosTests = new Set();
-  const operations = { deletePhysicalCopy: ["DELETE", "/collections/contract-binder/copies/contract-copy"], commitIntake: ["POST", "/collections/contract-binder/intake"], recordSale: ["POST", "/finance/sales"], listBinders: ["GET", "/collections"], createBinder: ["POST", "/collections"], searchCards: ["GET", "/cards/search/all"], updateBinder: ["PATCH", "/collections/contract-binder"], deleteBinder: ["DELETE", "/collections/contract-binder"], importBackup: ["POST", "/backups"], addCopy: ["POST", "/collections/contract-binder/cards"], updateCopy: ["PATCH", "/collections/contract-binder/cards/contract-copy"], removeCopy: ["DELETE", "/collections/contract-binder/cards/contract-copy"], openSealed: ["POST", "/sealed/inventory/contract-inventory/open"] };
+  const operations = { getCardGeometryAvailability: ["GET", "/cards/scan/geometry"], refineCardGeometry: ["POST", "/cards/scan/geometry"], deletePhysicalCopy: ["DELETE", "/collections/contract-binder/copies/contract-copy"], commitIntake: ["POST", "/collections/contract-binder/intake"], recordSale: ["POST", "/finance/sales"], listBinders: ["GET", "/collections"], createBinder: ["POST", "/collections"], searchCards: ["GET", "/cards/search/all"], updateBinder: ["PATCH", "/collections/contract-binder"], deleteBinder: ["DELETE", "/collections/contract-binder"], importBackup: ["POST", "/backups"], addCopy: ["POST", "/collections/contract-binder/cards"], updateCopy: ["PATCH", "/collections/contract-binder/cards/contract-copy"], removeCopy: ["DELETE", "/collections/contract-binder/cards/contract-copy"], openSealed: ["POST", "/sealed/inventory/contract-inventory/open"] };
   for (const item of registry.interactions ?? []) {
     check(nonempty(item.id) && /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/.test(item.id), "Invalid API interaction ID");
     check(!ids.has(item.id), `${item.id}: duplicate interaction`); ids.add(item.id);
@@ -35,6 +35,10 @@ export function validateContracts(registry, definitions, { checkFiles = true } =
     const operation = operations[item.operation];
     check(Boolean(operation), `${item.id}: unknown operation`);
     check(item.request?.method === operation?.[0] && item.request?.path === operation?.[1], `${item.id}: incorrect operation endpoint`);
+    if (item.request?.multipart !== undefined) {
+      const image = item.request.multipart?.image;
+      check(item.request.body === undefined && Object.keys(item.request.multipart).length === 1 && nonempty(image?.filename) && ["image/jpeg", "image/png", "image/webp"].includes(image?.contentType) && nonempty(image?.base64), `${item.id}: invalid image multipart fixture`);
+    }
     check(nonempty(item.request?.headers?.Authorization), `${item.id}: authorization fixture required`);
     check(Number.isInteger(item.response?.status) && item.response.status >= 200 && item.response.status <= 599 && Object.hasOwn(item.response, "body"), `${item.id}: response status/body required`);
     check(Array.isArray(item.providers) && item.providers.length > 0 && new Set(item.providers).size === item.providers.length && item.providers.every(name => Object.hasOwn(registry.providers ?? {}, name)), `${item.id}: unknown/duplicate provider`);

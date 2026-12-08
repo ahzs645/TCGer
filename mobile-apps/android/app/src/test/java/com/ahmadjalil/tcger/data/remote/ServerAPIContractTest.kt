@@ -3,6 +3,9 @@ package com.ahmadjalil.tcger.data.remote
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.Base64
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -56,6 +59,18 @@ class ServerAPIContractTest(private val interactionId: String) {
                 requireNotNull(actual.body).writeTo(buffer)
                 assertEquals(it, Json.parseToJsonElement(buffer.readUtf8()))
             }
+            request["multipart"]?.jsonObject?.let { expectedParts ->
+                val multipart = actual.body as? MultipartBody ?: error("Expected multipart upload")
+                assertEquals(expectedParts.size, multipart.parts.size)
+                expectedParts.entries.zip(multipart.parts).forEach { (expectedPart, actualPart) ->
+                    val file = expectedPart.value.jsonObject
+                    assertEquals("form-data; name=\"${expectedPart.key}\"; filename=\"${file.getValue("filename").jsonPrimitive.content}\"",
+                        actualPart.headers?.get("Content-Disposition"))
+                    assertEquals(file.getValue("contentType").jsonPrimitive.content, actualPart.body.contentType().toString())
+                    val buffer = Buffer(); actualPart.body.writeTo(buffer)
+                    assertArrayEquals(Base64.getDecoder().decode(file.getValue("base64").jsonPrimitive.content), buffer.readByteArray())
+                }
+            }
             val responseBody = if (payload is JsonObject) JsonObject(payload + ("futureServerField" to JsonPrimitive(true))) else payload
             Response.Builder().request(actual).protocol(Protocol.HTTP_1_1).code(status).message("Contract fixture")
                 .body(responseBody.toString().toResponseBody("application/json".toMediaType())).build()
@@ -66,6 +81,21 @@ class ServerAPIContractTest(private val interactionId: String) {
         val operation = interaction.getValue("operation").jsonPrimitive.content
         try {
             when (operation) {
+                "getCardGeometryAvailability" -> {
+                    val result = api.scannerGeometryAvailability(auth).validated()
+                    assertTrue("Expected HTTP failure", status < 400)
+                    assertEquals(Json.decodeFromJsonElement<com.ahmadjalil.tcger.data.scanner.ScannerServerGeometryAvailability>(payload), result)
+                }
+                "refineCardGeometry" -> {
+                    val file = request.getValue("multipart").jsonObject.getValue("image").jsonObject
+                    val bytes = Base64.getDecoder().decode(file.getValue("base64").jsonPrimitive.content)
+                    val part = MultipartBody.Part.createFormData("image", file.getValue("filename").jsonPrimitive.content,
+                        bytes.toRequestBody(file.getValue("contentType").jsonPrimitive.content.toMediaType()))
+                    val result = api.scannerGeometry(auth, part).validated(10, 14)
+                    assertTrue("Expected HTTP failure", status < 400)
+                    assertEquals(Json.decodeFromJsonElement<com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry>(payload), result)
+                    assertFalse(result.printedOrientationKnown)
+                }
                 "listBinders" -> {
                     val result = api.getBinders(auth)
                     assertTrue("Expected HTTP failure", status < 400)

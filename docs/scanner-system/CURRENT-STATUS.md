@@ -1,5 +1,18 @@
 # Card geometry: current status and next model choices
 
+**December 8, 2026 — connected capture default implemented:** The shared
+YOLO11s-pose → Cardstream v2 runtime is wired into authenticated final captures
+on web, iOS and Android. The [external-model benchmark](benchmarks/2026-12-08-external-outline-models/RESULTS.md)
+found 677/700 real cards with 625 tight outlines after refinement, compared
+with 677/700 and 521 tight for the proposal baseline. Explicit local-only and
+demo paths keep local inference; service unavailability preserves the existing
+local/manual fallback. Server deployment needs its configured model access and
+warmup, and native camera qualification remains separate from the code change.
+The capability remains `track`, not verified parity. See
+[implementation and deployment](PRECISION-OUTLINES.md) and the
+[service validation record](../../services/card-geometry/README.md#validation).
+The September updates below are preserved historical reports.
+
 **September 14, 8:10 a.m. PDT — training complete; final comparison recovering locally:** All three 50-epoch jobs completed and their selected checkpoints and individual evaluations were verified. The control selected epoch 40; both quarter-turn runs selected epoch 50. The final Hugging Face CPU audit failed before inference because SciPy was missing. The launch dependency is fixed, and the same four checkpoints are now being evaluated locally through the frozen common CPU pipeline, without retraining or a new paid job. The first two models have passed 100/600 real photos each. No final paired result or production promotion is claimed yet. [Live status](http://127.0.0.1:8773/rotation/) · [Experiment evidence](benchmarks/2026-09-13-rotation-augmentation/README.md). Earlier updates below are history.
 
 **September 14 — durable data preserved:** All three rotation-pilot training jobs completed, and their selected checkpoints were collected. The final common CPU audit failed and still needs recovery; no replacement has been promoted. Storage cleanup removed 9.53 GB of generated local artifacts. A separate, verified 7.91 GB data archive now preserves all 32 complete local geometry release versions, models/indexes and experiment records in `Reference/TCGer-Geometry-Archive/2026-09-14`. A restore test passed for the full 600-photo / 700-card real benchmark. Original working files remain in place, and label backups continue automatically. [Preservation and restore details](benchmarks/2026-09-14-reference-preservation/README.md) · [Cleanup record](benchmarks/2026-09-14-storage-cleanup/README.md). Older status updates below are dated history.

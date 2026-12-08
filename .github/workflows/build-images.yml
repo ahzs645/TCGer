@@ -30,6 +30,9 @@ jobs:
           - name: tcger-frontend
             dockerfile: docker/frontend.Dockerfile
             target: production
+          - name: tcger-card-geometry
+            dockerfile: services/card-geometry/Dockerfile
+            target: ""
           - name: tcger-scryfall
             dockerfile: services/scryfall-bulk/Dockerfile
             target: ""

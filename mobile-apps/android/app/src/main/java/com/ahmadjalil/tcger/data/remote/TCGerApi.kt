@@ -72,6 +72,17 @@ interface TCGerApi {
         @Query("tcg") tcg: String? = null,
         @Query("count") count: Int = 6,
     ): CardDiscoveryResponse
+    @GET("cards/scan/geometry")
+    suspend fun scannerGeometryAvailability(@Header("Authorization") auth: String):
+        com.ahmadjalil.tcger.data.scanner.ScannerServerGeometryAvailability
+
+    @Multipart
+    @POST("cards/scan/geometry")
+    suspend fun scannerGeometry(
+        @Header("Authorization") auth: String,
+        @Part image: MultipartBody.Part,
+    ): com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry
+
     @Multipart
     @POST("cards/scan")
     suspend fun scanCard(

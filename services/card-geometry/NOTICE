@@ -1,0 +1,19 @@
+Cardstream decoding
+-------------------
+The RGB normalization, sigmoid class score, mask-contour polygon, minimum-area
+rectangle and detection-box fallback in card_geometry/models.py are adapted
+from Ximilar-com/cardstream, Apache License 2.0, at source commit
+1ba5fc8e3a3da131559dd0ed350f23b70c12cbff:
+https://github.com/Ximilar-com/cardstream
+
+The release checkpoint is the Cardstream segmentation v2.0.0 ONNX model.
+The license text is provided in LICENSE.cardstream. Modifications include
+multiple-query decoding, strict convex-quad validation, named output checks,
+removal of UI/recognition/training code, and integration with TCGer proposals.
+
+TCGer reference geometry
+------------------------
+card_geometry/reference_geometry.py is an unmodified copy of
+tools/card-geometry/reference_geometry.py at TCGer commit
+7c79cfc423d1255744699f7b91a757c9c3d26c05. Its SHA256 is recorded in models.json
+and verified against the repository golden fixtures by the service tests.

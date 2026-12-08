@@ -18,6 +18,7 @@ on:
       - "mobile-parity/**"
       - "tools/mobile-parity/**"
       - "tools/api-contracts/**"
+      - "services/card-geometry/**"
       - "tools/release/**"
       - "backend/jest.config.cjs"
       - "package-lock.json"
@@ -40,6 +41,7 @@ on:
       - "mobile-parity/**"
       - "tools/mobile-parity/**"
       - "tools/api-contracts/**"
+      - "services/card-geometry/**"
       - "tools/release/**"
       - "backend/jest.config.cjs"
       - "package-lock.json"
@@ -77,6 +79,31 @@ jobs:
           fi
           npm --silent run parity:impact -- --base "$PARITY_BASE_REF" >> "$GITHUB_STEP_SUMMARY"
 
+  geometry-service:
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: services/card-geometry/requirements-test.txt
+      - name: Verify geometry decoding, image bounds and readiness without downloading models
+        run: |
+          python -m pip install -r services/card-geometry/requirements-test.txt
+          python -m unittest discover -s services/card-geometry/tests -v
+      - name: Build the CPU geometry service image without model weights
+        run: docker build -t tcger-card-geometry:test -f services/card-geometry/Dockerfile .
+      - name: Verify the container imports its CPU runtime
+        run: >-
+          docker run --rm --entrypoint python tcger-card-geometry:test -c
+          "import torch, onnxruntime; from app import app;
+          assert torch.version.cuda is None;
+          assert 'CPUExecutionProvider' in onnxruntime.get_available_providers();
+          print('CPU service imports passed; no models initialized')"
+
   api-contracts-js:
     needs: contract
     runs-on: ubuntu-latest
@@ -101,6 +128,10 @@ jobs:
         run: npm --workspace=@tcg/api-types run build
       - name: Generate Prisma client for route imports
         run: npx prisma generate --schema backend/prisma/schema.prisma
+      - name: Verify capture geometry transport and local-only behavior
+        run: |
+          npm exec --workspace=@tcg/backend -- jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
+          npm --prefix frontend run test:geometry
       - name: Verify web consumers and Express routes
         run: npm run api-contracts:js
       - name: Verify Convex HTTP actions and persistence
@@ -136,7 +167,7 @@ jobs:
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v5
       - name: Verify Android capability, link and lock regressions
-        run: mobile-apps/android/gradlew -p mobile-apps/android testDebugUnitTest --tests '*ServerCapabilityStoreTest' --tests '*AppLinkTest' --tests '*DeviceAppLockStateTest' --no-daemon
+        run: mobile-apps/android/gradlew -p mobile-apps/android testDebugUnitTest --tests '*ServerCapabilityStoreTest' --tests '*AppLinkTest' --tests '*DeviceAppLockStateTest' --tests '*ScannerServerGeometryTest' --tests '*ScannerGeometryTransportTest' --no-daemon
       - name: Verify Android API serialization and decoding
         run: npm run api-contracts:android
       - name: Upload Android API evidence
@@ -183,7 +214,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: npm run parity:android
+          script: |
+            mobile-apps/android/gradlew -p mobile-apps/android connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ahmadjalil.tcger.ui.screens.ScannerServerGeometryCropTest --no-daemon
+            npm run parity:android
       - name: Upload Android results
         if: always()
         uses: actions/upload-artifact@v7
@@ -235,7 +268,7 @@ jobs:
 
   report:
     if: always()
-    needs: [android-smoke, web-smoke, api-contracts-js]
+    needs: [android-smoke, web-smoke, api-contracts-js, geometry-service]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

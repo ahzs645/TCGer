@@ -26,14 +26,27 @@ export function assertResponse(actual, expected, matchers = {}, pointer = "") {
   } else assert.deepEqual(actual, expected, pointer);
 }
 
-export function assertRequest(interaction, url, options = {}) {
+export async function assertRequest(interaction, url, options = {}) {
   const parsed = new URL(url);
   assert.equal(parsed.pathname, interaction.request.path);
   assert.equal(options.method ?? "GET", interaction.request.method);
   assert.deepEqual(Object.fromEntries(parsed.searchParams), interaction.request.query ?? {});
   const headers = new Headers(options.headers);
   for (const [name, value] of Object.entries(interaction.request.headers)) assert.equal(headers.get(name), value, name);
-  if (interaction.request.body !== undefined) {
+  if (interaction.request.multipart !== undefined) {
+    assert.equal(interaction.request.body, undefined, "A request cannot be both JSON and multipart");
+    assert.ok(options.body instanceof FormData, "Expected a multipart FormData body");
+    // The browser must supply the matching boundary, not a manually set header.
+    assert.equal(headers.get("content-type"), null, "FormData transport owns Content-Type");
+    assert.deepEqual([...options.body.keys()].sort(), Object.keys(interaction.request.multipart).sort());
+    for (const [name, file] of Object.entries(interaction.request.multipart)) {
+      const actual = options.body.get(name);
+      assert.ok(actual instanceof Blob, `${name}: expected a file`);
+      assert.equal(actual.name, file.filename, `${name}: filename`);
+      assert.equal(actual.type, file.contentType, `${name}: MIME type`);
+      assert.deepEqual(Buffer.from(await actual.arrayBuffer()), Buffer.from(file.base64, "base64"), `${name}: exact image bytes`);
+    }
+  } else if (interaction.request.body !== undefined) {
     assert.match(headers.get("content-type") ?? "", /application\/json/);
     assert.deepEqual(JSON.parse(options.body), interaction.request.body);
   } else assert.ok(options.body === undefined || options.body === null);

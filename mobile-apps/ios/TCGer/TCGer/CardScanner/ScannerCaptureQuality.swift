@@ -362,6 +362,16 @@ nonisolated struct ScannerCropRescueRequest: Identifiable, Sendable {
     let image: CGImage
     let initialQuad: ScannerCropQuad
     let sourceResultID: CardScanResult.ID?
+    /// Demo provenance travels with the retained source image, including a
+    /// correction opened later from the session tray.
+    let isDemo: Bool
+
+    init(image: CGImage, initialQuad: ScannerCropQuad, sourceResultID: CardScanResult.ID?, isDemo: Bool = false) {
+        self.image = image
+        self.initialQuad = initialQuad
+        self.sourceResultID = sourceResultID
+        self.isDemo = isDemo
+    }
 }
 
 struct ScannerManualMatchRequest: Identifiable {

@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlinx.serialization.json.*
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -117,6 +118,9 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow(AppUiState())
     val state: StateFlow<AppUiState> = _state.asStateFlow()
     private val latestSearch = LatestSearchRequest(viewModelScope)
+    private var scannerRequestGeneration = 0L
+    private var scannerSessionGeneration = 0L
+    private var scannerRequestJob: Job? = null
 
     private val capabilities = com.ahmadjalil.tcger.data.remote.ServerCapabilityStore(viewModelScope) { source ->
         com.ahmadjalil.tcger.data.remote.RemoteServiceFactory().create(source.url).health().features
@@ -146,6 +150,8 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.gamePackages.refreshOfficial() }
         viewModelScope.launch {
             container.preferences.preferences.map { Triple(it.dataSourceMode, it.serverUrl, it.authToken) }.distinctUntilChanged().collectLatest {
+                scannerSessionGeneration += 1
+                resetScanner()
                 runCatching { refreshServerStatus(); syncAccountPreferences() }.onFailure(::showError)
             }
         }
@@ -497,23 +503,31 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         }.onFailure(::showError)
     }
 
-    fun scanCard(imageBytes: ByteArray, tcg: String) = viewModelScope.launch {
-        scanCardInternal(imageBytes, tcg, CardScanOptions())
-    }
+    fun scanCard(imageBytes: ByteArray, tcg: String) = startScannerRequest(imageBytes, tcg, CardScanOptions())
 
-    fun scanCard(request: AndroidScannerRequest) = viewModelScope.launch {
-        scanCardInternal(
-            request.imageBytes,
-            request.game,
-            request.toDomainScanOptions(),
-        )
+    suspend fun scannerGeometry(jpeg: ByteArray, width: Int, height: Int,
+        options: com.ahmadjalil.tcger.data.scanner.ScannerSessionOptions, source: String) =
+        repository.scannerGeometry(jpeg, width, height, options, source)
+
+    fun scanCard(request: AndroidScannerRequest) = startScannerRequest(request.imageBytes, request.game, request.toDomainScanOptions())
+
+    private fun startScannerRequest(imageBytes: ByteArray, tcg: String, options: CardScanOptions): Job {
+        scannerRequestJob?.cancel()
+        val requestGeneration = ++scannerRequestGeneration
+        val sessionGeneration = scannerSessionGeneration
+        return viewModelScope.launch {
+            scanCardInternal(imageBytes, tcg, options, requestGeneration, sessionGeneration)
+        }.also { scannerRequestJob = it }
     }
 
     fun scanCardForGuidedCapture(
         request: AndroidScannerRequest,
         done: (Result<CardScanResult>) -> Unit,
     ) = viewModelScope.launch {
-        done(runCatching { repository.scanCard(request.imageBytes, request.game, request.toDomainScanOptions()) })
+        val sessionGeneration = scannerSessionGeneration
+        val outcome = runCatching { repository.scanCard(request.imageBytes, request.game, request.toDomainScanOptions()) }
+        if (!kotlinx.coroutines.currentCoroutineContext().isActive || sessionGeneration != scannerSessionGeneration) return@launch
+        done(outcome)
     }
 
     fun scanCards(requests: List<AndroidScannerRequest>) = viewModelScope.launch {
@@ -541,14 +555,22 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             .onFailure(::showError)
     }
 
-    private suspend fun scanCardInternal(imageBytes: ByteArray, tcg: String, options: CardScanOptions) {
+    private suspend fun scanCardInternal(imageBytes: ByteArray, tcg: String, options: CardScanOptions,
+        requestGeneration: Long, sessionGeneration: Long) {
         _state.update { it.copy(isScanning = true, scanResult = null, message = null) }
-        runCatching { repository.scanCard(imageBytes, tcg, options) }
+        val outcome = runCatching { repository.scanCard(imageBytes, tcg, options) }
+        if (!kotlinx.coroutines.currentCoroutineContext().isActive || requestGeneration != scannerRequestGeneration || sessionGeneration != scannerSessionGeneration) return
+        outcome
             .onSuccess { result -> _state.update { it.copy(isScanning = false, scanResult = result) } }
             .onFailure(::showError)
     }
 
-    fun resetScanner() = _state.update { it.copy(isScanning = false, scanResult = null) }
+    fun resetScanner() {
+        scannerRequestGeneration += 1
+        scannerRequestJob?.cancel()
+        scannerRequestJob = null
+        _state.update { it.copy(isScanning = false, scanResult = null) }
+    }
 
     fun searchScannerCards(
         query: String,

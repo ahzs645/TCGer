@@ -537,11 +537,11 @@ nonisolated enum ScanStrategyKind: String, Sendable {
 
 struct CardScannerContext: Sendable {
     var mode: ScanMode
-    let enginePreference: ScanEnginePreference
+    var enginePreference: ScanEnginePreference
     let serverConfiguration: ServerConfiguration
     let authToken: String?
     let showPricing: Bool
-    let saveDebugCapture: Bool
+    var saveDebugCapture: Bool
     let captureNotes: String?
     let setCode: String?
     /// Optional restricted gallery selected by the user. Thresholds and
@@ -558,6 +558,9 @@ struct CardScannerContext: Sendable {
     /// Per-capture camera calibration, scaled to the image passed into the
     /// coordinator. Imports and live frames may not provide it.
     var cameraIntrinsics: ScannerCameraIntrinsics? = nil
+    /// Geometry has already rectified this card; recognition must not replace
+    /// the measured outer boundary with a second local detector's crop.
+    var hasExternalGeometry = false
 }
 
 struct CardScanScope: Hashable, Sendable {

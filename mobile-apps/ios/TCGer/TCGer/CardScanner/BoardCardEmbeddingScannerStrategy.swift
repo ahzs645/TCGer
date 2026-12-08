@@ -192,6 +192,14 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
             throw CardScannerError.ineligibleMode
         }
 
+        if context.hasExternalGeometry {
+            guard let hypothesis = try await makeHypothesis(for: image, kind: .detectedCrop, isBaseline: true) else { return nil }
+            let verdict = try await evaluate(hypothesis, context: context, source: source)
+            if let result = verdict.result { return result }
+            if verdict.sawRejection { throw CardScannerError.rejectedInput }
+            return nil
+        }
+
         if ScannerPerfOptions.isStagedHypothesesEnabled {
             return try await stagedScan(image: image, context: context, source: source)
         }

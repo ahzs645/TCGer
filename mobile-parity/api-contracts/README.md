@@ -1,30 +1,32 @@
 # Shared API contract coverage
 
-[`interactions.json`](interactions.json) defines 54 REST interactions for nine
+[`interactions.json`](interactions.json) defines 60 REST interactions for ten
 product features: `collections.browse`, `collections.create`,
 `collections.manage`, `collections.copies`, `cards.search`,
 `data.portableBackup`, `scanner.results.addToBinder`, and
-`packOpening.save.sealedLedger`, and `inventory.sales`.
+`packOpening.save.sealedLedger`, `inventory.sales`, and `scanner.geometry.yoloCardstream`.
 The real three-platform clients exercise lists, metadata, partial updates,
 deletion (including empty HTTP 204 responses), query serialization, imports,
 physical-copy edits and moves, explicit single-copy deletion, reviewed atomic
 intake, sales, scan-result persistence requests and sealed openings.
 Failure coverage includes invalid input, missing authentication, foreign binder,
 copy and sealed-inventory ownership, unsupported backup versions and opening
-more sealed units than owned. Scanner image recognition/upload and pricing
-still need their own contracts.
+more sealed units than owned. Precision-outline availability and multipart
+photo uploads cover success, unavailable configuration/service and missing
+authentication. Scanner identity recognition/upload and pricing still need
+their own contracts.
 
 ## Execution boundaries
 
 | Target | Executed code | Isolation |
 | --- | --- | --- |
-| Web | Production collection, card, backup, sealed, intake and sales clients | Mock fetch asserts method, path, decoded query, authorization and exact JSON before returning the shared response. |
+| Web | Production collection, card, backup, sealed, intake, sales and geometry clients | Mock fetch asserts method, path, decoded query, authorization and exact JSON or multipart image bytes before returning the shared response. |
 | iOS | Production `APIService` serializers, remote operations and decoders | URLProtocol asserts the request and returns the same fixture. Generated fixture is bundled in the test target only. |
 | Android | Production `RemoteServiceFactory`, Retrofit interface and DTO codec | Injected OkHttp transport asserts the actual serialized request and returns the fixture. Test resources read the original JSON directly. |
-| Express | Real collection/card/backup/sealed routers, atomic intake/sale proxy routes, authentication middleware, input schemas and error handler | Collection/sealed services and auth session lookup are stubbed; gateway transport checks exact bridge identity and request bodies. Prisma persistence, upstream catalogs and live identity are not verified here. |
+| Express | Real collection/card/backup/sealed/geometry routers, atomic intake/sale proxy routes, authentication middleware, input schemas and error handler | Collection/sealed/geometry services and auth session lookup are stubbed; multipart parsing and image validation execute, and gateway transport checks exact bridge identity and request bodies. Prisma persistence, model inference, upstream catalogs and live identity are not verified here. |
 | Convex | Real HTTP actions, mutations, response mapping and user isolation | `convex-test` provides in-memory storage and a test bridge identity. No deployed gateway or live identity service is used. |
 
-Card search is served by Express in both backend modes, so those interactions
+Card search and capture geometry are served by Express in both backend modes, so those interactions
 require Express provider evidence. Collection, import, scan-save and sealed-opening interactions require both
 providers. Convex tests check persisted creation/update/delete, ownership isolation,
 physical-copy metadata and clearing, sibling preservation, moves without duplication,
