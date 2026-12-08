@@ -45,6 +45,14 @@ Finish XCTest before starting Maestro on the same simulator.
 `PARITY_WEBPACK=true` selects webpack for environments where dependencies live
 outside the repository and Turbopack cannot resolve them.
 
+The small shared backup, grading, and game-package fixtures are bundled into
+`TCGerTests/RepositoryFixtures.generated.json` by `npm run parity:generate`.
+The archive preserves the canonical files' exact bytes so package size and
+SHA-256 assertions remain meaningful. XCTest reads this resource through
+`RepositoryTestFixtures`, without depending on the build machine's checkout
+being available on a test device. `npm run parity:check` rejects missing or
+stale archives; update the canonical source files and regenerate the bundle.
+
 Each runner clears old output and writes a `.evidence.json` beside its normalized
 JUnit. Evidence binds the XML digest to the checkout revision, source fingerprint,
 platform, run ID and timestamps. Reports reject modified XML, changed source,

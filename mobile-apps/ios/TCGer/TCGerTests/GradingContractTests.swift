@@ -11,9 +11,7 @@ final class GradingContractTests: XCTestCase {
         }
     }
     func testSharedEconomicFixtures() throws {
-        var root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        while !FileManager.default.fileExists(atPath: root.appendingPathComponent("mobile-parity/fixtures/grading-calculations.json").path), root.path != "/" { root.deleteLastPathComponent() }
-        let data = try Data(contentsOf: root.appendingPathComponent("mobile-parity/fixtures/grading-calculations.json"))
+        let data = try RepositoryTestFixtures.data("mobile-parity/fixtures/grading-calculations.json")
         for fixture in try JSONDecoder().decode([Fixture].self, from: data) {
             let result = try XCTUnwrap(fixture.input.calculate(), fixture.name)
             XCTAssertEqual(result.verdict, fixture.expected.verdict, fixture.name)

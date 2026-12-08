@@ -10,6 +10,7 @@ import { featureImpact, renderFeatureImpact } from "./feature-impact.mjs";
 import { sourceIdentity, validateEvidence } from "./evidence.mjs";
 import { requiredScope } from "./verification-scope.mjs";
 import { loadContracts, apiContractImpact, main as checkAPIContracts } from "../api-contracts/contracts.mjs";
+import { renderRepositoryFixtures } from "./ios-fixtures.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 export const rootDir = path.resolve(toolDir, "../..");
@@ -318,6 +319,7 @@ function expectedFiles(manifest) {
   return new Map([
     [manifestPath, `${JSON.stringify(manifest, null, 2)}\n`],
     [path.join(rootDir, "mobile-apps/ios/TCGer/TCGerTests/AppLinks.generated.json"), fs.readFileSync(path.join(rootDir, "mobile-parity/fixtures/app-links-v1.json"), "utf8")],
+    [path.join(rootDir, "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json"), renderRepositoryFixtures(rootDir)],
     [swiftPath, renderSwift(manifest)],
     [kotlinPath, renderKotlin(manifest)],
     [typescriptPath, renderTypeScript(manifest)],

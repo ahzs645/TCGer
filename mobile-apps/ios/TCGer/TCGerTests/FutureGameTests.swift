@@ -5,9 +5,7 @@ import XCTest
 
 final class FutureGameTests: XCTestCase {
     private func data(_ name: String) throws -> Data {
-        var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { root.deleteLastPathComponent() }
-        return try Data(contentsOf: root.appendingPathComponent("docs/scanner-system/examples/star-garden/\(name)"))
+        try RepositoryTestFixtures.data("docs/scanner-system/examples/star-garden/\(name)")
     }
     @MainActor func testFutureGameFixtureUsesPortableContracts() throws {
         let decoder = JSONDecoder()

@@ -3071,7 +3071,12 @@
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStoreBackupCodec.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/CollectionCSVImporter.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/CollectionCSVImporter.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/portable-backup-v2.json",
+          "mobile-parity/fixtures/portable-backup-merge-v2.json"
         ],
         "tests": [
           {
@@ -3217,7 +3222,12 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/portable-backup-v2.json",
+          "mobile-parity/fixtures/portable-backup-merge-v2.json"
         ],
         "tests": [
           {
@@ -3367,7 +3377,11 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/GradingWorkspaceView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Models/GradingModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/GradingModels.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/grading-calculations.json"
         ],
         "tests": [
           {
@@ -3851,13 +3865,27 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "docs/scanner-system/examples/codex-critters/codex-critters.game-package.json",
+          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json",
+          "docs/scanner-system/examples/star-garden/game-package.json",
+          "docs/scanner-system/examples/star-garden/cards.json",
+          "docs/scanner-system/examples/star-garden/prices.json",
+          "docs/scanner-system/examples/star-garden/packs.json"
         ],
         "tests": [
           {
             "runner": "xctest",
             "id": "games.catalogDownloads",
             "path": "mobile-apps/ios/TCGer/TCGerTests/GamePackageFixtureTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "games.catalogDownloads",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/FutureGameTests.swift"
           }
         ]
       },
@@ -3892,7 +3920,12 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "docs/scanner-system/examples/codex-critters/codex-critters.game-package.json",
+          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json"
         ],
         "tests": [
           {
