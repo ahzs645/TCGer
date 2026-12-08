@@ -1,0 +1,59 @@
+{
+  "status": "completed",
+  "fullJobId": "6b1870a7126924c4c851917f",
+  "fullJobStatus": "completed",
+  "fullSummarySha256": "0cb643f4af40a4b8e8a9c5053aa9660ceb764d956cc30beb39ca2c2f8c27c748",
+  "baselineParity": {
+    "real": [
+      677,
+      521,
+      47,
+      2
+    ],
+    "synthetic": [
+      3372,
+      2518,
+      843,
+      22
+    ]
+  },
+  "baselineParityColumns": [
+    "found",
+    "tight",
+    "extras",
+    "duplicates"
+  ],
+  "completedOriginalModels": [
+    "cardcorpus",
+    "corndog",
+    "cardstream",
+    "docquadnet",
+    "doccornernet"
+  ],
+  "originalVariantCount": 8,
+  "localValidation": {
+    "testsPassed": 30,
+    "scope": "geometry/scoring contracts, offline launcher profiles and artifact recovery integrity"
+  },
+  "frozenSourceCommit": "f7da178e4bb4d420b346594dd477dc1a3c7eedda",
+  "sourceSha256": {
+    "run_benchmark.py": "6743510915531d01a8481c8c807062ce126eb8dddb0d2a9eac5152bb9d834ac2",
+    "adapters_primary.py": "f2c4cc93c62e469a2896a324195a0082536c11cd22cb721d8a1d3f00084eeb21",
+    "adapters_extra.py": "ffee8a6cbb87c6ac8fe6be434265b797ec633efa740a68ca1c6e7a21a9989f52",
+    "contract.json": "be172c1ef65d1ef971f05d6387a15adeca89219dc62689271dafa606a7bf272c",
+    "run_cardstream_real_refinement.py": "8a24127284f60b66cf09423ee2f1c29c0dda7485204277f5487ec33aae677b08"
+  },
+  "summaryAudit": "All 18 original release reports passed aggregate count, scene-sum, latency-count and corner-eligibility checks; runner validated prediction record IDs and schema on the cloud worker.",
+  "privatePreviewSha256": "2a0a5fc4b16b5dc2bcd3f5393bbf6d3f288d131fd07685e3de42e5f7540dcddb",
+  "privatePreviewInspection": "First photo per real scene inspected for coordinate and rendering consistency; not an accuracy sample.",
+  "followup": {
+    "jobId": "6b187707126924c4c8519cf9",
+    "status": "completed",
+    "selection": "Selected after original full-photo results; fixed real-release Cardstream region refinement, no threshold tuning.",
+    "summarySha256": "908eb7b9ba802f0dcfd2122822cee97f434455b2c287fc981028c1d4b8b67933",
+    "fullPhotoPrimaryRepeatExact": true,
+    "fullPhotoPredictionsSha256RepeatExact": true,
+    "independentAudit": "Passed all three real release reports, exact baseline/provenance repeat, exact full-photo prediction SHA and geometry metrics, and ROI count/slice/corner/latency invariants.",
+    "syntheticROI": "not evaluated"
+  }
+}

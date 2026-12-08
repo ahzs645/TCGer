@@ -3,7 +3,14 @@
 Cloud jobs:
 
 - [Five-model load and inference smoke](https://huggingface.co/jobs/ahzs645/6b186fe6126924c4c8518ff3): all five completed; baseline score parity passed.
-- [Full frozen benchmark](https://huggingface.co/jobs/ahzs645/6b1870a7126924c4c851917f): submitted; aggregate results will be recorded after completion.
+- [Full frozen benchmark](https://huggingface.co/jobs/ahzs645/6b1870a7126924c4c851917f): completed all five models and eight variants on both releases; baseline parity passed.
+- [Cardstream real-photo refinement follow-up](https://huggingface.co/jobs/ahzs645/6b187707126924c4c8519cf9): completed full-photo inference and baseline-proposed ROI refinement on all 600 real photos; repeated full-photo predictions matched the original run.
+
+Read the [complete results and interpretation](../../../docs/scanner-system/benchmarks/2026-12-08-external-outline-models/RESULTS.md).
+Cardstream refining YOLO regions produced 89 tight human-labeled outlines out of
+139, versus 46 for the saved baseline, while finding 129 versus 128 cards.
+Corndog is the faster alternative at 72 tight / 123 found. Cardstream's synthetic
+ROI behavior and mobile runtime remain unevaluated.
 
 This is an inference-only comparison of five released models against TCGer's
 retained September 8 YOLO11s-pose predictions. It does not train, edit weights,
@@ -28,7 +35,7 @@ training labels are passed to model inference or used to select ROIs.
 | --- | --- | --- |
 | CardCorpus QuadDet | Released detector, confidence 0.2, containment 0.75, corner snapping; no recognition rescue/cut-off removal | None |
 | Corndog Fastweb Single 1.39 | One card, native sharpness gate 0.02 | Same model on every saved baseline predicted card ROI |
-| Cardstream RF-DETR Seg Nano v2 | All 100 queries, sigmoid score >=0.5, native mask-to-quad conversion | None |
+| Cardstream RF-DETR Seg Nano v2 | Up to 100 score-ranked queries, sigmoid score >=0.5, native mask-to-quad conversion | None in original run; real-only ROI follow-up below |
 | MakeACopy DocQuadNet256 | Released NCNN, refined heatmap corners | Same model on every saved baseline predicted card ROI |
 | DocCornerNet Regression 320 | Released checkpoint, checkpoint's clamp activation, no added presence gate | Same model on every saved baseline predicted card ROI |
 
@@ -47,6 +54,17 @@ After native confidence gates, all candidates use TCGer's structural quad checks
 and 0.5 quad-NMS. The shared minimum score is zero because scores are not mutually
 calibrated; Corndog's sharpness must not receive YOLO's unrelated 0.05 cutoff.
 No threshold is tuned on the evaluation labels.
+
+### Cardstream real-photo refinement follow-up
+
+The Cardstream ROI experiment was selected after examining the original
+full-photo results. Report it separately as an exploratory follow-up to the
+predeclared comparison. `run_cardstream_real_refinement.py` imports the unchanged
+runner, keeps only the real release, and enables Cardstream's baseline-ROI
+variant. It repeats full-photo inference as a consistency check and evaluates
+both variants on all 600 real photos. It uses the same 10% padded baseline
+proposals, confidence gate and structural filters; the synthetic release is
+outside this follow-up.
 
 ## Evaluation
 
@@ -74,7 +92,7 @@ or phone performance.
 ## Runtime and results
 
 Use the pinned PyTorch container and packages in `requirements-cloud.txt`.
-The planned runner is CPU Upgrade (8 vCPU / 32 GB); model runtimes use two
+The measured runner is CPU Upgrade (8 vCPU / 32 GB); model runtimes use two
 threads. Latency includes model-native preprocessing, inference, decoding and
 shared quad filtering, and excludes image file reading. ROI latency includes
 crop creation and all refinement calls for a photo, but excludes the already
@@ -90,7 +108,8 @@ evaluation.
 ### Reproduce on Hugging Face Jobs
 
 `launch_hf.py` packages the exact runner, two adapters and contract from this
-directory into a hash-checked inline source bundle. The worker uses the immutable
+directory into a hash-checked inline source bundle. The Cardstream refinement
+profile additionally includes its fixed wrapper. The worker uses the immutable
 PyTorch image and exact package pins in `requirements-cloud.txt`; installation,
 image downloads and model downloads all happen in the cloud worker.
 
@@ -99,6 +118,7 @@ Inspect a launch without installing any dependencies or contacting Hugging Face:
 ```bash
 python launch_hf.py --dry-run
 python launch_hf.py --dry-run --smoke --models cardcorpus doccornernet
+python launch_hf.py --dry-run --cardstream-real-refinement
 ```
 
 For submission, install only the pinned Hub client locally and use a Hugging
@@ -110,11 +130,14 @@ python -m pip install huggingface_hub==1.28.0
 hf auth login
 python launch_hf.py --smoke
 python launch_hf.py
+python launch_hf.py --cardstream-real-refinement
 ```
 
 `--models cardcorpus doccornernet` selects a subset; omitting it runs all five.
 The launcher selects CPU Upgrade and sets a 30-minute timeout for smoke or a
-two-hour timeout for the full benchmark. It prints source hashes, configuration
+two-hour timeout for the full benchmark. `--cardstream-real-refinement` selects
+the fixed real-only follow-up with a 45-minute timeout and cannot be combined
+with `--smoke` or `--models`. It prints source hashes, configuration
 and the submitted job URL. The cached login or `HF_TOKEN` is transferred through
 the Jobs secrets field. The launcher does not print credentials or its bundled
 command.
@@ -144,6 +167,9 @@ announced byte count and SHA-256 before writing any artifact, rejects missing or
 conflicting chunks and unsafe filenames, and reuses identical existing files.
 Overlapping log pages may repeat identical chunks. Partial logs must be completed
 before recovery. Keep recovered predictions and the diagnostic image private.
+The Cardstream follow-up uses the same artifact filenames as the original run,
+so recover its log into a separate directory such as
+`--output-dir recovered-cardstream-real-refinement`.
 
 External sources and licenses are pinned in the adapters. They download exact
 upstream implementations where practical instead of copying model definitions.

@@ -16,10 +16,14 @@ Examples:
     python launch_hf.py --dry-run
     python launch_hf.py --smoke
     python launch_hf.py --models cardcorpus doccornernet
+    python launch_hf.py --cardstream-real-refinement --dry-run
+    python launch_hf.py --cardstream-real-refinement
     python launch_hf.py
 
 All launches use cpu-upgrade; full timeout is 2h and smoke timeout is 30m.
-This CLI submits only run_benchmark.py; there is no training/command override.
+The fixed Cardstream real-refinement follow-up uses its own wrapper and a 45m
+timeout; it cannot be combined with --smoke or --models. These are inference-only
+entry points; there is no training/command override.
 """
 from __future__ import annotations
 
@@ -40,19 +44,27 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 BUNDLE_FILES = ("run_benchmark.py", "adapters_primary.py", "adapters_extra.py", "contract.json")
+CARDSTREAM_REAL_ENTRYPOINT = "run_cardstream_real_refinement.py"
 FLAVOR = "cpu-upgrade"
 WORK_DIRECTORY = "/work/tcger-external"
 SOURCE_DIRECTORY = "/work/tcger-external-source"
 
 # This Python snippet is a single shell-quoted argument. It verifies the source
-# bundle before writing the four allowed filenames and replacing itself with the
-# benchmark process. It reads neither credentials nor model/data files.
+# bundle before writing the profile's allowed filenames and replacing itself
+# with its fixed entry point. It reads neither credentials nor model/data files.
 WORKER_BOOTSTRAP = '''import base64, gzip, hashlib, json, os, pathlib, sys
 raw = gzip.decompress(base64.b64decode(sys.argv[1], validate=True))
 if hashlib.sha256(raw).hexdigest() != sys.argv[2]:
     raise RuntimeError("Source bundle SHA-256 mismatch")
 bundle = json.loads(raw)
 allowed = {"run_benchmark.py", "adapters_primary.py", "adapters_extra.py", "contract.json"}
+entrypoint = bundle.get("entrypoint", "run_benchmark.py")
+if entrypoint == "run_cardstream_real_refinement.py":
+    allowed.add(entrypoint)
+    if len(sys.argv) != 3:
+        raise RuntimeError("The fixed Cardstream real-refinement profile takes no runner arguments")
+elif entrypoint != "run_benchmark.py":
+    raise RuntimeError("Unexpected benchmark entry point")
 if bundle.get("schema") != "tcger-external-source-bundle-v1" or set(bundle["files"]) != allowed:
     raise RuntimeError("Unexpected source bundle files/schema")
 decoded = {}
@@ -65,8 +77,10 @@ root = pathlib.Path("/work/tcger-external-source")
 root.mkdir(parents=True, exist_ok=False)
 for name, data in decoded.items():
     (root / name).write_bytes(data)
-os.execv(sys.executable, [sys.executable, "-u", str(root / "run_benchmark.py"),
-                        "--work", "/work/tcger-external", *sys.argv[3:]])
+arguments = [sys.executable, "-u", str(root / entrypoint)]
+if entrypoint == "run_benchmark.py":
+    arguments += ["--work", "/work/tcger-external", *sys.argv[3:]]
+os.execv(sys.executable, arguments)
 '''
 
 
@@ -100,12 +114,16 @@ def read_model_names(root: Path = HERE) -> tuple[str, ...]:
     raise ValueError("Cannot read a static MODELS list from the benchmark runner")
 
 
-def build_source_bundle(root: Path = HERE) -> tuple[str, dict[str, Any]]:
+def build_source_bundle(root: Path = HERE, *, cardstream_real_refinement: bool = False) -> tuple[str, dict[str, Any]]:
     files = {}
-    for name in BUNDLE_FILES:
+    filenames = BUNDLE_FILES + ((CARDSTREAM_REAL_ENTRYPOINT,) if cardstream_real_refinement else ())
+    for name in filenames:
         data = (root / name).read_bytes()
         files[name] = {"bytes": len(data), "sha256": _sha256(data), "base64": base64.b64encode(data).decode("ascii")}
-    raw = json.dumps({"schema": "tcger-external-source-bundle-v1", "files": files},
+    payload = {"schema": "tcger-external-source-bundle-v1", "files": files}
+    if cardstream_real_refinement:
+        payload["entrypoint"] = CARDSTREAM_REAL_ENTRYPOINT
+    raw = json.dumps(payload,
                      separators=(",", ":"), sort_keys=True).encode("utf-8")
     packed = gzip.compress(raw, compresslevel=9, mtime=0)
     encoded = base64.b64encode(packed).decode("ascii")
@@ -116,14 +134,17 @@ def build_source_bundle(root: Path = HERE) -> tuple[str, dict[str, Any]]:
     return encoded, report
 
 
-def build_plan(smoke: bool, models: list[str], root: Path = HERE) -> tuple[dict[str, Any], list[str]]:
+def build_plan(smoke: bool, models: list[str], root: Path = HERE, *,
+               cardstream_real_refinement: bool = False) -> tuple[dict[str, Any], list[str]]:
+    if cardstream_real_refinement and (smoke or models != ["cardstream"]):
+        raise ValueError("The Cardstream real-refinement profile fixes models to cardstream and cannot use smoke")
     image, pins, requirements = read_requirements(root)
-    encoded, bundle_report = build_source_bundle(root)
+    encoded, bundle_report = build_source_bundle(root, cardstream_real_refinement=cardstream_real_refinement)
     available = read_model_names(root)
     if not models or len(set(models)) != len(models) or any(name not in available for name in models):
         raise ValueError("Select distinct model names from the runner's MODELS list")
     contract = json.loads((root / "contract.json").read_text(encoding="utf-8"))
-    runner_args = (["--smoke"] if smoke else []) + ["--models", *models]
+    runner_args = [] if cardstream_real_refinement else (["--smoke"] if smoke else []) + ["--models", *models]
     install = ["python", "-m", "pip", "install", "--disable-pip-version-check", "--no-cache-dir", "--progress-bar", "off", *pins]
     run = ["python", "-u", "-c", WORKER_BOOTSTRAP, encoded, bundle_report["sourceBundleSha256"], *runner_args]
     # shlex.join handles each argument as shell text; JSON encoding is never
@@ -131,11 +152,13 @@ def build_plan(smoke: bool, models: list[str], root: Path = HERE) -> tuple[dict[
     shell = "set -eu\n" + shlex.join(install) + "\nexec " + shlex.join(run)
     plan = {
         "schema": "tcger-external-launch-plan-v1",
-        "kind": "smoke" if smoke else "full-inference",
-        "image": image, "flavor": FLAVOR, "timeout": "30m" if smoke else "2h",
+        "kind": "cardstream-real-refinement" if cardstream_real_refinement else ("smoke" if smoke else "full-inference"),
+        "entrypoint": CARDSTREAM_REAL_ENTRYPOINT if cardstream_real_refinement else "run_benchmark.py",
+        "image": image, "flavor": FLAVOR, "timeout": "45m" if cardstream_real_refinement else ("30m" if smoke else "2h"),
         "models": list(models), "requirements": pins, "requirementsSha256": _sha256(requirements),
         "repository": contract["repository"], "repositoryRevision": contract["repositoryRevision"],
-        "corpusHashes": {name: release["corpusHash"] for name, release in contract["releases"].items()},
+        "corpusHashes": {name: release["corpusHash"] for name, release in contract["releases"].items()
+                         if not cardstream_real_refinement or name == "real"},
         "workDirectory": WORK_DIRECTORY, "sourceDirectory": SOURCE_DIRECTORY,
         "results": "Private HF job logs: hash-checked compressed artifacts",
         **bundle_report,
@@ -159,7 +182,8 @@ def submit(plan: dict[str, Any], command: list[str]) -> dict[str, str]:
     api = HfApi(token=token)
     job = api.run_job(
         image=plan["image"], command=command, flavor=plan["flavor"], timeout=plan["timeout"],
-        name="tcger-external-outline-" + ("smoke" if plan["kind"] == "smoke" else "full"),
+        name="tcger-external-outline-" + {"smoke": "smoke", "full-inference": "full",
+                                         "cardstream-real-refinement": "cardstream-real-refinement"}[plan["kind"]],
         env={"OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "PYTHONUNBUFFERED": "1"},
         secrets={"HF_TOKEN": token},
         labels={"experiment": "tcger-external-outline", "kind": plan["kind"],
@@ -172,13 +196,18 @@ def submit(plan: dict[str, Any], command: list[str]) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--smoke", action="store_true", help="Load/infer a scene-slice sample; 30-minute job timeout")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--smoke", action="store_true", help="Load/infer a scene-slice sample; 30-minute job timeout")
+    profile.add_argument("--cardstream-real-refinement", action="store_true",
+                         help="Fixed Cardstream full-photo + baseline-ROI follow-up on 600 real photos; 45-minute timeout; no --models")
     parser.add_argument("--dry-run", action="store_true", help="Print hashes/config only; no auth, SDK import, network or job")
     parser.add_argument("--models", nargs="+", choices=read_model_names(), help="Subset of the five released models; defaults to all")
     args = parser.parse_args(argv)
-    models = args.models if args.models is not None else list(read_model_names())
+    if args.cardstream_real_refinement and args.models is not None:
+        parser.error("--cardstream-real-refinement cannot be combined with --models")
+    models = ["cardstream"] if args.cardstream_real_refinement else (args.models if args.models is not None else list(read_model_names()))
     try:
-        plan, command = build_plan(args.smoke, models)
+        plan, command = build_plan(args.smoke, models, cardstream_real_refinement=args.cardstream_real_refinement)
     except (ValueError, OSError) as error:
         print(f"Cannot prepare launch: {error}", file=sys.stderr)
         return 2

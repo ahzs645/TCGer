@@ -73,6 +73,37 @@ class LauncherTests(unittest.TestCase):
         self.assertNotIn(sensitive, errors.getvalue())
         self.assertIn("RuntimeError", errors.getvalue())
 
+    def test_cardstream_real_refinement_has_fixed_scope_entrypoint_and_bundle(self):
+        output = io.StringIO()
+        with mock.patch.object(launch_hf, "submit", side_effect=AssertionError("Dry run submitted a job")), \
+             contextlib.redirect_stdout(output):
+            status = launch_hf.main(["--dry-run", "--cardstream-real-refinement"])
+        self.assertEqual(status, 0)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan["kind"], "cardstream-real-refinement")
+        self.assertEqual(plan["entrypoint"], "run_cardstream_real_refinement.py")
+        self.assertEqual(plan["timeout"], "45m")
+        self.assertEqual(plan["models"], ["cardstream"])
+        self.assertEqual(set(plan["corpusHashes"]), {"real"})
+        self.assertEqual(set(plan["sourceFiles"]), set(launch_hf.BUNDLE_FILES) | {launch_hf.CARDSTREAM_REAL_ENTRYPOINT})
+        encoded, _ = launch_hf.build_source_bundle(cardstream_real_refinement=True)
+        bundle = json.loads(gzip.decompress(base64.b64decode(encoded)))
+        self.assertEqual(bundle["entrypoint"], plan["entrypoint"])
+        wrapper = base64.b64decode(bundle["files"][plan["entrypoint"]]["base64"])
+        self.assertEqual(wrapper, (launch_hf.HERE / plan["entrypoint"]).read_bytes())
+        _, original = launch_hf.build_source_bundle()
+        self.assertNotIn(launch_hf.CARDSTREAM_REAL_ENTRYPOINT, original["sourceFiles"])
+
+    def test_fixed_cardstream_profile_rejects_smoke_or_model_overrides(self):
+        for conflicting in (["--smoke"], ["--models", "cardstream"], ["--models", "doccornernet"]):
+            with self.subTest(conflicting=conflicting), \
+                 mock.patch.object(launch_hf, "submit") as submit, \
+                 contextlib.redirect_stderr(io.StringIO()), \
+                 self.assertRaises(SystemExit) as error:
+                launch_hf.main(["--dry-run", "--cardstream-real-refinement", *conflicting])
+            self.assertEqual(error.exception.code, 2)
+            submit.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
