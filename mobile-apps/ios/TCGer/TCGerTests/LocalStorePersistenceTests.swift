@@ -161,9 +161,7 @@ final class LocalStorePersistenceTests: XCTestCase {
     }
 
     func testSharedMergeFixturePreservesMovesAndUpdatesPhysicalCopies() throws {
-        var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        while !FileManager.default.fileExists(atPath: directory.appendingPathComponent("mobile-parity").path), directory.path != "/" { directory.deleteLastPathComponent() }
-        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("mobile-parity/fixtures/portable-backup-merge-v2.json"))) as? [String: Any])
+        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: RepositoryTestFixtures.data("mobile-parity/fixtures/portable-backup-merge-v2.json")) as? [String: Any])
         let before = try XCTUnwrap(fixture["before"] as? [String: Any])
         let incoming = try XCTUnwrap(fixture["incoming"] as? [String: Any])
         let expected = try XCTUnwrap(fixture["expected"] as? [String: Any])
@@ -181,9 +179,7 @@ final class LocalStorePersistenceTests: XCTestCase {
     }
 
     func testExplicitReplacementDoesNotRetainOldUnsortedCards() throws {
-        var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        while !FileManager.default.fileExists(atPath: directory.appendingPathComponent("mobile-parity").path), directory.path != "/" { directory.deleteLastPathComponent() }
-        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("mobile-parity/fixtures/portable-backup-merge-v2.json"))) as? [String: Any])
+        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: RepositoryTestFixtures.data("mobile-parity/fixtures/portable-backup-merge-v2.json")) as? [String: Any])
         var before = try XCTUnwrap(fixture["before"] as? [String: Any])
         var library = try XCTUnwrap((before["binders"] as? [[String: Any]])?.first)
         library["id"] = "__library__"
@@ -235,11 +231,7 @@ final class LocalStorePersistenceTests: XCTestCase {
     }
 
     func testSharedPortableFixtureRetainsCopiesGamesAndUnknownSections() throws {
-        var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        while !FileManager.default.fileExists(atPath: directory.appendingPathComponent("mobile-parity").path), directory.path != "/" {
-            directory.deleteLastPathComponent()
-        }
-        let fixture = try Data(contentsOf: directory.appendingPathComponent("mobile-parity/fixtures/portable-backup-v2.json"))
+        let fixture = try RepositoryTestFixtures.data("mobile-parity/fixtures/portable-backup-v2.json")
         let store = LocalStore(persistenceRepository: FileLocalStorePersistenceRepository(rootDirectory: root))
         try store.importPortableBackup(fixture)
         try store.importPortableBackup(fixture)

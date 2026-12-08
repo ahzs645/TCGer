@@ -5,11 +5,9 @@ import XCTest
 
 final class GamePackageFixtureTests: XCTestCase {
     func testCodexCrittersDecodesAndVerifiesAsUnknownGamePackage() throws {
-        let directory = fixtureDirectory
-        let manifestData = try Data(contentsOf: directory.appendingPathComponent("codex-critters.game-package.json"))
+        let manifestData = try fixtureData("codex-critters.game-package.json")
         let manifest = try JSONDecoder().decode(GamePackageManifest.self, from: manifestData)
-        let catalogURL = directory.appendingPathComponent(manifest.catalog.asset.url)
-        let catalogData = try Data(contentsOf: catalogURL)
+        let catalogData = try fixtureData(manifest.catalog.asset.url)
         let catalog = try XCTUnwrap(try JSONSerialization.jsonObject(with: catalogData) as? [String: Any])
         let cards = try XCTUnwrap(catalog["cards"] as? [[String: Any]])
         let sets = try XCTUnwrap(catalog["sets"] as? [[String: Any]])
@@ -36,7 +34,7 @@ final class GamePackageFixtureTests: XCTestCase {
     }
 
     func testDuplicatePackageAndCatalogCopiesAreGatedButUpdatesAreAllowed() throws {
-        let data = try Data(contentsOf: fixtureDirectory.appendingPathComponent("codex-critters.game-package.json"))
+        let data = try fixtureData("codex-critters.game-package.json")
         let installed = try JSONDecoder().decode(GamePackageManifest.self, from: data)
         XCTAssertEqual(duplicateGamePackage(in: [installed], candidate: installed), .samePackage)
 
@@ -66,7 +64,7 @@ final class GamePackageFixtureTests: XCTestCase {
     }
 
     func testPackageUpdatesAreMonotonicAndConflictsDoNotReplaceInstalledData() throws {
-        let data = try Data(contentsOf: fixtureDirectory.appendingPathComponent("codex-critters.game-package.json"))
+        let data = try fixtureData("codex-critters.game-package.json")
         let decoder = JSONDecoder()
         let current = try decoder.decode(GamePackageManifest.self, from: data)
         let source = try XCTUnwrap(String(data: data, encoding: .utf8))
@@ -89,10 +87,12 @@ final class GamePackageFixtureTests: XCTestCase {
         XCTAssertEqual(gamePackageReleaseRelation(current: current, candidate: conflict), .conflict)
     }
 
-    private var fixtureDirectory: URL {
-        var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { root.deleteLastPathComponent() }
-        return root.appendingPathComponent("docs/scanner-system/examples/codex-critters", isDirectory: true)
+    private func fixtureData(_ name: String) throws -> Data {
+        // Package URLs may explicitly name the current directory, while the
+        // generated archive indexes canonical repository-relative paths.
+        var relativeName = name
+        while relativeName.hasPrefix("./") { relativeName.removeFirst(2) }
+        return try RepositoryTestFixtures.data("docs/scanner-system/examples/codex-critters/\(relativeName)")
     }
 }
 

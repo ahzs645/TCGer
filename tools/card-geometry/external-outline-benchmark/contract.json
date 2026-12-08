@@ -1,0 +1,113 @@
+{
+  "repository": "ahzs645/TCGer",
+  "repositoryRevision": "7c79cfc423d1255744699f7b91a757c9c3d26c05",
+  "toolingArchive": {
+    "repo": "ahzs645/tcger-universal-arcface",
+    "revision": "3016a7f6edfdcdb3e9abd6ec1fecc7125b22b7a8",
+    "path": "geometry/tooling/9a96e11fb09aa82693eff9b0301e24b1dda9a734/card-geometry-tooling.tar.gz",
+    "sha256": "7a38b2563458397e378b5d1a9fdbb0e30a39643243f6471d2d3a1932d41c64bb",
+    "toolingRevision": "9a96e11fb09aa82693eff9b0301e24b1dda9a734"
+  },
+  "releases": {
+    "real": {
+      "datasetRepo": "ahzs645/tcger-scanner-images",
+      "datasetRevision": "3e03b753158b602b9f4ec3bdace2de05a5b2e5f2",
+      "releasePath": "geometry/releases/real-geometry-evaluation-v6-full-aliases-v2",
+      "corpusHash": "631cc7f9ac24b19d5e7587f5c5aefa401f911cfcf4ed52ab6858ea29d3740dd7",
+      "manifestSha256": "c7418b1331c5b16630f302cd62a64a847459a87ba1804b3123f1b2e7518ad879",
+      "records": 600,
+      "truthInstances": 700
+    },
+    "synthetic": {
+      "datasetRepo": "ahzs645/tcger-scanner-images",
+      "datasetRevision": "3e03b753158b602b9f4ec3bdace2de05a5b2e5f2",
+      "releasePath": "geometry/releases/synthetic-geometry-multigame-bakeoff-eval-v1-aliases-v2",
+      "corpusHash": "fb3eca1aa55d99cbff03c1f0eb58600884be879af2d75b8b4becc3d94932ba05",
+      "manifestSha256": "bcda571129b3d4d8b993ff4f0e9f60bc2eab8b1794ce714347be7aedcb4c723f",
+      "records": 1000,
+      "truthInstances": 3651
+    }
+  },
+  "baseline": {
+    "checkpointPrefix": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba",
+    "checkpointSha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327",
+    "checksPassed": true,
+    "experimentHash": "0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba",
+    "files": {
+      "best.pt": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/training/repeat-0/weights/best.pt",
+        "sha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327"
+      },
+      "cross-release-leakage.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/cross-release-leakage.json",
+        "sha256": "a7df19efe9307b1879fb6bcfbacf85f691962ce8c440c497cc224e17f15d6177"
+      },
+      "evaluation-summary.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/evaluation-summary.json",
+        "sha256": "d2200e960f6b4a3bd1e18a6968abb0644983a2abc6e754636fbf00396a6a969f"
+      },
+      "preflight-report.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/preflight-report.json",
+        "sha256": "0bf393db2eb6ddc06e036698713067cbdf0248987e221a548e239fac3ace08cd"
+      },
+      "real-v3.benchmark.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/real-v3.benchmark.json",
+        "sha256": "a9274edeca5336ab5122858faac338cc2ca9865e3bb7f02487d1ee64e921ca76"
+      },
+      "real-v3.predictions.jsonl": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/real-v3.predictions.jsonl",
+        "sha256": "c25017bde80bdafcdf87468499ebe14a59be2946ba5a0d186f51543fa923eb5d"
+      },
+      "recognition-replay.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/recognition-replay.json",
+        "sha256": "e41941427e4ceae0103ac03daa807a7cf2393081d94e7205f6d381ae2724d247"
+      },
+      "resolved-config.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/resolved-config.json",
+        "sha256": "a3e8601de2a72bf11194087a3b72090ec1914c3f292d1b4ed52c817d24124ebc"
+      },
+      "results.csv": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/training/repeat-0/results.csv",
+        "sha256": "c0d8d22174cff28e94a30ad62a8b26ddc98089ebc3fb4c8229f3126b318837b8"
+      },
+      "run-train.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/run-train.json",
+        "sha256": "3c8b8f47726d8134c7868e6ff1469ae4ea3fa718403a2987504313ea201b8d6a"
+      },
+      "synthetic-duel-field.benchmark.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/synthetic-duel-field.benchmark.json",
+        "sha256": "373ad1ab42eeb236915abedc85e2a0dc3bd2a9e06a0d8fd827d4968c9def3c48"
+      },
+      "synthetic-duel-field.predictions.jsonl": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/evaluation/synthetic-duel-field.predictions.jsonl",
+        "sha256": "55d953af02f736706ff460675af2d9d63f42fea21b1ca93ad139b9ef1ac98c14"
+      },
+      "trainer-summary.json": {
+        "path": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/trainer-summary.json",
+        "sha256": "b1e8dc72ce6d3ab3bc4d4d88f40613d60449930e5509525b95ad4dca9d8eb7f8"
+      }
+    },
+    "modelRepo": "ahzs645/tcger-universal-arcface",
+    "modelRevision": "6254006b866a24c16b9df9c1a95e43ddb2595a34"
+  },
+  "decoderConfig": {
+    "minimumConfidence": 0.05,
+    "minimumQuadArea": 0.001,
+    "exteriorMargin": 0.25,
+    "nmsIouThreshold": 0.5,
+    "aspectRatioBands": {
+      "rawCard": [
+        0.5,
+        3
+      ],
+      "slab": [
+        0.5,
+        3
+      ],
+      "unknown": [
+        0.5,
+        3
+      ]
+    }
+  }
+}

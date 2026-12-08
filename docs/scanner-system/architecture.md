@@ -16,6 +16,13 @@ installation without combining all bytes into one mandatory download.
 
 ## Recognition architecture
 
+Connected final captures now obtain their card quadrilaterals from the shared
+YOLO11s-pose → Cardstream v2 service. Preview detection and explicit local-only
+capture remain on the device. The geometry service is independent of the
+selected local/server recognizer and never asserts card identity or printed
+orientation. See [Default connected capture outlines](PRECISION-OUTLINES.md)
+for the request contract, fallback behavior, evidence and deployment settings.
+
 ```text
 camera frame
     |

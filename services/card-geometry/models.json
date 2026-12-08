@@ -1,0 +1,56 @@
+{
+  "pipeline": "yolo11s-cardstream-v1",
+  "maxReturnedDetections": 100,
+  "proposal": {
+    "name": "tcger-yolo11s-pose",
+    "repository": "ahzs645/tcger-universal-arcface",
+    "revision": "6254006b866a24c16b9df9c1a95e43ddb2595a34",
+    "filename": "geometry/yolo11s-pose/41c110e13eef6c898d31ed9ba7e56bdc449f3651ffb6ad7f103655eac60495cf/0c78006b4b116bcdc7ebf3fb29c99de48780f6c43441d85d80b2eac67c3960ba/training-output/training/repeat-0/weights/best.pt",
+    "sha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327",
+    "ultralyticsVersion": "8.4.138",
+    "inputColor": "BGR",
+    "contextPixels": 192,
+    "inputSize": 640,
+    "confidence": 0.01,
+    "iou": 0.99,
+    "maxDetections": 100
+  },
+  "refiner": {
+    "name": "cardstream-rfdetr-seg-nano-v2",
+    "url": "https://github.com/Ximilar-com/cardstream/releases/download/v2.0.0/cardstream-segmentation-v2.tar.gz",
+    "archiveSha256": "c740782cdab1a65408b6fd55fe6e9a5070307189e036361597201714eb3bce61",
+    "archiveBytes": 113620517,
+    "member": "segmentation_model/onnx/model.onnx",
+    "sha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d",
+    "bytes": 130906538,
+    "sourceRevision": "1ba5fc8e3a3da131559dd0ed350f23b70c12cbff",
+    "license": "Apache-2.0",
+    "inputColor": "RGB",
+    "inputSize": 312,
+    "confidence": 0.5,
+    "maxDetections": 100,
+    "roiPaddingFraction": 0.1,
+    "input": {"name": "input", "shape": [1, 3, 312, 312]},
+    "outputs": {
+      "dets": [1, 100, 4],
+      "labels": [1, 100, 2],
+      "masks": [1, 100, 78, 78]
+    }
+  },
+  "decoder": {
+    "minimumConfidence": 0.05,
+    "minimumQuadArea": 0.001,
+    "exteriorMargin": 0.25,
+    "nmsIouThreshold": 0.5,
+    "aspectRatioBands": {
+      "rawCard": [0.5, 3],
+      "slab": [0.5, 3],
+      "unknown": [0.5, 3]
+    }
+  },
+  "referenceDecoder": {
+    "source": "tools/card-geometry/reference_geometry.py",
+    "repositoryRevision": "7c79cfc423d1255744699f7b91a757c9c3d26c05",
+    "sha256": "2a206ff22c0f3249010b59e555db8ad262d6a712a1e98fdd37b9888e23f5f185"
+  }
+}

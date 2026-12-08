@@ -119,6 +119,7 @@ data class ScannerSessionOptions(
     val setCodeHint: String = "",
     val sharedSessionCode: String = "",
     val recognitionEngine: ScannerRecognitionEngine = ScannerRecognitionEngine.AUTOMATIC,
+    val outlineMode: ScannerOutlineMode = ScannerOutlineMode.SERVER_PRECISION,
     val encoderVariant: ScannerEncoderVariant = ScannerEncoderVariant.ARCFACE,
     val saveServerDebugCapture: Boolean = false,
     val captureNotes: String = "",

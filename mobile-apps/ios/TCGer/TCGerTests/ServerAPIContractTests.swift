@@ -3,6 +3,12 @@ import XCTest
 @testable import TCGer
 
 final class ServerAPIContractTests: XCTestCase {
+    func testGeometryAvailabilityAvailable() async throws { try await verify("geometry.availability.available") }
+    func testGeometryAvailabilityUnconfigured() async throws { try await verify("geometry.availability.unconfigured") }
+    func testGeometryAvailabilityUnauthorized() async throws { try await verify("geometry.availability.unauthorized") }
+    func testGeometryRefineSuccess() async throws { try await verify("geometry.refine.success") }
+    func testGeometryRefineUnavailable() async throws { try await verify("geometry.refine.unavailable") }
+    func testGeometryRefineUnauthorized() async throws { try await verify("geometry.refine.unauthorized") }
     func testCollectionsBrowsePopulated() async throws { try await verify("collections.browse.populated") }
     func testCollectionsBrowseEmpty() async throws { try await verify("collections.browse.empty") }
     func testCollectionsBrowseUnauthorized() async throws { try await verify("collections.browse.unauthorized") }
@@ -93,6 +99,18 @@ final class ServerAPIContractTests: XCTestCase {
                 XCTAssertEqual(decoded, body as NSDictionary, id)
                 XCTAssertTrue(actual.value(forHTTPHeaderField: "Content-Type")?.contains("application/json") == true)
             }
+            if let multipart = request["multipart"] as? [String: [String: String]] {
+                let image = try XCTUnwrap(multipart["image"])
+                XCTAssertEqual(multipart.count, 1)
+                XCTAssertTrue(actual.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
+                let encoded = try Self.requestBody(actual)
+                let filename = try XCTUnwrap(image["filename"])
+                let contentType = try XCTUnwrap(image["contentType"])
+                XCTAssertNotNil(encoded.range(of: Data("name=\"image\"; filename=\"\(filename)\"".utf8)))
+                XCTAssertNotNil(encoded.range(of: Data("Content-Type: \(contentType)\r\n".utf8)))
+                XCTAssertNotNil(encoded.range(of: try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(image["base64"])))))
+                XCTAssertEqual(actual.timeoutInterval, 45)
+            }
             var payload = try XCTUnwrap(expected["body"])
             if var fields = payload as? [String: Any] { fields["futureServerField"] = true; payload = fields }
             let response = try XCTUnwrap(HTTPURLResponse(url: try XCTUnwrap(actual.url), statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"]))
@@ -107,6 +125,27 @@ final class ServerAPIContractTests: XCTestCase {
         let config = ServerConfiguration(baseURL: "https://contract.test")
         do {
             switch operation {
+            case "getCardGeometryAvailability":
+                let result = try await service.scannerGeometryAvailability(config: config, token: token)
+                XCTAssertLessThan(status, 400, id)
+                let fields = try XCTUnwrap(expected["body"] as? [String: Any])
+                XCTAssertEqual(result.available, fields["available"] as? Bool)
+                XCTAssertEqual(result.pipeline, fields["pipeline"] as? String)
+                XCTAssertEqual(result.reason, fields["reason"] as? String)
+            case "refineCardGeometry":
+                let multipart = try XCTUnwrap(request["multipart"] as? [String: [String: String]])
+                let file = try XCTUnwrap(multipart["image"])
+                let bytes = try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(file["base64"])))
+                let result = try await service.scannerGeometry(config: config, token: token, jpeg: bytes,
+                    width: 10, height: 14, contentType: try XCTUnwrap(file["contentType"]))
+                XCTAssertLessThan(status, 400, id)
+                let expectedGeometry = try JSONDecoder().decode(ScannerServerGeometry.self,
+                    from: JSONSerialization.data(withJSONObject: try XCTUnwrap(expected["body"])))
+                try result.validate(width: 10, height: 14)
+                XCTAssertEqual(result.detections.map(\.id), expectedGeometry.detections.map(\.id))
+                XCTAssertEqual(result.detections.map(\.quad), expectedGeometry.detections.map(\.quad))
+                XCTAssertEqual(result.models.refinerSha256, expectedGeometry.models.refinerSha256)
+                XCTAssertFalse(result.printedOrientationKnown)
             case "listBinders":
                 let result = try await service.getCollections(config: config, token: token)
                 XCTAssertLessThan(status, 400, id)

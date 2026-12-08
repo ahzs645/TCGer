@@ -18,6 +18,9 @@ interface TCGerRepository {
     suspend fun cardPrints(card: CatalogCard): List<CatalogCard>
     suspend fun discoverCards(tcg: String? = null, count: Int = 6): List<CatalogCard>
     suspend fun scanCard(imageBytes: ByteArray, tcg: String, options: CardScanOptions = CardScanOptions()): CardScanResult
+    suspend fun scannerGeometry(jpeg: ByteArray, width: Int, height: Int,
+        options: com.ahmadjalil.tcger.data.scanner.ScannerSessionOptions,
+        source: String): com.ahmadjalil.tcger.data.scanner.ScannerServerGeometry? = null
     suspend fun getScanDebugCaptures(limit: Int = 12): List<ScanDebugCapture>
     suspend fun updateScanDebugCapture(
         captureId: String,

@@ -1558,6 +1558,121 @@
       }
     },
     {
+      "id": "scanner.geometry.yoloCardstream",
+      "title": "Precision card outlines using YOLO11s and Cardstream",
+      "policy": "track",
+      "web": {
+        "registration": "frontend/src/components/scan/scanner-workbench.tsx",
+        "sources": [
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "frontend/src/lib/api/card-geometry.ts",
+          "frontend/src/lib/scan/capture-geometry.ts",
+          "frontend/src/lib/scan/capture-warp.ts",
+          "frontend/src/lib/storage/keys.ts",
+          "packages/api-types/src/card-geometry.ts",
+          "backend/src/api/routes/card-geometry.router.ts",
+          "backend/src/modules/card-scan/card-geometry.service.ts",
+          "services/card-geometry/app.py",
+          "services/card-geometry/card_geometry/pipeline.py",
+          "services/card-geometry/card_geometry/runtime.py",
+          "services/card-geometry/card_geometry/artifacts.py",
+          "services/card-geometry/models.json",
+          "mobile-parity/api-contracts/interactions.json",
+          "frontend/app/scan/page.tsx",
+          "frontend/src/components/scan/card-scan-panel.tsx",
+          "frontend/src/lib/scan/use-capture-processing.ts",
+          "frontend/src/lib/api/scan.ts"
+        ],
+        "tests": [
+          {
+            "runner": "node-test",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "frontend/src/lib/api/card-geometry.test.ts"
+          },
+          {
+            "runner": "node-test",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "frontend/src/lib/scan/capture-geometry.test.ts"
+          },
+          {
+            "runner": "node-test",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "frontend/src/lib/scan/capture-warp.test.ts"
+          }
+        ]
+      },
+      "ios": {
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift",
+        "sources": [
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift",
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScannerGeometry.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BinderPageScanner.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BoardCardEmbeddingScannerStrategy.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "packages/api-types/src/card-geometry.ts",
+          "backend/src/api/routes/card-geometry.router.ts",
+          "backend/src/modules/card-scan/card-geometry.service.ts",
+          "services/card-geometry/app.py",
+          "services/card-geometry/card_geometry/pipeline.py",
+          "services/card-geometry/card_geometry/runtime.py",
+          "services/card-geometry/card_geometry/artifacts.py",
+          "services/card-geometry/models.json",
+          "mobile-parity/api-contracts/interactions.json",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardCropper.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift"
+        ],
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerServerGeometryTests.swift"
+          }
+        ]
+      },
+      "android": {
+        "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt",
+        "sources": [
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropper.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/domain/TCGerRepository.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/api-types/src/card-geometry.ts",
+          "backend/src/api/routes/card-geometry.router.ts",
+          "backend/src/modules/card-scan/card-geometry.service.ts",
+          "services/card-geometry/app.py",
+          "services/card-geometry/card_geometry/pipeline.py",
+          "services/card-geometry/card_geometry/runtime.py",
+          "services/card-geometry/card_geometry/artifacts.py",
+          "services/card-geometry/models.json",
+          "mobile-parity/api-contracts/interactions.json",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/RemoteServiceFactory.kt",
+          "mobile-apps/android/app/src/androidTest/java/com/ahmadjalil/tcger/ui/screens/ScannerServerGeometryCropTest.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ScannerGeometryTransport.kt"
+        ],
+        "tests": [
+          {
+            "runner": "junit",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "mobile-apps/android/app/src/test/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometryTest.kt"
+          },
+          {
+            "runner": "junit",
+            "id": "scanner.geometry.yoloCardstream",
+            "path": "mobile-apps/android/app/src/test/java/com/ahmadjalil/tcger/data/remote/ScannerGeometryTransportTest.kt"
+          }
+        ]
+      }
+    },
+    {
       "id": "scanner.capture.binderPage",
       "title": "Detect and identify multiple cards on binder pages",
       "policy": "track",
@@ -2956,7 +3071,12 @@
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStoreBackupCodec.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/CollectionCSVImporter.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/CollectionCSVImporter.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/portable-backup-v2.json",
+          "mobile-parity/fixtures/portable-backup-merge-v2.json"
         ],
         "tests": [
           {
@@ -3102,7 +3222,12 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/portable-backup-v2.json",
+          "mobile-parity/fixtures/portable-backup-merge-v2.json"
         ],
         "tests": [
           {
@@ -3252,7 +3377,11 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/GradingWorkspaceView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Models/GradingModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/GradingModels.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "mobile-parity/fixtures/grading-calculations.json"
         ],
         "tests": [
           {
@@ -3736,13 +3865,27 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "docs/scanner-system/examples/codex-critters/codex-critters.game-package.json",
+          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json",
+          "docs/scanner-system/examples/star-garden/game-package.json",
+          "docs/scanner-system/examples/star-garden/cards.json",
+          "docs/scanner-system/examples/star-garden/prices.json",
+          "docs/scanner-system/examples/star-garden/packs.json"
         ],
         "tests": [
           {
             "runner": "xctest",
             "id": "games.catalogDownloads",
             "path": "mobile-apps/ios/TCGer/TCGerTests/GamePackageFixtureTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "games.catalogDownloads",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/FutureGameTests.swift"
           }
         ]
       },
@@ -3777,7 +3920,12 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
+          "tools/mobile-parity/ios-fixtures.mjs",
+          "docs/scanner-system/examples/codex-critters/codex-critters.game-package.json",
+          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json"
         ],
         "tests": [
           {

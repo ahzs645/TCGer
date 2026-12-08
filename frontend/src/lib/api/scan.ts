@@ -279,6 +279,7 @@ export async function scanCardImageApi(params: {
   saveDebugCapture?: boolean;
   captureSource?: string;
   captureNotes?: string;
+  signal?: AbortSignal;
 }): Promise<CardScanResponse> {
   const {
     file,
@@ -318,6 +319,7 @@ export async function scanCardImageApi(params: {
     },
     body: formData,
     credentials: "include",
+    signal: params.signal,
   });
 
   return handleResponse<CardScanResponse>(response);

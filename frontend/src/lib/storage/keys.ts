@@ -122,9 +122,11 @@ export const THEME_STORAGE_KEY = "theme";
  * its downloaded models run in this browser, independent of account state. */
 export const SCANNER_DEFAULT_LANGUAGE_STORAGE_KEY =
   "tcger.scanner.default-language";
-export const SCANNER_PRINTING_MODE_STORAGE_KEY =
-  "tcger.scanner.printing-mode";
+export const SCANNER_PRINTING_MODE_STORAGE_KEY = "tcger.scanner.printing-mode";
 export const SCANNER_OCR_ENABLED_STORAGE_KEY = "tcger.scanner.ocr-enabled";
+
+/** Explicit scanner privacy/recognition choice. Reset restores connected Precision default. */
+export const SCANNER_ENGINE_STORAGE_KEY = "tcger.scanner.capture-engine.v1";
 
 /* ------------------------------------------------------------------ */
 /*  localStorage — key families (dynamic suffix)                       */
@@ -277,6 +279,7 @@ export const LOCAL_STORAGE_KEYS = [
   SCANNER_DEFAULT_LANGUAGE_STORAGE_KEY,
   SCANNER_PRINTING_MODE_STORAGE_KEY,
   SCANNER_OCR_ENABLED_STORAGE_KEY,
+  SCANNER_ENGINE_STORAGE_KEY,
 ] as const;
 
 /**

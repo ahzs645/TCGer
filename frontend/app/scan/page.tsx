@@ -31,9 +31,10 @@ export default function ScanPage() {
             className="max-w-3xl text-sm text-muted-foreground"
             data-oid="ce33h2j"
           >
-            Switch between still-image scan and local video scan. Video mode
-            defaults to the fully on-device ArcFace packages for Pokémon, Magic:
-            The Gathering, and Yu-Gi-Oh! — no sign-in or server needed.
+            Scan a camera capture, single photo, or binder page. Precision
+            (server) improves final card outlines when connected; choose On this
+            device for local processing. Experimental video scanning runs
+            locally.
           </p>
         </div>
         <Tabs defaultValue="camera" className="space-y-4">
@@ -44,7 +45,9 @@ export default function ScanPage() {
             <TabsTrigger value="shared">Shared Session</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="camera"><ScannerWorkbench /></TabsContent>
+          <TabsContent value="camera">
+            <ScannerWorkbench />
+          </TabsContent>
           <TabsContent value="video" className="space-y-3">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -69,12 +72,12 @@ export default function ScanPage() {
                 <h2 className="text-2xl font-heading font-semibold">
                   Image Scan
                 </h2>
-                <Badge variant="outline">Classic</Badge>
+                <Badge variant="outline">Single photo</Badge>
               </div>
               <p className="max-w-3xl text-sm text-muted-foreground">
-                Upload a card photo and match it against the cached perceptual
-                hash index built from the local Magic, Yu-Gi-Oh!, and Pokémon
-                card image corpus.
+                Upload one card photo, check its outline, and review its exact
+                printing. This uses the same processing choice as Camera &amp;
+                pages, including the on-device option.
               </p>
             </div>
             <CardScanPanel data-oid="ojjtkru" />

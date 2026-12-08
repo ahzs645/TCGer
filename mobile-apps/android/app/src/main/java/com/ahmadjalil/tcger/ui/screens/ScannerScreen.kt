@@ -185,6 +185,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlin.math.abs
 
 enum class ScannerInput { CAMERA, PHOTO_LIBRARY }
@@ -348,6 +352,12 @@ fun ScannerScreen(
     var suppressedScannerPromptKey by remember { mutableStateOf<String?>(null) }
     var pendingCard by remember { mutableStateOf<CatalogCard?>(null) }
     var lastSourceBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var lastSourceIsDemo by remember { mutableStateOf(false) }
+    var geometryCaptureID by remember { mutableStateOf(UUID.randomUUID()) }
+    var expectedAutomaticFinalIdentity by remember { mutableStateOf<String?>(null) }
+    var geometryCaptureJob by remember { mutableStateOf<Job?>(null) }
+    var geometryProcessing by remember { mutableStateOf(false) }
+    var outlineStatus by remember { mutableStateOf<String?>(null) }
     var lastSourceQuad by remember { mutableStateOf<ScannerCropQuad?>(null) }
     var quadEditorBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var editingBinderPage by remember { mutableStateOf(false) }
@@ -385,6 +395,20 @@ fun ScannerScreen(
             AndroidScannerRequestHandler { referenceRequest = it },
             capabilities,
         )
+    }
+
+    DisposableEffect(state.preferences.dataSourceMode, state.preferences.serverUrl, state.preferences.authToken,
+                     selectedGame, options.captureMode, options.recognitionEngine, options.outlineMode) {
+        onDispose {
+            geometryCaptureID = UUID.randomUUID()
+            geometryCaptureJob?.cancel()
+            geometryProcessing = false
+            binderRecognitionRunning = false
+            outlineStatus = null
+            expectedAutomaticFinalIdentity = null
+            quadEditorBitmap = null
+            viewModel.resetScanner()
+        }
     }
 
     fun updateSession(updated: List<ScannerSessionEntry>) {
@@ -545,8 +569,13 @@ fun ScannerScreen(
         lastCaptureSource = source
         awaitingScannerResult = awaitsSharedResult
         val requestGame = gameOverride ?: selectedGame
-        val effective = capabilities.normalize(optionsOverride ?: options, requestGame)
+        var effective = capabilities.normalize(optionsOverride ?: options, requestGame)
             .withRequiredTrainingEvidence()
+        if (source == "automatic-camera" || source.startsWith("demo-") || (lastSourceIsDemo &&
+                (source.startsWith("binder-pocket-") || source == "manual-crop-retry"))) {
+            effective = effective.copy(recognitionEngine = ScannerRecognitionEngine.ON_DEVICE_OCR,
+                saveServerDebugCapture = false, outlineMode = com.ahmadjalil.tcger.data.scanner.ScannerOutlineMode.LOCAL)
+        }
         val capture = ScannerDebugCaptureMetadata(
             captureId = UUID.randomUUID().toString(),
             capturedAt = Instant.now().toString(),
@@ -607,11 +636,12 @@ fun ScannerScreen(
 
     fun submit(bytes: ByteArray, source: String) {
         val request = requestFor(bytes, source)
-        scannerRequestHandler?.scan(request) ?: viewModel.scanCard(bytes, selectedGame)
+        scannerRequestHandler?.scan(request) ?: viewModel.scanCard(request)
     }
 
     fun beginBinderRecognition(crops: List<ByteArray>) {
         if (crops.isEmpty()) return
+        val captureID = geometryCaptureID
         binderPocketJpegs = crops.take(9)
         binderPocketReviews = crops.take(9).indices.map { BinderPocketReview(it, emptyList()) }
         binderRecognitionRunning = true
@@ -634,6 +664,7 @@ fun ScannerScreen(
                 )
                 productionResultHandler.scan(request) { outcome ->
                     scope.launch {
+                        if (captureID != geometryCaptureID) return@launch
                         outcome.onSuccess { scan ->
                             val observed = recordedFrame(scan, request.game, request)
                             recorder.recordResult(observed, request.debugCapture.captureId)
@@ -672,38 +703,93 @@ fun ScannerScreen(
         scanPocket(0)
     }
 
-    fun acceptCapturedImage(bytes: ByteArray, source: String, automatic: Boolean = false) {
+    fun acceptCapturedImage(bytes: ByteArray, source: String, automatic: Boolean = false, expectedIdentity: String? = null) {
         if (!scannerGameSelectionResolved) {
             showingScannerGameChoice = true
             return
         }
-        if (automatic || options.captureMode == ScannerCaptureMode.CARD) {
-            if (!automatic) {
-                scope.launch {
-                    runCatching { withContext(Dispatchers.Default) { decodeUprightScannerBitmap(bytes) } }
-                        .onSuccess { bitmap ->
-                            lastSourceBitmap = bitmap
-                            lastSourceQuad = ScannerCropQuad.centered(bitmap.width, bitmap.height)
-                        }
-                }
-            }
-            submit(bytes, source)
+        if (automatic) {
+            if (!geometryProcessing) submit(bytes, source)
             return
         }
-        scope.launch {
-            runCatching { withContext(Dispatchers.Default) { decodeUprightScannerBitmap(bytes) } }
-                .onSuccess { bitmap ->
-                    lastSourceBitmap = bitmap
-                    lastSourceQuad = if (options.captureMode == ScannerCaptureMode.BINDER) {
-                        BinderPageQuadDetector.detect(bitmap)?.quad
-                            ?: ScannerCropQuad.fromBounds(0.035f, 0.035f, 0.965f, 0.965f)
-                    } else {
-                        ScannerCropQuad.centered(bitmap.width, bitmap.height)
+        geometryCaptureJob?.cancel()
+        viewModel.resetScanner()
+        geometryCaptureID = UUID.randomUUID()
+        expectedAutomaticFinalIdentity = expectedIdentity
+        val captureID = geometryCaptureID
+        val captureOptions = options
+        lastSourceIsDemo = source.startsWith("demo-")
+        outlineStatus = null
+        geometryProcessing = true
+        geometryCaptureJob = scope.launch {
+            try {
+                val bitmap = withContext(Dispatchers.Default) { decodeUprightScannerBitmap(bytes) }
+                ensureActive()
+                if (captureID != geometryCaptureID) return@launch
+                lastSourceBitmap = bitmap
+                lastSourceQuad = ScannerCropQuad.centered(bitmap.width, bitmap.height)
+                val useServer = captureOptions.outlineMode.permitsUpload(
+                    state.preferences.dataSourceMode, state.preferences.isSignedIn,
+                    captureOptions.recognitionEngine, source,
+                )
+                val geometry = if (useServer) {
+                    outlineStatus = "Finding precise outlines on your server…"
+                    try {
+                        // Re-encode the EXIF-oriented rendered bitmap; returned
+                        // coordinates and local cropping share one pixel canvas.
+                        val jpeg = withContext(Dispatchers.Default) { bitmap.toJpeg(92) }
+                        viewModel.scannerGeometry(jpeg, bitmap.width, bitmap.height, captureOptions, source)
+                    } catch (_: TimeoutCancellationException) {
+                        outlineStatus = "Server outlines timed out; using local outlines."
+                        null
+                    } catch (error: CancellationException) { throw error }
+                    catch (_: Exception) {
+                        outlineStatus = "Server outlines unavailable; using local outlines."
+                        null
                     }
+                } else null
+                ensureActive()
+                if (captureID != geometryCaptureID) return@launch
+                if (geometry != null && geometry.detections.isNotEmpty()) {
+                    val detections = if (captureOptions.captureMode == ScannerCaptureMode.BINDER)
+                        geometry.detections.take(9)
+                    else listOf(geometry.detections.minBy { detection ->
+                        val x = detection.quad.sumOf { it.x } / 4 - 0.5
+                        val y = detection.quad.sumOf { it.y } / 4 - 0.5
+                        x * x + y * y
+                    })
+                    val crops = withContext(Dispatchers.Default) {
+                        detections.map { detection ->
+                            val crop = PerspectiveCardCropper.crop(bitmap, detection)
+                            try { crop.toJpeg() } finally { crop.recycle() }
+                        }
+                    }
+                    ensureActive()
+                    if (captureID != geometryCaptureID) return@launch
+                    outlineStatus = if (geometry.detections.size > 9 && captureOptions.captureMode == ScannerCaptureMode.BINDER)
+                        "Precision outlines found ${geometry.detections.size} cards; this binder review shows the first 9."
+                    else "Precision outlines ready. Review the match and card rotation."
+                    if (captureOptions.captureMode == ScannerCaptureMode.BINDER) {
+                        pendingBinderPageJpeg = if (captureOptions.savesBinderPageImages) bitmap.toJpeg(92) else null
+                        beginBinderRecognition(crops)
+                    } else submit(crops.single(), source)
+                } else if (captureOptions.captureMode == ScannerCaptureMode.CARD) {
+                    if (useServer && outlineStatus?.startsWith("Finding") == true)
+                        outlineStatus = if (geometry == null) "Server outlines are not ready; using local outlines."
+                            else "No server outlines found; using local recognition and manual corner adjustment."
+                    submit(bytes, source)
+                } else {
+                    if (useServer && outlineStatus?.startsWith("Finding") == true)
+                        outlineStatus = if (geometry == null) "Server outlines are not ready; align the binder page manually."
+                            else "No server outlines found; align the binder page manually."
+                    lastSourceQuad = BinderPageQuadDetector.detect(bitmap)?.quad
+                        ?: ScannerCropQuad.fromBounds(0.035f, 0.035f, 0.965f, 0.965f)
                     editingBinderPage = true
                     quadEditorBitmap = bitmap
                 }
-                .onFailure { ioMessage = it.message }
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) { if (captureID == geometryCaptureID) ioMessage = error.message }
+            finally { if (captureID == geometryCaptureID) geometryProcessing = false }
         }
     }
 
@@ -961,6 +1047,16 @@ fun ScannerScreen(
             val update = autoConsensus.observe(top?.card?.id, top?.card?.name)
             consensusUpdate = update
             if (update.confirmed && top != null) {
+                val finalFrame = request?.imageBytes
+                if (finalFrame != null && options.outlineMode.permitsUpload(state.preferences.dataSourceMode,
+                        state.preferences.isSignedIn, options.recognitionEngine, "automatic-final")) {
+                    // Preview probes stay local. Freeze only the consensus
+                    // frame, refine it once, then admit its final recognition.
+                    automaticRearmGate.accepted(top.card.id)
+                    automaticCaptureNeedsRearm = true
+                    acceptCapturedImage(finalFrame, "automatic-final", expectedIdentity = "${top.card.tcg}:${top.card.id}")
+                    return@LaunchedEffect
+                }
                 val created = addToSession(listOf(top), result.source)
                 latestResultSessionEntryIDs = created.map(ScannerSessionEntry::id).toSet()
                 fetchSessionPrices(created)
@@ -974,6 +1070,15 @@ fun ScannerScreen(
         } else {
             autoConsensus.reset()
             consensusUpdate = null
+            if (lastCaptureSource == "automatic-final") {
+                val expected = expectedAutomaticFinalIdentity
+                expectedAutomaticFinalIdentity = null
+                if (top == null || expected == null || "${top.card.tcg}:${top.card.id}" != expected) {
+                    showingResult = true
+                    outlineStatus = "The final match changed after correcting the outline. Review it before adding."
+                    return@LaunchedEffect
+                }
+            }
             val sessionCandidates = if (lastCaptureSource == "bulk-photo-library") result.candidates else listOfNotNull(top)
             val created = addToSession(sessionCandidates, result.source)
             latestResultSessionEntryIDs = created.map(ScannerSessionEntry::id).toSet()
@@ -1137,9 +1242,18 @@ fun ScannerScreen(
         targetBinder?.let {
             Text("Adding to ${it.name}", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyMedium)
         }
+        Text(
+            outlineStatus ?: if (options.outlineMode == com.ahmadjalil.tcger.data.scanner.ScannerOutlineMode.SERVER_PRECISION &&
+                state.preferences.dataSourceMode == com.ahmadjalil.tcger.domain.DataSourceMode.SERVER &&
+                state.preferences.isSignedIn && options.recognitionEngine != ScannerRecognitionEngine.ON_DEVICE_OCR)
+                "Precision (Server): captured photos go to your server for card outlines. Live preview stays local."
+            else "Local outlines: photos stay on this device for card geometry.",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.bodySmall,
+        )
         if (result == null || !showingResult) {
             ScannerCapturePane(
-                state = state,
+                state = state.copy(isScanning = state.isScanning || geometryProcessing),
                 contentPadding = contentPadding,
                 supportedGames = supportedGames,
                 selectedGame = selectedGame,
@@ -1504,22 +1618,34 @@ fun ScannerScreen(
                 onDismiss = { quadEditorBitmap = null },
                 onConfirm = { quad ->
                     quadEditorBitmap = null
-                    if (editingBinderPage) {
-                        pendingBinderPageJpeg = if (options.savesBinderPageImages) bitmap.toJpeg(92) else null
-                        scope.launch {
-                            runCatching {
-                                withContext(Dispatchers.Default) { createBinderPocketJpegs(bitmap, quad) }
-                            }.onSuccess(::beginBinderRecognition)
-                                .onFailure { ioMessage = it.message }
-                        }
-                    } else {
-                        lastSourceQuad = quad
-                        scope.launch {
-                            runCatching {
-                                withContext(Dispatchers.Default) { PerspectiveCardCropper.crop(bitmap, quad).toJpeg() }
-                            }.onSuccess { corrected -> submit(corrected, "manual-crop-retry") }
-                                .onFailure { ioMessage = it.message }
-                        }
+                    geometryCaptureJob?.cancel()
+                    viewModel.resetScanner()
+                    geometryCaptureID = UUID.randomUUID()
+                    expectedAutomaticFinalIdentity = null
+                    val captureID = geometryCaptureID
+                    val isBinder = editingBinderPage
+                    val savePage = options.savesBinderPageImages
+                    lastSourceQuad = quad
+                    geometryProcessing = true
+                    geometryCaptureJob = scope.launch {
+                        try {
+                            val (crops, page) = withContext(Dispatchers.Default) {
+                                if (isBinder) createBinderPocketJpegs(bitmap, quad) to
+                                    (if (savePage) bitmap.toJpeg(92) else null)
+                                else {
+                                    val crop = PerspectiveCardCropper.crop(bitmap, quad)
+                                    try { listOf(crop.toJpeg()) to null } finally { crop.recycle() }
+                                }
+                            }
+                            ensureActive()
+                            if (captureID != geometryCaptureID) return@launch
+                            if (isBinder) {
+                                pendingBinderPageJpeg = page
+                                beginBinderRecognition(crops)
+                            } else submit(crops.single(), "manual-crop-retry")
+                        } catch (error: CancellationException) { throw error }
+                        catch (error: Exception) { if (captureID == geometryCaptureID) ioMessage = error.message }
+                        finally { if (captureID == geometryCaptureID) geometryProcessing = false }
                     }
                 },
             )
@@ -1555,7 +1681,7 @@ fun ScannerScreen(
             options = options,
             capabilities = capabilities,
             game = selectedGame,
-            isProcessing = state.isScanning,
+            isProcessing = state.isScanning || geometryProcessing,
             cameraOptions = cameraOptions,
             selectedCameraId = selectedCameraId,
             onCameraSelected = { selectedCameraId = it },

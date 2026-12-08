@@ -18,7 +18,7 @@ import { usePackageCapabilities } from "@/components/game-features/package-capab
 
 import { gameLabel } from "@/lib/utils";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Camera,
@@ -84,10 +84,36 @@ import { cn, GAME_LABELS, getCardBackImage } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 import { useCollectionsStore } from "@/stores/collections";
 import { useGameFilterStore } from "@/stores/game-filter";
+import {
+  capturePrivateSession,
+  subscribePrivateSession,
+} from "@/lib/private-session";
+import { cardGeometryClient } from "@/lib/api/card-geometry";
+import {
+  CaptureCancelledError,
+  CaptureGeneration,
+  quadArea,
+  resolveCaptureGeometry,
+  type ScannerEngine,
+} from "@/lib/scan/capture-geometry";
+import {
+  scannerInDemo,
+  useCaptureProcessing,
+  useGeometryAvailability,
+} from "@/lib/scan/use-capture-processing";
+import {
+  captureCanvasBlob,
+  readCaptureCanvas,
+  warpCaptureCanvas,
+} from "@/lib/scan/capture-warp";
+import { detectCards, ensureYoloModel } from "@/lib/scan/yolo-detector";
+import { recognizeCrop } from "@/lib/scan/recognize-crop";
+import { useVideoScanData } from "./use-video-scan-data";
 import type { Card as CardType } from "@/types/card";
 import {
   isSupportedScannerTcg,
   type SupportedTcg,
+  type VideoQuad,
 } from "@/lib/scan/scan-types";
 
 import { useShallow } from "zustand/react/shallow";
@@ -267,7 +293,9 @@ export function CardScanPanel() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [stats, setStats] = useState<CardScanStats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
-  const [result, setResult] = useState<CardScanResponse | null>(null);
+  const [result, setResult] = useState<Omit<CardScanResponse, "hash"> | null>(
+    null,
+  );
   const [resolvedCards, setResolvedCards] = useState<ResolvedCards>({});
   const [scanError, setScanError] = useState<string | null>(null);
   const [debugCaptureError, setDebugCaptureError] = useState<string | null>(
@@ -308,6 +336,44 @@ export function CardScanPanel() {
   );
   const [isSearchingManually, setIsSearchingManually] = useState(false);
   const [matchConfirmed, setMatchConfirmed] = useState(false);
+  const { engine, chooseEngine, connected, demo } = useCaptureProcessing(token);
+  const geometryService = useGeometryAvailability(token, connected);
+  const captureGeneration = useRef(new CaptureGeneration());
+  const mounted = useRef(true);
+  const [geometryNotice, setGeometryNotice] = useState("");
+  const [outline, setOutline] = useState<{
+    file: File;
+    quad: VideoQuad;
+    width: number;
+    height: number;
+  } | null>(null);
+  const callbacks = useMemo(
+    () => ({
+      onHashStatus: () => {},
+      onHashCount: () => {},
+      onLoadingChange: () => {},
+    }),
+    [],
+  );
+  const { ensureEmbeddingIndexes } = useVideoScanData(token, callbacks);
+  useEffect(() => {
+    captureGeneration.current.invalidate();
+  }, [engine, scanFilter, token, demo]);
+  useEffect(() => {
+    mounted.current = true;
+    const captures = captureGeneration.current;
+    const unsubscribe = subscribePrivateSession(() => {
+      captures.invalidate();
+      setResult(null);
+      setOutline(null);
+      setGeometryNotice("");
+    });
+    return () => {
+      mounted.current = false;
+      captures.invalidate();
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (selectedGame !== "all" && isSupportedScannerTcg(selectedGame)) {
@@ -477,6 +543,9 @@ export function CardScanPanel() {
     nextFile: File | null,
     source: SelectedFileSource | null = null,
   ) => {
+    captureGeneration.current.invalidate();
+    setOutline(null);
+    setGeometryNotice("");
     setSelectedFile(nextFile);
     setSelectedFileSource(source);
     setScanError(null);
@@ -515,6 +584,7 @@ export function CardScanPanel() {
   };
 
   const stopLiveCamera = () => {
+    captureGeneration.current.invalidate();
     if (liveStreamRef.current) {
       liveStreamRef.current.getTracks().forEach((track) => track.stop());
       liveStreamRef.current = null;
@@ -595,6 +665,10 @@ export function CardScanPanel() {
   };
 
   const handleCaptureFrame = async () => {
+    const origin = capturePrivateSession(token);
+    const request = captureGeneration.current.begin(
+      () => mounted.current && origin.current(),
+    );
     const video = videoRef.current;
     const canvas = captureCanvasRef.current;
 
@@ -627,6 +701,7 @@ export function CardScanPanel() {
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, "image/jpeg", 0.92);
     });
+    if (!request.current()) return;
 
     if (!blob) {
       setCameraError("Unable to encode the captured frame.");
@@ -643,58 +718,166 @@ export function CardScanPanel() {
   };
 
   const handleScan = async () => {
-    if (!token || !isAuthenticated) {
-      setScanError("Sign in is required before you can scan card photos.");
-      return;
-    }
-
+    if (isScanning) return;
     if (!selectedFile) {
       setScanError("Choose a photo or capture one from your camera first.");
       return;
     }
-
+    const origin = capturePrivateSession(token);
+    const wasDemo = scannerInDemo(token);
+    const request = captureGeneration.current.begin(
+      () =>
+        mounted.current && origin.current() && scannerInDemo(token) === wasDemo,
+    );
     setIsScanning(true);
     setScanError(null);
     setDebugCaptureError(null);
 
     try {
-      const nextResult = await scanCardImageApi({
-        file: selectedFile,
-        token,
-        tcg: scanFilter,
-        saveDebugCapture,
-        captureSource: selectedFileSource ?? "file-picker",
-        captureNotes,
-      });
+      const source = await readCaptureCanvas(selectedFile);
+      request.assertCurrent();
+      let quad: VideoQuad;
+      if (
+        outline?.file === selectedFile &&
+        outline.width === source.width &&
+        outline.height === source.height
+      ) {
+        quad = outline.quad;
+        setGeometryNotice(
+          "Using your reviewed corners. No photo is uploaded for outline detection on this scan.",
+        );
+      } else {
+        let fullPhotoFallback = false;
+        const geometry = await resolveCaptureGeometry({
+          engine,
+          connected,
+          demo,
+          available: geometryService.available,
+          width: source.width,
+          height: source.height,
+          request,
+          server: async () => {
+            const image = await captureCanvasBlob(source);
+            request.assertCurrent();
+            return cardGeometryClient.detect({
+              token: token!,
+              image,
+              signal: request.signal,
+            });
+          },
+          local: async () => {
+            try {
+              await ensureYoloModel();
+              request.assertCurrent();
+              const detected = await detectCards(source);
+              request.assertCurrent();
+              if (detected.length)
+                return detected.map((detection) => detection.quad);
+            } catch {
+              request.assertCurrent();
+            }
+            fullPhotoFallback = true;
+            return [
+              [
+                { x: 0, y: 0 },
+                { x: source.width - 1, y: 0 },
+                { x: source.width - 1, y: source.height - 1 },
+                { x: 0, y: source.height - 1 },
+              ],
+            ];
+          },
+        });
+        request.assertCurrent();
+        quad = geometry.quads.sort((a, b) => quadArea(b) - quadArea(a))[0];
+        setOutline({
+          file: selectedFile,
+          quad,
+          width: source.width,
+          height: source.height,
+        });
+        setGeometryNotice(
+          `${geometry.notice}${fullPhotoFallback ? " Full photo selected: move the blue corners to the card edges." : ""}${geometry.quads.length > 1 ? " The largest card is selected. Use Camera & pages for a multi-card photo." : ""}`,
+        );
+      }
+      const crop = warpCaptureCanvas(source, quad);
+      let nextResult: Omit<CardScanResponse, "hash">;
+      const serverRecognition =
+        connected && (engine === "embedding" || engine === "phash");
+      if (serverRecognition) {
+        const image = await captureCanvasBlob(crop);
+        request.assertCurrent();
+        nextResult = await scanCardImageApi({
+          file: new File([image], "card.jpg", { type: "image/jpeg" }),
+          token: token!,
+          tcg: scanFilter,
+          scanEngine: engine,
+          saveDebugCapture,
+          captureSource: selectedFileSource ?? "file-picker",
+          captureNotes,
+          signal: request.signal,
+        });
+      } else {
+        const indexes = await ensureEmbeddingIndexes(scanFilter);
+        request.assertCurrent();
+        if (!indexes.length)
+          throw new Error(
+            "No on-device recognition package is available for this game.",
+          );
+        const candidates = await recognizeCrop(crop, indexes);
+        request.assertCurrent();
+        const best = candidates[0];
+        const match =
+          best?.passedThreshold && !best.requiresPrintingChoice ? best : null;
+        nextResult = {
+          match,
+          candidates,
+          meta: {
+            perspectiveCorrected: true,
+            catalogDecision: { accepted: Boolean(match) },
+          },
+        };
+      }
+      request.assertCurrent();
       setResult(nextResult);
       setManualMatchCard(null);
       setMatchConfirmed(false);
       setDebugCaptureError(nextResult.debugCaptureError ?? null);
-
       if (nextResult.debugCapture) {
-        setDebugCaptures((previous) => {
-          const nextItems = [
+        setDebugCaptures((previous) =>
+          [
             nextResult.debugCapture!,
             ...previous.filter(
               (capture) => capture.id !== nextResult.debugCapture!.id,
             ),
-          ];
-
-          return nextItems.slice(0, 8);
-        });
+          ].slice(0, 8),
+        );
       }
-
-      const nextStats = await getCardScanStatsApi(token).catch(() => null);
-      if (nextStats) {
-        setStats(nextStats);
+      if (serverRecognition) {
+        const nextStats = await getCardScanStatsApi(token!).catch(() => null);
+        request.assertCurrent();
+        if (nextStats) setStats(nextStats);
       }
     } catch (error) {
-      setResult(null);
-      setResolvedCards({});
-      setScanError(error instanceof Error ? error.message : "Scanning failed.");
+      if (request.current() && !(error instanceof CaptureCancelledError)) {
+        setResult(null);
+        setResolvedCards({});
+        setScanError(
+          error instanceof Error ? error.message : "Scanning failed.",
+        );
+      }
     } finally {
-      setIsScanning(false);
+      if (mounted.current) setIsScanning(false);
     }
+  };
+
+  const updateOutline = (quad: VideoQuad) => {
+    captureGeneration.current.invalidate();
+    setOutline((previous) => (previous ? { ...previous, quad } : null));
+    setResult(null);
+    setMatchConfirmed(false);
+    setGeometryNotice(
+      "Your adjusted corners are in use. Scan Card preserves these corners.",
+    );
   };
 
   const openManualMatchSearch = () => {
@@ -830,8 +1013,8 @@ export function CardScanPanel() {
             Scan Input
           </CardTitle>
           <CardDescription data-oid="bojbjtr">
-            Upload a card photo or open your phone camera. The server compares
-            the image against the cached perceptual hash index.
+            Upload a card photo or open your phone camera. Precision finds its
+            outline before matching; you can adjust the corners and orientation.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5" data-oid="4pm8r05">
@@ -865,12 +1048,87 @@ export function CardScanPanel() {
                 data-oid="yk7y1xt"
               />
             ) : previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Selected card preview"
-                className="h-72 w-full object-contain bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.9),_rgba(244,244,245,0.6)_55%,_rgba(228,228,231,0.9))] p-4"
-                data-oid="-3hfwqa"
-              />
+              <div className="relative">
+                <img
+                  src={previewUrl}
+                  alt="Selected card preview"
+                  className={
+                    outline
+                      ? "block h-auto w-full"
+                      : "h-72 w-full object-contain bg-muted/30 p-4"
+                  }
+                  data-oid="-3hfwqa"
+                />
+                {outline && (
+                  <svg
+                    className="absolute inset-0 h-full w-full touch-none"
+                    viewBox={`0 0 ${outline.width} ${outline.height}`}
+                    aria-label="Card outline for corner correction"
+                  >
+                    <polygon
+                      points={outline.quad
+                        .map((point) => `${point.x},${point.y}`)
+                        .join(" ")}
+                      fill="#38bdf820"
+                      stroke="#38bdf8"
+                      strokeWidth={Math.max(2, outline.width / 300)}
+                    />
+                    {outline.quad.map((point, corner) => (
+                      <circle
+                        key={corner}
+                        cx={point.x}
+                        cy={point.y}
+                        r={outline.width / 45}
+                        fill="#38bdf8"
+                        onPointerDown={(event) =>
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                        }
+                        onPointerMove={(event) => {
+                          if (
+                            !event.currentTarget.hasPointerCapture(
+                              event.pointerId,
+                            )
+                          )
+                            return;
+                          const rect =
+                            event.currentTarget.ownerSVGElement!.getBoundingClientRect();
+                          updateOutline(
+                            outline.quad.map((point, index) =>
+                              index === corner
+                                ? {
+                                    x: Math.max(
+                                      0,
+                                      Math.min(
+                                        outline.width,
+                                        ((event.clientX - rect.left) /
+                                          rect.width) *
+                                          outline.width,
+                                      ),
+                                    ),
+                                    y: Math.max(
+                                      0,
+                                      Math.min(
+                                        outline.height,
+                                        ((event.clientY - rect.top) /
+                                          rect.height) *
+                                          outline.height,
+                                      ),
+                                    ),
+                                  }
+                                : point,
+                            ) as VideoQuad,
+                          );
+                        }}
+                        onPointerUp={(event) =>
+                          event.currentTarget.releasePointerCapture(
+                            event.pointerId,
+                          )
+                        }
+                      />
+                    ))}
+                  </svg>
+                )}
+              </div>
             ) : (
               <div
                 className="flex h-72 flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.9),_rgba(244,244,245,0.6)_55%,_rgba(228,228,231,0.9))] p-6 text-center"
@@ -893,6 +1151,119 @@ export function CardScanPanel() {
                   </p>
                 </div>
               </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="image-scanner-processing">Processing</Label>
+            <Select
+              value={engine}
+              onValueChange={(value) => {
+                captureGeneration.current.invalidate();
+                chooseEngine(value as ScannerEngine);
+                setResult(null);
+                setGeometryNotice("");
+              }}
+            >
+              <SelectTrigger id="image-scanner-processing">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="precision" disabled={!connected}>
+                  Precision (server)
+                </SelectItem>
+                <SelectItem value="local">On this device</SelectItem>
+                <SelectItem value="embedding" disabled={!connected}>
+                  Server embedding
+                </SelectItem>
+                <SelectItem value="phash" disabled={!connected}>
+                  Server image matching
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {engine === "local" || !connected
+                ? "Outlines and recognition run on this device. No photo is uploaded for scanning."
+                : engine === "precision"
+                  ? "The final photo is sent to your connected server for outlines. Recognition runs on this device."
+                  : "The final photo and card crop are sent to your connected server for outlines and recognition."}
+            </p>
+            {engine !== "local" && connected && (
+              <p className="text-xs text-muted-foreground">
+                {geometryService.checking
+                  ? "Checking precision outlines…"
+                  : geometryService.available
+                    ? "Precision outlines ready."
+                    : "Precision unavailable; the scanner will use local or manual corners."}{" "}
+                {!geometryService.available && (
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={geometryService.checking || isScanning}
+                    onClick={geometryService.retry}
+                  >
+                    Check again
+                  </button>
+                )}
+              </p>
+            )}
+            {geometryNotice && (
+              <p
+                role="status"
+                className="text-sm"
+                data-testid="image-geometry-status"
+              >
+                {geometryNotice}
+              </p>
+            )}
+            {outline && (
+              <div className="flex flex-wrap gap-2">
+                <p className="w-full text-xs text-muted-foreground">
+                  Drag the blue corners, then Scan Card again. Geometric corners
+                  do not determine the printed top.
+                </p>
+                <Button
+                  variant="outline"
+                  disabled={isScanning}
+                  onClick={() =>
+                    updateOutline([
+                      outline.quad[3],
+                      outline.quad[0],
+                      outline.quad[1],
+                      outline.quad[2],
+                    ])
+                  }
+                >
+                  Rotate crop 90°
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={isScanning}
+                  onClick={() => {
+                    captureGeneration.current.invalidate();
+                    setOutline(null);
+                    setResult(null);
+                    setGeometryNotice(
+                      "Choose Scan Card to detect its outline again.",
+                    );
+                  }}
+                >
+                  Reset outline
+                </Button>
+              </div>
+            )}
+            {isScanning && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  captureGeneration.current.invalidate();
+                  setGeometryNotice(
+                    "Scan cancelled. Existing corners are preserved.",
+                  );
+                }}
+              >
+                Cancel scan
+              </Button>
             )}
           </div>
 
@@ -936,7 +1307,10 @@ export function CardScanPanel() {
             </label>
             <Select
               value={scanFilter}
-              onValueChange={(value) => setScanFilter(value as ScanFilter)}
+              onValueChange={(value) => {
+                captureGeneration.current.invalidate();
+                setScanFilter(value as ScanFilter);
+              }}
               data-oid="2u8za.7"
             >
               <SelectTrigger data-oid="dcufd50">
@@ -970,7 +1344,11 @@ export function CardScanPanel() {
           </div>
 
           <div
-            className="space-y-3 rounded-xl border bg-muted/30 p-4"
+            className={
+              (engine === "phash" || engine === "embedding") && connected
+                ? "space-y-3 rounded-xl border bg-muted/30 p-4"
+                : "hidden"
+            }
             data-oid="pd_-8zj"
           >
             <div
@@ -1673,12 +2051,12 @@ export function CardScanPanel() {
             </div>
           )}
 
-          {(scanError || !isAuthenticated) && (
+          {scanError && (
             <div
               className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
               data-oid="1ytr-9o"
             >
-              {scanError ?? "Sign in to upload and scan card photos."}
+              {scanError}
             </div>
           )}
 
@@ -1700,8 +2078,8 @@ export function CardScanPanel() {
             Scan Results
           </CardTitle>
           <CardDescription data-oid="05rhy69">
-            Best match first, followed by alternate candidates ranked by
-            perceptual-hash distance.
+            Best match first, followed by alternate candidates from the selected
+            recognition engine. Review the exact printing before adding it.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 p-6" data-oid="k4b:av_">
@@ -1723,8 +2101,8 @@ export function CardScanPanel() {
                     className="max-w-xl text-sm text-muted-foreground"
                     data-oid="6ng4t5z"
                   >
-                    Upload a phone photo, screenshot, or cropped card image and
-                    the matcher will compare it against the local hash map.
+                    Choose a card photo and processing mode, then scan it. You
+                    can adjust its outline before trying the match again.
                   </p>
                 </div>
               </div>
@@ -1749,8 +2127,8 @@ export function CardScanPanel() {
                     className="text-sm text-muted-foreground"
                     data-oid="_xyyqiu"
                   >
-                    Preprocessing the upload, hashing it, and scoring it against
-                    the cached index.
+                    Preparing the card outline and comparing its crop with the
+                    selected recognition index.
                   </p>
                 </div>
               </div>

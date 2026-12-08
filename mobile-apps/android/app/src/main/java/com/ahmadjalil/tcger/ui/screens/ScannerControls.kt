@@ -50,6 +50,7 @@ import com.ahmadjalil.tcger.data.scanner.ScannerPerformanceOption
 import com.ahmadjalil.tcger.data.scanner.ScannerPriceMode
 import com.ahmadjalil.tcger.data.scanner.ScannerPrintingMode
 import com.ahmadjalil.tcger.data.scanner.ScannerRecognitionEngine
+import com.ahmadjalil.tcger.data.scanner.ScannerOutlineMode
 import com.ahmadjalil.tcger.data.scanner.ScannerReferenceRunSnapshot
 import com.ahmadjalil.tcger.data.scanner.ScannerRecordingBundle
 import com.ahmadjalil.tcger.data.scanner.ImportedScannerRecording
@@ -188,6 +189,25 @@ internal fun ScannerOptionsSheet(
                             enabled = !isProcessing,
                             testTag = null,
                         ) { onOptionsChanged(options.copy(printingMode = mode)) }
+                    }
+                }
+            }
+            item {
+                OptionSection("Card Outlines") {
+                    ScannerOutlineMode.entries.forEach { mode ->
+                        RadioOption(
+                            title = mode.displayName,
+                            detail = if (mode == ScannerOutlineMode.SERVER_PRECISION)
+                                "Send final photos to your configured server for YOLO11s + Cardstream outlines. Preview and demos stay local."
+                                else "Use device outlines and manual corner adjustment. Recognition follows your selected engine.",
+                            selected = options.outlineMode == mode,
+                            enabled = !isProcessing && (mode == ScannerOutlineMode.LOCAL ||
+                                (capabilities.serverConfigured && options.recognitionEngine != ScannerRecognitionEngine.ON_DEVICE_OCR)),
+                            testTag = null,
+                        ) { onOptionsChanged(options.copy(outlineMode = mode)) }
+                    }
+                    if (!capabilities.serverConfigured || options.recognitionEngine == ScannerRecognitionEngine.ON_DEVICE_OCR) {
+                        AvailabilityText("On-Device scans never upload photos for outlines.")
                     }
                 }
             }

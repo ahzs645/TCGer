@@ -4,16 +4,16 @@ Generated from [product definitions](features.definitions.json) and platform sou
 
 - Platforms: Web, iOS, Android.
 - 7 features are parity-required.
-- 112 features are explicitly tracked.
+- 113 features are explicitly tracked.
 - A declaration is backed by source paths in the manifest. “Verified” additionally requires passing current JUnit evidence on every declared platform; a declared test that was not supplied is “Not run.”
 
 ## Declaration summary
 
 | Platform | Implemented | Partial | Planned | Unavailable | Not applicable | Waived |
 |---|---|---|---|---|---|---|
-| Web | 93 | 15 | 9 | 0 | 2 | 0 |
-| iOS | 114 | 5 | 0 | 0 | 0 | 0 |
-| Android | 93 | 13 | 12 | 0 | 1 | 0 |
+| Web | 94 | 15 | 9 | 0 | 2 | 0 |
+| iOS | 115 | 5 | 0 | 0 | 0 | 0 |
+| Android | 94 | 13 | 12 | 0 | 1 | 0 |
 
 ## Feature matrix
 
@@ -60,6 +60,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.capture.photo | Identify a card from an imported photo | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.bulkPhoto | Bulk-import and identify multiple photos | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.automatic | Automatic live capture with multi-frame consensus | track | Partial | — | Implemented | Not run | Implemented | Not run | Tracked gap |
+| scanner.geometry.yoloCardstream | Precision card outlines using YOLO11s and Cardstream | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
 | scanner.capture.binderPage | Detect and identify multiple cards on binder pages | track | Partial | — | Implemented | — | Implemented | Not run | Tracked gap |
 | scanner.mode.pokemon | Pokémon card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.mode.yugioh | Yu-Gi-Oh! card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
@@ -167,6 +168,9 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.identify | Web | Partial | Not specified | — | Recognition engines and developer scenarios do not yet have equivalent coverage across all runtimes. | [Source](../frontend/app/scan/page.tsx#L1) |
 | scanner.identify | Android | Partial | Not specified | — | Language-aware recognition and granular internal developer diagnostics remain incomplete. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L1) |
 | scanner.capture.automatic | Web | Partial | Not specified | — | Consensus capture exists; equivalent camera recognition and acceptance evidence remain incomplete. | [Source](../frontend/src/components/scan/video-scan-lab.tsx#L1) |
+| scanner.geometry.yoloCardstream | Web | Implemented | server | authenticated-server, precision-geometry-service | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L4) |
+| scanner.geometry.yoloCardstream | iOS | Implemented | server | authenticated-server | Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and Local Only remain local. Requires a running geometry service. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift#L1) |
+| scanner.geometry.yoloCardstream | Android | Implemented | server | authenticated-server | Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and On-Device remain local. Requires a running geometry service. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt#L1) |
 | scanner.capture.binderPage | Web | Partial | Not specified | — | Grid and detection workbench exists; equivalent automatic page-recognition coverage remains incomplete. | [Source](../frontend/src/components/scan/use-video-scan-processor.ts#L2) |
 | scanner.engine.automatic | Web | Partial | Not specified | — | Automatic cross-engine and cross-game selection is not equivalent across runtimes. | [Source](../frontend/app/scan/page.tsx#L2) |
 | scanner.engine.serverHash | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L6) |
@@ -180,10 +184,10 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.model.queryNormalization | iOS | Partial | Not specified | — | Grey-world autocontrast runs for games whose policy declares it (Magic). The raw + normalized blend is implemented with unit tests but no built-in game declares it, and it has not yet been compiled or replayed on a simulator or device. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/QueryColorNormalization.swift#L1) |
 | scanner.model.queryNormalization | Android | Partial | Not specified | — | Grey-world autocontrast runs for games whose policy declares it (Magic). The raw + normalized blend is implemented with unit tests but no built-in game declares it, and it has not been exercised on a device. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/model/QueryColorNormalization.kt#L1) |
 | scanner.options.language | Android | Partial | Not specified | — | Language selection is tracked; recognition does not yet implement equivalent language-aware behavior. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L5) |
-| scanner.options.torch | Web | Implemented | Not specified | camera-torch | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L4) |
+| scanner.options.torch | Web | Implemented | Not specified | camera-torch | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L5) |
 | scanner.options.torch | iOS | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L2) |
 | scanner.options.torch | Android | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L8) |
-| scanner.results.priceMode | Web | Implemented | demo, server | pricing-provider | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L6) |
+| scanner.results.priceMode | Web | Implemented | demo, server | pricing-provider | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L7) |
 | scanner.sharedWebSession | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/shared-scan-session.tsx#L5) |
 | scanner.sharedWebSession | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L5) |
 | scanner.sharedWebSession | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt#L1) |
@@ -203,23 +207,23 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.debug.feedbackLabels | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L14) |
 | scanner.debug.feedbackLabels | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift#L6) |
 | scanner.debug.feedbackLabels | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/domain/Models.kt#L1) |
-| scanner.debug.performance.vectorizedAnn | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L11) |
+| scanner.debug.performance.vectorizedAnn | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L12) |
 | scanner.debug.performance.vectorizedAnn | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L7) |
-| scanner.debug.performance.scopeCache | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L12) |
+| scanner.debug.performance.scopeCache | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L13) |
 | scanner.debug.performance.scopeCache | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L8) |
-| scanner.debug.performance.stagedHypotheses | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L13) |
+| scanner.debug.performance.stagedHypotheses | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L14) |
 | scanner.debug.performance.stagedHypotheses | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L9) |
-| scanner.debug.performance.batchedOrientation | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L14) |
+| scanner.debug.performance.batchedOrientation | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L15) |
 | scanner.debug.performance.batchedOrientation | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L10) |
-| scanner.debug.performance.concurrentOrientation | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L15) |
+| scanner.debug.performance.concurrentOrientation | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L16) |
 | scanner.debug.performance.concurrentOrientation | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L11) |
 | scanner.debug.performance.warmStart | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L12) |
-| scanner.debug.performance.fastCapture | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L17) |
-| scanner.debug.performance.fastFooterOcr | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L18) |
+| scanner.debug.performance.fastCapture | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L18) |
+| scanner.debug.performance.fastFooterOcr | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L19) |
 | scanner.debug.performance.fastFooterOcr | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L14) |
-| scanner.debug.performance.leanOcrStrips | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L19) |
+| scanner.debug.performance.leanOcrStrips | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L20) |
 | scanner.debug.performance.leanOcrStrips | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L15) |
-| scanner.debug.performance.footerFirstOcr | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L20) |
+| scanner.debug.performance.footerFirstOcr | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L21) |
 | scanner.debug.performance.footerFirstOcr | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L16) |
 | server.capabilities | Web | Implemented | server | — | — | [Source](../frontend/src/lib/api/health.ts#L1) |
 | server.capabilities | iOS | Implemented | server | — | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift#L2) |

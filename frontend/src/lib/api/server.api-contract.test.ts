@@ -11,6 +11,7 @@ import { createSealedOpening } from "./sealed";
 import { importServerBackup } from "./backups";
 import { searchAllCards } from "./cards";
 import { searchCardsApi } from "../api-client";
+import { cardGeometryClient } from "./card-geometry";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -19,7 +20,7 @@ for (const interaction of contracts.interactions as any[]) {
     let requests = 0;
     vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
       requests++;
-      assertRequest(interaction, url, options);
+      await assertRequest(interaction, url, options);
       // Extra fields must remain backwards compatible with the real client.
       const body = structuredClone(interaction.response.body);
       if (body && !Array.isArray(body)) Object.assign(body, { futureServerField: true });
@@ -28,6 +29,8 @@ for (const interaction of contracts.interactions as any[]) {
     const token = interaction.request.headers.Authorization.replace("Bearer ", "");
     let invoke: () => Promise<unknown>;
     switch (interaction.operation) {
+      case "getCardGeometryAvailability": invoke = () => cardGeometryClient.availability({ token }); break;
+      case "refineCardGeometry": invoke = () => cardGeometryClient.detect({ token, image: new Blob([Buffer.from(interaction.request.multipart.image.base64, "base64")], { type: interaction.request.multipart.image.contentType }) }); break;
       case "deletePhysicalCopy": invoke = () => removeCollectionCopy(token, "contract-binder", "contract-copy"); break;
       case "commitIntake": invoke = () => commitInventoryIntake(token, "contract-binder", interaction.request.body); break;
       case "recordSale": invoke = () => recordInventorySale(token, interaction.request.body); break;

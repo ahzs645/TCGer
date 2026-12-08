@@ -50,6 +50,15 @@ final class CardScannerViewModel: ObservableObject {
             prepareRecognitionInBackgroundIfPossible()
         }
     }
+    @Published var outlineMode: ScannerOutlineMode = ScannerOutlineMode(
+        rawValue: UserDefaults.standard.string(forKey: ScannerOutlineMode.defaultsKey) ?? ""
+    ) ?? .serverPrecision {
+        didSet {
+            UserDefaults.standard.set(outlineMode.rawValue, forKey: ScannerOutlineMode.defaultsKey)
+            cancelFinalCapture()
+        }
+    }
+    @Published private(set) var outlineStatus: String?
     @Published var captureMode: ScannerCaptureMode = .card {
         didSet {
             lastAnalysisDate = .distantPast
@@ -143,6 +152,8 @@ final class CardScannerViewModel: ObservableObject {
     private var isPreviewVisible = false
     private var isApplicationActive = true
     private var recognitionGeneration = UUID()
+    private var finalCaptureID = UUID()
+    private var geometryTask: Task<ScannerServerGeometry?, Error>?
     private var previewFrame: CGRect?
     private var guideFrame: CGRect?
     private var liveConsensus = LiveScanConsensus()
@@ -266,6 +277,7 @@ final class CardScannerViewModel: ObservableObject {
 
     deinit {
         frameConsumerTask?.cancel()
+        geometryTask?.cancel()
         recognitionPreparationTasks.values.forEach { $0.cancel() }
     }
 
@@ -355,7 +367,61 @@ final class CardScannerViewModel: ObservableObject {
 
     func setApplicationActive(_ active: Bool) {
         isApplicationActive = active
+        if !active { cancelFinalCapture() }
         updateLiveAnalysisActivity()
+    }
+
+    var serverOutlinesAvailableForSession: Bool {
+        guard let context else { return false }
+        return !context.serverConfiguration.isOnDevice && context.authToken?.isEmpty == false && selectedEngine != .localOnly
+    }
+
+    func cancelFinalCapture() {
+        finalCaptureID = UUID()
+        geometryTask?.cancel()
+        geometryTask = nil
+        isProcessingPhoto = false
+        if case .processing = state { state = .ready }
+        outlineStatus = nil
+    }
+
+    private func captureIsCurrent(_ id: UUID, session: EnvironmentStore.SessionIdentity?) -> Bool {
+        guard id == finalCaptureID, !Task.isCancelled else { return false }
+        if let session { return environmentStore?.matches(session) == true }
+        return environmentStore == nil
+    }
+
+    private func captureGeometry(image: CGImage, context: CardScannerContext,
+                                 source: ScanInvocationKind, isDemo: Bool,
+                                 enabled: Bool = true) async throws -> ScannerServerGeometry? {
+        guard enabled, outlineMode.permitsUpload(isOnDevice: context.serverConfiguration.isOnDevice,
+            hasToken: context.authToken?.isEmpty == false, engine: context.enginePreference, source: source, isDemo: isDemo)
+        else { return nil }
+        outlineStatus = "Finding precise outlines on your server…"
+        let requestID = finalCaptureID
+        let session = environmentStore?.sessionIdentity
+        let task = Task { try await coordinator.serverGeometry(image: image, context: context) }
+        geometryTask = task
+        do {
+            let response = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: { task.cancel() }
+            try Task.checkCancellation()
+            guard !task.isCancelled, captureIsCurrent(requestID, session: session) else { throw CancellationError() }
+            guard let geometry = response else {
+                outlineStatus = "Server outlines are not ready; using local outlines."
+                return nil
+            }
+            outlineStatus = geometry.detections.isEmpty
+                ? "No server outlines found; using local outlines."
+                : "Precision outlines ready. Review the match and card rotation."
+            return geometry.detections.isEmpty ? nil : geometry
+        } catch is CancellationError { throw CancellationError() }
+        catch {
+            guard !task.isCancelled, captureIsCurrent(requestID, session: session) else { throw CancellationError() }
+            outlineStatus = "Server outlines unavailable; using local outlines. You can adjust corners after scanning."
+            return nil
+        }
     }
 
     private func updateLiveAnalysisActivity() {
@@ -511,23 +577,29 @@ final class CardScannerViewModel: ObservableObject {
         inputCropRect: CGRect? = nil,
         cameraIntrinsics: ScannerCameraIntrinsics? = nil,
         allowsCropRescue: Bool = true,
-        manualCropQuad: ScannerCropQuad? = nil
+        manualCropQuad: ScannerCropQuad? = nil,
+        isDemo: Bool = false,
+        expectedAutomaticIdentity: String? = nil
     ) async {
         guard let context else {
             state = .error("Scanner context unavailable.")
             return
         }
-        if !context.serverConfiguration.isOnDevice, context.authToken == nil {
+        if !isDemo, context.enginePreference != .localOnly, !context.serverConfiguration.isOnDevice, context.authToken == nil {
             state = .error(CardScannerError.missingAuthToken.errorDescription ?? "Not authenticated")
             return
         }
 
+        cancelFinalCapture()
+        let requestID = finalCaptureID
+        let session = environmentStore?.sessionIdentity
         isProcessingPhoto = true
         state = .processing
         pendingManualMatchRequest = nil
-        defer { isProcessingPhoto = false }
+        defer { if finalCaptureID == requestID { isProcessingPhoto = false; geometryTask = nil } }
 
         await awaitRecognitionPreparation()
+        guard captureIsCurrent(requestID, session: session) else { return }
 
         // The capture-quality pass (its own Vision detection + stats render)
         // only feeds the guide hint and the dev-mode record, so it runs
@@ -538,12 +610,27 @@ final class CardScannerViewModel: ObservableObject {
         )
 
         var scanContext = context
+        if isDemo { scanContext.enginePreference = .localOnly; scanContext.saveDebugCapture = false }
+        scanContext.hasExternalGeometry = manualCropQuad != nil
         let diagnostics = ScannerDevModeStore.isEnabled ? ScanDiagnostics() : nil
         scanContext.diagnostics = diagnostics
         scanContext.cameraIntrinsics = cameraIntrinsics
         let started = Date()
-        let result = await coordinator.scan(image: image, context: scanContext, source: source)
+        var recognitionImage = image
+        do {
+            if let geometry = try await captureGeometry(image: image, context: scanContext, source: source,
+                                                        isDemo: isDemo, enabled: manualCropQuad == nil),
+               let observation = CardCropper.preferredObservation(from: geometry.detections.map(\.observation)),
+               let crop = CardCropper(detector: nil).makeNormalizedCrop(from: image, observation: observation) {
+                recognitionImage = crop
+                scanContext.hasExternalGeometry = true
+                scanContext.cameraIntrinsics = nil
+            }
+        } catch { return }
+        guard captureIsCurrent(requestID, session: session) else { return }
+        let result = await coordinator.scan(image: recognitionImage, context: scanContext, source: source)
         let captureQuality = await captureQualityTask
+        guard captureIsCurrent(requestID, session: session) else { return }
         latestCaptureQuality = captureQuality
         if let diagnostics, let manualCropQuad {
             let imageIndex = diagnostics.registerAttemptImage(image)
@@ -597,14 +684,23 @@ final class CardScannerViewModel: ObservableObject {
                 )
             }
         }
+        let rescueInput = allowsCropRescue && source != .livePreview && ScannerDevModeStore.isCropRescueEnabled
+            ? await Self.makeCropRescueRequest(image: image, sourceResultID: nil, isDemo: isDemo) : nil
+        guard captureIsCurrent(requestID, session: session) else { return }
+        if let expectedAutomaticIdentity, case .success(let finalResult) = result {
+            let identity = finalResult.primary.details.identity
+            let finalIdentity = "\(identity.game.rawValue):\(identity.id)"
+            if finalIdentity != expectedAutomaticIdentity {
+                latestResult = finalResult
+                state = .result(finalResult)
+                outlineStatus = "The final match changed after correcting the outline. Review it before adding."
+                return
+            }
+        }
         apply(
             result,
             manualMatchImage: source == .livePreview ? nil : image,
-            rescueInput: allowsCropRescue
-                && source != .livePreview
-                && ScannerDevModeStore.isCropRescueEnabled
-                ? await Self.makeCropRescueRequest(image: image, sourceResultID: nil)
-                : nil
+            rescueInput: rescueInput
         )
     }
 
@@ -618,17 +714,17 @@ final class CardScannerViewModel: ObservableObject {
             return
         }
         if captureMode == .binder {
-            await scanBinderPage(image: image, presentsReview: presentsBinderReview)
+            await scanBinderPage(image: image, presentsReview: presentsBinderReview, source: source)
         } else {
             await scan(image: image, source: source)
         }
     }
 
-    func scanCurrentCaptureMode(image: CGImage) async {
+    func scanCurrentCaptureMode(image: CGImage, isDemo: Bool = false) async {
         if captureMode == .binder {
-            await scanBinderPage(image: image)
+            await scanBinderPage(image: image, isDemo: isDemo)
         } else {
-            await scan(image: image)
+            await scan(image: image, isDemo: isDemo)
         }
     }
 
@@ -639,24 +735,30 @@ final class CardScannerViewModel: ObservableObject {
         originalImage: CGImage? = nil,
         inputCropRect: CGRect? = nil,
         protectedRect: CGRect? = nil,
-        cameraIntrinsics: ScannerCameraIntrinsics? = nil
+        cameraIntrinsics: ScannerCameraIntrinsics? = nil,
+        isDemo: Bool = false
     ) async {
         guard let context else {
             state = .error("Scanner context unavailable.")
             return
         }
-        if !context.serverConfiguration.isOnDevice, context.authToken == nil {
+        if !isDemo, context.enginePreference != .localOnly, !context.serverConfiguration.isOnDevice, context.authToken == nil {
             state = .error(CardScannerError.missingAuthToken.errorDescription ?? "Not authenticated")
             return
         }
 
+        cancelFinalCapture()
+        let requestID = finalCaptureID
+        let session = environmentStore?.sessionIdentity
         isProcessingPhoto = true
         state = .processing
-        defer { isProcessingPhoto = false }
+        defer { if finalCaptureID == requestID { isProcessingPhoto = false; geometryTask = nil } }
 
         await awaitRecognitionPreparation()
+        guard captureIsCurrent(requestID, session: session) else { return }
 
         var scanContext = context
+        if isDemo { scanContext.enginePreference = .localOnly; scanContext.saveDebugCapture = false }
         let diagnostics = ScannerDevModeStore.isEnabled ? ScanDiagnostics() : nil
         scanContext.diagnostics = diagnostics
         scanContext.cameraIntrinsics = cameraIntrinsics
@@ -664,11 +766,16 @@ final class CardScannerViewModel: ObservableObject {
             ScannerCaptureQualityAnalyzer.analyze(image: image, intrinsics: cameraIntrinsics)
         }
         do {
+            let geometry = try await captureGeometry(image: image, context: scanContext, source: source, isDemo: isDemo)
+            guard captureIsCurrent(requestID, session: session) else { return }
+            scanContext.hasExternalGeometry = geometry != nil
             let result = try await binderPageScanner.scan(
                 image: image,
                 context: scanContext,
-                protectedRect: protectedRect
+                protectedRect: protectedRect,
+                externalObservations: geometry?.detections.map(\.observation)
             )
+            guard captureIsCurrent(requestID, session: session) else { return }
             recordBinderPageForDevMode(
                 page: image,
                 original: originalImage,
@@ -706,6 +813,7 @@ final class CardScannerViewModel: ObservableObject {
             state = .ready
             if !isSimulator { HapticManager.notification(.success) }
         } catch {
+            guard captureIsCurrent(requestID, session: session), !(error is CancellationError) else { return }
             recordBinderPageForDevMode(
                 page: image,
                 original: originalImage,
@@ -843,6 +951,7 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     func clearBinderSession() {
+        cancelFinalCapture()
         binderReviewPresentation = nil
         binderPages.removeAll()
         hasCompletedScanInCurrentSession = false
@@ -870,6 +979,7 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     func clearSession() {
+        cancelFinalCapture()
         sessionResults.removeAll()
         hasCompletedScanInCurrentSession = false
         addedSessionResultIDs.removeAll()
@@ -964,6 +1074,7 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     private func rebuildContext() {
+        cancelFinalCapture()
         liveAnalysisLifecycle.invalidate()
         guard let environmentStore else { return }
         context = CardScannerContext(
@@ -1046,7 +1157,8 @@ final class CardScannerViewModel: ObservableObject {
                 rescueSources[scanResult.id] = ScannerCropRescueRequest(
                     image: rescueInput.image,
                     initialQuad: rescueInput.initialQuad,
-                    sourceResultID: scanResult.id
+                    sourceResultID: scanResult.id,
+                    isDemo: rescueInput.isDemo
                 )
             }
             appendToSession(scanResult)
@@ -1124,7 +1236,8 @@ final class CardScannerViewModel: ObservableObject {
             source: .importedPhoto,
             originalImage: request.image,
             allowsCropRescue: false,
-            manualCropQuad: quad
+            manualCropQuad: quad,
+            isDemo: request.isDemo
         )
     }
 
@@ -1230,7 +1343,7 @@ final class CardScannerViewModel: ObservableObject {
         switch analysis.result {
         case .success(let scanResult):
             cameraController.setIdle(cameraThrottle.noteAnalysis(cardVisible: true))
-            handleLiveSuccess(scanResult)
+            await handleLiveSuccess(scanResult, image: analysis.image)
         case .failure(let error):
             cameraController.setIdle(cameraThrottle.noteAnalysis(cardVisible: analysis.cardPresent))
             switch error {
@@ -1248,6 +1361,7 @@ final class CardScannerViewModel: ObservableObject {
     // The result is an immutable value snapshot (including immutable CGImage
     // storage). It is published only after the visibility generation check.
     nonisolated private struct LiveFrameAnalysis: @unchecked Sendable {
+        let image: CGImage
         let result: Result<CardScanResult, CardScannerError>
         let captureQuality: ScannerCaptureQualityReport
         /// Whether anything card-shaped was in the frame — a no-match on an
@@ -1299,6 +1413,7 @@ final class CardScannerViewModel: ObservableObject {
             cardPresent = true
         }
         return LiveFrameAnalysis(
+            image: framedImage,
             result: result,
             captureQuality: captureQuality,
             cardPresent: cardPresent
@@ -1410,7 +1525,7 @@ final class CardScannerViewModel: ObservableObject {
         return CGRect(x: x, y: 1 - topY - height, width: width, height: height)
     }
 
-    private func handleLiveSuccess(_ result: CardScanResult) {
+    private func handleLiveSuccess(_ result: CardScanResult, image: CGImage) async {
         let identity = result.primary.details.identity
         let key = "\(identity.game.rawValue):\(identity.id)"
 
@@ -1421,10 +1536,18 @@ final class CardScannerViewModel: ObservableObject {
             liveConfirmationRequired = required
             state = .ready
         case .accepted:
-            appendToSession(result)
             automaticCaptureRearmGate.acceptedCapture()
             automaticCaptureNeedsRearm = true
             resetLiveConfirmation()
+            if let context, outlineMode.permitsUpload(isOnDevice: context.serverConfiguration.isOnDevice,
+                hasToken: context.authToken?.isEmpty == false, engine: context.enginePreference, source: .photoCapture) {
+                // Freeze just the confirmed frame. Periodic preview analysis
+                // never uploads; its final card passes through the same
+                // validated geometry/crop/recognition path as a shutter photo.
+                await scan(image: image, source: .photoCapture, expectedAutomaticIdentity: key)
+                return
+            }
+            appendToSession(result)
             state = .ready
             if !isSimulator { HapticManager.notification(.success) }
         case .duplicateSuppressed, .cleared:
@@ -1489,7 +1612,8 @@ final class CardScannerViewModel: ObservableObject {
     @concurrent
     nonisolated private static func makeCropRescueRequest(
         image: CGImage,
-        sourceResultID: CardScanResult.ID?
+        sourceResultID: CardScanResult.ID?,
+        isDemo: Bool = false
     ) async -> ScannerCropRescueRequest {
         let observations = try? CardCropper(detector: nil).detectRectangles(in: image)
         let observation = observations.flatMap {
@@ -1502,7 +1626,8 @@ final class CardScannerViewModel: ObservableObject {
         return ScannerCropRescueRequest(
             image: image,
             initialQuad: quad,
-            sourceResultID: sourceResultID
+            sourceResultID: sourceResultID,
+            isDemo: isDemo
         )
     }
 

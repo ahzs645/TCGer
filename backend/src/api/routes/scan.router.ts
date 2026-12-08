@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { cardGeometryRouter } from './card-geometry.router';
 import { promises as fs } from 'node:fs';
 
 import {
@@ -30,6 +31,7 @@ import {
 
 export const scanRouter = Router();
 scanRouter.use(requireAuth);
+scanRouter.use('/geometry', cardGeometryRouter);
 
 const SCANNER_TCGS = ['magic', 'pokemon', 'yugioh'] as const;
 type ScannerTcg = (typeof SCANNER_TCGS)[number];

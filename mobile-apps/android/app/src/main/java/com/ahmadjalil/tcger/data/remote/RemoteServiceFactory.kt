@@ -25,8 +25,13 @@ class RemoteServiceFactory(
         val origin = baseUrl.newBuilder().username("").password("")
             .encodedPath("/").query(null).fragment(null).build().toString().removeSuffix("/")
         val originClient = client.newBuilder().apply {
+            // A dense binder refinement has a bounded 45-second service budget.
+            // A per-call interceptor below applies it only to geometry requests.
             interceptors().add(0, Interceptor { chain ->
                 val request = chain.request()
+                val geometryChain = if (request.url.encodedPath.endsWith("/cards/scan/geometry"))
+                    chain.withReadTimeout(45, java.util.concurrent.TimeUnit.SECONDS)
+                else chain
                 val isConfiguredOrigin = request.url.scheme == baseUrl.scheme &&
                     request.url.host == baseUrl.host && request.url.port == baseUrl.port
                 val relativePath = request.url.encodedPath.takeIf { it.startsWith(baseUrl.encodedPath) }
@@ -34,7 +39,7 @@ class RemoteServiceFactory(
                 val isAuthMutation = (request.method !in setOf("GET", "HEAD", "OPTIONS") && relativePath?.startsWith("auth/") == true) ||
                     (request.method == "POST" && relativePath == "users/me/change-password") ||
                     (request.method == "DELETE" && relativePath == "users/me")
-                chain.proceed(if (isConfiguredOrigin && isAuthMutation) {
+                geometryChain.proceed(if (isConfiguredOrigin && isAuthMutation) {
                     request.newBuilder().header("Origin", origin).build()
                 } else request)
             })

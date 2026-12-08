@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import UIKit
 
 protocol ScanStrategy: AnyObject {
     var kind: ScanStrategyKind { get }
@@ -40,6 +41,24 @@ final class CardScannerCoordinator: @unchecked Sendable {
     init(strategies: [ScanStrategy], apiService: APIService) {
         self.strategies = strategies
         self.apiService = apiService
+    }
+
+    @MainActor
+    func serverGeometry(image: CGImage, context: CardScannerContext) async throws -> ScannerServerGeometry? {
+        guard let token = context.authToken, context.enginePreference != .localOnly,
+              !context.serverConfiguration.isOnDevice else {
+            throw CardScannerError.missingAuthToken
+        }
+        let started = Date()
+        let availability = try await apiService.scannerGeometryAvailability(config: context.serverConfiguration, token: token)
+        try Task.checkCancellation()
+        guard availability.available else { return nil }
+        guard let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.92) else { throw APIService.APIError.decodingError }
+        let remaining = 45 - Date().timeIntervalSince(started)
+        guard remaining > 0 else { throw URLError(.timedOut) }
+        return try await apiService.scannerGeometry(config: context.serverConfiguration, token: token,
+                                                   jpeg: jpeg, width: image.width, height: image.height,
+                                                   timeout: remaining)
     }
 
     /// Runs every strategy's warm-up serially off the caller's critical path.

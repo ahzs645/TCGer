@@ -1,4 +1,5 @@
 export * from './cards';
+export * from './card-geometry';
 export * from './pokemon';
 export * from './auth';
 export * from './collections';
