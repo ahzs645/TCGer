@@ -1,0 +1,98 @@
+# External card-outline comparison — 8 December 2026
+
+Cloud jobs:
+
+- [Five-model load and inference smoke](https://huggingface.co/jobs/ahzs645/6b186fe6126924c4c8518ff3): all five completed; baseline score parity passed.
+- [Full frozen benchmark](https://huggingface.co/jobs/ahzs645/6b1870a7126924c4c851917f): submitted; aggregate results will be recorded after completion.
+
+This is an inference-only comparison of five released models against TCGer's
+retained September 8 YOLO11s-pose predictions. It does not train, edit weights,
+export mobile models, change production scanner behavior, or promote a model.
+
+## Frozen inputs
+
+`contract.json` pins the private dataset release, baseline prediction files,
+byte hashes, corpus hashes and historical scorer archive. The worker runs the
+existing corpus preflight, validates every record ID, and re-scores the baseline
+before testing candidates. Expected baseline found/tight counts are 677/521 of
+700 real cards and 3372/2518 of 3651 synthetic cards. Both releases have canonical
+files at the selected revision; the existing downloader also supports sharded
+transport layouts if present.
+
+Images and checkpoints are downloaded only by the Hugging Face worker. No
+training labels are passed to model inference or used to select ROIs.
+
+## Predeclared variants
+
+| Model | Full-photo variant | Additional variant |
+| --- | --- | --- |
+| CardCorpus QuadDet | Released detector, confidence 0.2, containment 0.75, corner snapping; no recognition rescue/cut-off removal | None |
+| Corndog Fastweb Single 1.39 | One card, native sharpness gate 0.02 | Same model on every saved baseline predicted card ROI |
+| Cardstream RF-DETR Seg Nano v2 | All 100 queries, sigmoid score >=0.5, native mask-to-quad conversion | None |
+| MakeACopy DocQuadNet256 | Released NCNN, refined heatmap corners | Same model on every saved baseline predicted card ROI |
+| DocCornerNet Regression 320 | Released checkpoint, checkpoint's clamp activation, no added presence gate | Same model on every saved baseline predicted card ROI |
+
+ROI bounds come only from the saved baseline's predicted quads, expanded by 10%
+of their width and height on each side. Exterior canvas is black. There is no
+ground-truth crop and no fallback to the baseline quad when a refiner abstains.
+The ROI variants cannot find a card that the upstream baseline missed.
+
+DocQuadNet here is the released network with its subpixel heatmap decoder, not
+the complete MakeACopy application: mask/corner arbitration, rotation retries,
+edge snapping and Android rasterization are outside this experiment.
+
+After native confidence gates, all candidates use TCGer's structural quad checks
+and 0.5 quad-NMS. The shared minimum score is zero because scores are not mutually
+calibrated; Corndog's sharpness must not receive YOLO's unrelated 0.05 cutoff.
+No threshold is tuned on the evaluation labels.
+
+## Evaluation
+
+The primary score uses the existing deterministic greedy polygon matcher and
+reports found/tight counts, misses, duplicates, extras and scene slices. Separate
+diagnostic metrics use maximum-total-IoU assignment over the full photo, then
+divide targets into 139 human-corner labels and 561 imported references. Misses
+remain zero-overlap targets. This diagnostic's matching is distinct from the
+primary score and must not be mixed with its counts.
+
+External models predict geometry without printed-card orientation. Their
+orientation confidence is null. The primary report retains legacy orientation
+metrics for traceability, but these are unsupported capabilities for the external
+models. Cyclic corner error is reported separately on eligible human/synthetic
+corner labels, with counts of eligible and matched targets. Imported fitted
+corners do not enter this precision metric.
+
+The 75-photo September 9 phone session is not part of these HF releases and is
+not evaluated here. This first pass does not establish improvement on that
+session's out-of-frame and device-angle slices, nor downstream identification
+or phone performance.
+
+## Runtime and results
+
+Use the pinned PyTorch container and packages in `requirements-cloud.txt`.
+The planned runner is CPU Upgrade (8 vCPU / 32 GB); model runtimes use two
+threads. Latency includes model-native preprocessing, inference, decoding and
+shared quad filtering, and excludes image file reading. ROI latency includes
+crop creation and all refinement calls for a photo, but excludes the already
+saved upstream detector's inference time. These are cloud CPU timings, not
+mobile latency predictions.
+
+`python run_benchmark.py --smoke` exercises one image per scene slice and checks
+all model artifacts and output contracts. `python run_benchmark.py` processes
+all 1600 images. Every completed candidate emits exactly one schema-valid row
+per release record. Candidate exceptions are reported as failures, never as a
+completed all-miss evaluation.
+
+The worker emits hash-checked gzip/base64 artifacts in private HF job logs:
+compact per-image corner predictions, checkpoint summaries, a final summary,
+and one small private visual sheet (yellow reference, cyan prediction). This
+works with the connected account's read-repos/jobs scopes without requiring a
+repository write token. Private source photographs and per-image outputs are
+not included in the public Git repository. Code and aggregate results can be
+retained in the experiment branch.
+
+External sources and licenses are pinned in the adapters. They download exact
+upstream implementations where practical instead of copying model definitions.
+The detector-only CardCorpus weights are Apache-2.0; Corndog is AGPL-3.0;
+Cardstream and DocQuadNet are Apache-2.0; DocCornerNet is MIT. Model weights are
+not redistributed with this code.
