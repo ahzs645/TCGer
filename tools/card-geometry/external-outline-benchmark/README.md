@@ -35,7 +35,9 @@ training labels are passed to model inference or used to select ROIs.
 ROI bounds come only from the saved baseline's predicted quads, expanded by 10%
 of their width and height on each side. Exterior canvas is black. There is no
 ground-truth crop and no fallback to the baseline quad when a refiner abstains.
-The ROI variants cannot find a card that the upstream baseline missed.
+The ROI variants depend on the baseline's proposed regions and cannot search
+outside those padded regions. They can turn a loose baseline proposal into a
+valid match, so their matched-card recall is not capped at the baseline's recall.
 
 DocQuadNet here is the released network with its subpixel heatmap decoder, not
 the complete MakeACopy application: mask/corner arbitration, rotation retries,
@@ -51,9 +53,11 @@ No threshold is tuned on the evaluation labels.
 The primary score uses the existing deterministic greedy polygon matcher and
 reports found/tight counts, misses, duplicates, extras and scene slices. Separate
 diagnostic metrics use maximum-total-IoU assignment over the full photo, then
-divide targets into 139 human-corner labels and 561 imported references. Misses
-remain zero-overlap targets. This diagnostic's matching is distinct from the
-primary score and must not be mixed with its counts.
+divide targets into 139 human-corner labels and 561 imported references. Every
+target stays in the overlap denominator: unassigned targets have zero overlap,
+while assigned overlaps below the 0.5 found threshold retain their actual value.
+This diagnostic's matching is distinct from the primary score and must not be
+mixed with its counts.
 
 External models predict geometry without printed-card orientation. Their
 orientation confidence is null. The primary report retains legacy orientation
@@ -77,11 +81,47 @@ crop creation and all refinement calls for a photo, but excludes the already
 saved upstream detector's inference time. These are cloud CPU timings, not
 mobile latency predictions.
 
-`python run_benchmark.py --smoke` exercises one image per scene slice and checks
-all model artifacts and output contracts. `python run_benchmark.py` processes
-all 1600 images. Every completed candidate emits exactly one schema-valid row
-per release record. Candidate exceptions are reported as failures, never as a
-completed all-miss evaluation.
+The smoke mode exercises one image per scene slice and checks all model
+artifacts and output contracts. The full mode processes all 1600 images. Every
+completed candidate emits exactly one schema-valid row per release record.
+Candidate exceptions are reported as failures, never as a completed all-miss
+evaluation.
+
+### Reproduce on Hugging Face Jobs
+
+`launch_hf.py` packages the exact runner, two adapters and contract from this
+directory into a hash-checked inline source bundle. The worker uses the immutable
+PyTorch image and exact package pins in `requirements-cloud.txt`; installation,
+image downloads and model downloads all happen in the cloud worker.
+
+Inspect a launch without installing any dependencies or contacting Hugging Face:
+
+```bash
+python launch_hf.py --dry-run
+python launch_hf.py --dry-run --smoke --models cardcorpus doccornernet
+```
+
+For submission, install only the pinned Hub client locally and use a Hugging
+Face account with Jobs permission and read access to the private repositories
+named in `contract.json`:
+
+```bash
+python -m pip install huggingface_hub==1.28.0
+hf auth login
+python launch_hf.py --smoke
+python launch_hf.py
+```
+
+`--models cardcorpus doccornernet` selects a subset; omitting it runs all five.
+The launcher selects CPU Upgrade and sets a 30-minute timeout for smoke or a
+two-hour timeout for the full benchmark. It prints source hashes, configuration
+and the submitted job URL. The cached login or `HF_TOKEN` is transferred through
+the Jobs secrets field. The launcher does not print credentials or its bundled
+command.
+
+`run_benchmark.py` is the worker entry point. Its `/work/tcger-external` default
+directory assumes the prepared container; the launcher prepares that container
+and a separate `/work/tcger-external-source` source directory automatically.
 
 The worker emits hash-checked gzip/base64 artifacts in private HF job logs:
 compact per-image corner predictions, checkpoint summaries, a final summary,
@@ -90,6 +130,20 @@ works with the connected account's read-repos/jobs scopes without requiring a
 repository write token. Private source photographs and per-image outputs are
 not included in the public Git repository. Code and aggregate results can be
 retained in the experiment branch.
+
+Recover those artifacts locally after saving the job log:
+
+```bash
+hf jobs logs JOB_ID > job.log
+python recover_artifacts.py job.log --output-dir recovered
+```
+
+`recover_artifacts.py` also accepts saved connector JSON containing
+`structuredContent.outcome.lines`, or `-` for standard input. It validates every
+announced byte count and SHA-256 before writing any artifact, rejects missing or
+conflicting chunks and unsafe filenames, and reuses identical existing files.
+Overlapping log pages may repeat identical chunks. Partial logs must be completed
+before recovery. Keep recovered predictions and the diagnostic image private.
 
 External sources and licenses are pinned in the adapters. They download exact
 upstream implementations where practical instead of copying model definitions.
