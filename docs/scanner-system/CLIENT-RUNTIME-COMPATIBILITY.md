@@ -57,7 +57,10 @@ tensor equivalence.
 
 The dynamic YOLO export is 38,906,426 bytes and the released Cardstream graph
 is 130,906,538 bytes: **169.8 MB combined** in decimal units. That is file size,
-not peak browser or device memory. These results support retaining the
+not peak browser or device memory. It is the uncompressed FP32 baseline;
+the subsequent [compaction experiment](MODEL-COMPACTION.md) measured 89.5 MB
+with FP16 storage and 50.8 MB with INT8 weight storage, with the observed
+geometry changes retained in its report. These results support retaining the
 connected service as the application default while a faithful local pipeline,
 verified asset delivery, and device performance are developed and measured.
 
