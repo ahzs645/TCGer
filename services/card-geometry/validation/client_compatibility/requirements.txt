@@ -1,0 +1,10 @@
+# The remote base image already supplies torch 2.6.0 and torchvision 0.21.0.
+# No packages or model artifacts are installed/downloaded by local checks.
+numpy==1.26.4
+Pillow==11.1.0
+ultralytics==8.4.138
+opencv-python==4.10.0.84
+onnx==1.22.0
+onnxruntime==1.32.0
+huggingface_hub==1.28.0
+playwright==1.64.0

@@ -1,0 +1,127 @@
+{
+  "schema": "tcger-cardstream-mobile-static-analysis-v1",
+  "job": {
+    "id": "6b18a25e6c8590431152e6bc",
+    "url": "https://huggingface.co/jobs/ahzs645/6b18a25e6c8590431152e6bc",
+    "image": "python:3.11-slim",
+    "flavor": "cpu-basic",
+    "status": "COMPLETED",
+    "createdAt": "2026-12-09T00:35:42.586Z",
+    "finishedAt": "2026-12-09T00:36:00.380Z"
+  },
+  "source": "archive_mobile_probe.py",
+  "archive": {
+    "irVersion": 8,
+    "members": [
+      {
+        "bytes": 0,
+        "name": "segmentation_model",
+        "regular": false
+      },
+      {
+        "bytes": 0,
+        "name": "segmentation_model/onnx",
+        "regular": false
+      },
+      {
+        "bytes": 5,
+        "name": "segmentation_model/labels.txt",
+        "regular": true
+      },
+      {
+        "bytes": 120,
+        "name": "segmentation_model/model_info.json",
+        "regular": true
+      },
+      {
+        "bytes": 130906538,
+        "name": "segmentation_model/onnx/model.onnx",
+        "regular": true
+      }
+    ],
+    "modelBytes": 130906538,
+    "modelSha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d",
+    "operators": {
+      ":Add": 202,
+      ":And": 1,
+      ":Cast": 38,
+      ":Concat": 37,
+      ":Constant": 510,
+      ":ConstantOfShape": 5,
+      ":Conv": 14,
+      ":Cos": 4,
+      ":Div": 42,
+      ":Einsum": 1,
+      ":Equal": 5,
+      ":Erf": 17,
+      ":Exp": 3,
+      ":Expand": 7,
+      ":Gather": 4,
+      ":GatherElements": 1,
+      ":Gemm": 4,
+      ":Greater": 2,
+      ":GridSample": 4,
+      ":LayerNormalization": 56,
+      ":Less": 1,
+      ":MatMul": 158,
+      ":Mul": 129,
+      ":Not": 3,
+      ":ReduceMax": 1,
+      ":ReduceSum": 5,
+      ":Relu": 9,
+      ":Reshape": 130,
+      ":Resize": 1,
+      ":Shape": 32,
+      ":Sigmoid": 8,
+      ":Sin": 4,
+      ":Slice": 70,
+      ":Softmax": 20,
+      ":Split": 5,
+      ":Sqrt": 48,
+      ":Sub": 4,
+      ":Tile": 1,
+      ":TopK": 1,
+      ":Transpose": 128,
+      ":Unsqueeze": 23,
+      ":Where": 7
+    },
+    "opsets": [
+      {
+        "domain": "",
+        "version": 17
+      }
+    ],
+    "schemaVersion": 1,
+    "scope": "Static model/archive analysis only; no iOS or Core ML runtime execution",
+    "versions": {
+      "numpy": "1.26.4",
+      "onnx": "1.17.0",
+      "onnxruntime": "1.32.0"
+    }
+  },
+  "mobileAnalysis": {
+    "exitCode": 0,
+    "output": "\nINFO:  Checking /tmp/tcger-cardstream-inspect/model.onnx for usability with ORT Mobile.\nINFO:  Checking NNAPI\nINFO:  74 partitions with a total of 924/1017 nodes can be handled by the NNAPI EP.\nINFO:  \tPartition sizes: [5, 23, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 8, 6, 6, 5, 5, 5, 5, 5, 6, 2, 28, 5, 25, 8, 49, 51, 22, 11, 10, 14, 26, 18, 4, 6, 8, 26, 18, 4, 6, 8, 26, 18, 4, 6, 8, 25, 10, 1]\nINFO:  Unsupported nodes due to operator=92\nINFO:  \tUnsupported ops: ai.onnx:Cos,ai.onnx:Einsum,ai.onnx:Erf,ai.onnx:Expand,ai.onnx:GatherElements,ai.onnx:GridSample,ai.onnx:LayerNormalization,ai.onnx:ReduceMax,ai.onnx:ReduceSum,ai.onnx:Tile,ai.onnx:TopK,ai.onnx:Where\nINFO:  \tCaveats that have not been checked and may result in a node not actually being supported:  \n     ai.onnx:Conv:Only 2D Conv is supported. Weights and bias should be constant.\n     ai.onnx:Gather:Input indices should be constant if not int32 type.\n     ai.onnx:Gemm:If input B is not constant, transB should be 1.\n     ai.onnx:Resize:Only 2D Resize is supported.\n     ai.onnx:Split:Number of splits must evenly divide split axis size. Input split should be constant if provided.\n     ai.onnx:Unsqueeze:Input axes should be constant.\nINFO:  Unsupported nodes due to input having a dynamic shape=1\nINFO:  NNAPI is not recommended with this model as there are 74 partitions covering 90.9% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.\nINFO:  Model should perform well with NNAPI as is: NO\nINFO:  ================\nINFO:  \nINFO:  Checking CoreML NeuralNetwork\nINFO:  75 partitions with a total of 899/1017 nodes can be handled by the CoreML NeuralNetwork EP.\nINFO:  \tPartition sizes: [5, 23, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 9, 25, 4, 8, 23, 4, 8, 23, 4, 8, 6, 6, 5, 5, 5, 5, 5, 6, 2, 28, 5, 22, 9, 23, 22, 41, 25, 7, 12, 8, 26, 18, 3, 6, 8, 26, 18, 3, 6, 8, 26, 18, 3, 6, 8, 22, 12, 1]\nINFO:  Unsupported nodes due to operator=117\nINFO:  \tUnsupported ops: ai.onnx:Cos,ai.onnx:Einsum,ai.onnx:Erf,ai.onnx:Exp,ai.onnx:Expand,ai.onnx:GatherElements,ai.onnx:GridSample,ai.onnx:LayerNormalization,ai.onnx:ReduceMax,ai.onnx:ReduceSum,ai.onnx:Sin,ai.onnx:Tile,ai.onnx:TopK,ai.onnx:Unsqueeze,ai.onnx:Where\nINFO:  \tCaveats that have not been checked and may result in a node not actually being supported:  \n     ai.onnx:Conv:Only 1D/2D Conv is supported. Weights and bias should be constant.\n     ai.onnx:Gather:Input `indices` with scalar value is not supported.\n     ai.onnx:Gemm:Input B should be constant.\n     ai.onnx:MatMul:Input B should be constant.\n     ai.onnx:Resize:4D input. `coordinate_transformation_mode` == `asymmetric`. `mode` == `linear` or `nearest`. `nearest_mode` == `floor`. `exclude_outside` == false `scales` or `sizes` must be constant.\n     ai.onnx:Slice:Inputs `starts`, `ends`, `axes`, and `steps` should be constant. Empty slice is not supported.\n     ai.onnx:Split:If provided, `splits` must be constant.\nINFO:  Unsupported nodes due to input having a dynamic shape=1\nINFO:  CoreML NeuralNetwork is not recommended with this model as there are 75 partitions covering 88.4% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.\nINFO:  Model should perform well with CoreML NeuralNetwork as is: NO\nINFO:  ================\nINFO:  \nINFO:  Checking CoreML MLProgram\nINFO:  5 partitions with a total of 1008/1017 nodes can be handled by the CoreML MLProgram EP.\nINFO:  \tPartition sizes: [583, 54, 17, 353, 1]\nINFO:  Unsupported nodes due to operator=8\nINFO:  \tUnsupported ops: ai.onnx:Einsum,ai.onnx:Expand,ai.onnx:Gather,ai.onnx:GatherElements,ai.onnx:TopK\nINFO:  \tCaveats that have not been checked and may result in a node not actually being supported:  \n     ai.onnx:Conv:Only 1D/2D Conv is supported. Bias if provided must be constant.\n     ai.onnx:Gemm:Input B must be constant.\n     ai.onnx:GridSample:4D input. 'mode' of 'linear' or 'zeros'. (mode==linear && padding_mode==reflection && align_corners==0) is not supported.\n     ai.onnx:MatMul:Only support for transA == 0, alpha == 1.0 and beta == 1.0 is currently implemented.\n     ai.onnx:Resize:See [resize_op_builder.cc](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/core/providers/coreml/builders/impl/resize_op_builder.cc) implementation. There are too many permutations to describe the valid combinations.\n     ai.onnx:Slice:starts/ends/axes/steps must be constant initializers.\n     ai.onnx:Split:If provided, `splits` must be constant.\n     ai.onnx:Tile:`repeats` may be a constant initializer or a runtime tensor (MLProgram only). Input rank up to 5.\n     ai.onnx:Where:`X`/`Y` branches must be float or float16.\nINFO:  Unsupported nodes due to input having a dynamic shape=1\nINFO:  CoreML MLProgram is not recommended with this model as there are 5 partitions covering 99.1% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.\nINFO:  Model should perform well with CoreML MLProgram as is: NO\nINFO:  ================\nINFO:  \nINFO:  For optimal performance the model should be used with the CPU EP. \n"
+  },
+  "interpretation": {
+    "nativeIOSInferenceExecuted": false,
+    "coreMLInferenceExecuted": false,
+    "containsPyTorchCheckpoint": false,
+    "coreMLMLProgram": {
+      "supportedOptimizedNodes": 1008,
+      "totalOptimizedNodes": 1017,
+      "partitions": 5,
+      "unsupportedOperatorNodes": 8,
+      "dynamicShapeNodes": 1,
+      "unsupportedOperators": [
+        "Einsum",
+        "Expand",
+        "Gather",
+        "GatherElements",
+        "TopK"
+      ],
+      "analyzerRecommendation": "CPUExecutionProvider",
+      "limitation": "Static estimates include unchecked operator caveats; node coverage is not time coverage or a measured performance result."
+    }
+  }
+}

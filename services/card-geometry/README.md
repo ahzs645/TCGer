@@ -127,6 +127,11 @@ not a change to this model pipeline.
 
 ## Validation
 
+The [web and iOS runtime compatibility audit](../../docs/scanner-system/CLIENT-RUNTIME-COMPATIBILITY.md)
+separates the connected application path from direct client execution. Its
+cloud-only probe uses the exact pinned weights; local syntax checks do not
+download models or evaluation photos.
+
 Fast tests need neither model files nor Torch/ONNX:
 
 ```sh

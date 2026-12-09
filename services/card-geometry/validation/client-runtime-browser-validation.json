@@ -1,0 +1,1467 @@
+{
+  "schema": "tcger-client-browser-runtime-validation-v1",
+  "date": "2026-12-08",
+  "dateTimeZone": "America/Vancouver",
+  "productionCommit": "7418a4529028529bc4c7802a6a002110366462a6",
+  "job": {
+    "id": "6b18a3ea126924c4c851dea1",
+    "url": "https://huggingface.co/jobs/ahzs645/6b18a3ea126924c4c851dea1",
+    "status": "COMPLETED",
+    "createdAt": "2026-12-09T00:42:18.057Z",
+    "finishedAt": "2026-12-09T00:47:25.361Z",
+    "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+    "flavor": "cpu-upgrade",
+    "timeoutSeconds": 1800,
+    "codeOnlyPayloadSha256": "1344feb9a34aa1120aa9b039a2d8273cfe7cd3f1134e9d9b7d9e3a6b7f0e729c"
+  },
+  "cardstreamMobileAnalysisReceipt": "client-runtime-static-analysis.json",
+  "actualBrowserGraphChecks": {
+    "browserDecodedGeometryPassed": true,
+    "browserInferencePassed": true,
+    "browsers": [
+      {
+        "allFinalGeometryMatchedAtIoU099": true,
+        "browserVersion": "156.0.8078.4",
+        "cardstreamInferenceRuns": 10,
+        "cases": [
+          {
+            "cardstreamRois": [
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 0,
+                "inferenceMs": 2194.100000023842,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00007259845733642578,
+                    "meanAbsoluteDifference": 0.0000033420289400964977,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.000059604644775390625,
+                    "meanAbsoluteDifference": 0.000011048316955566407,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00312042236328125,
+                    "meanAbsoluteDifference": 0.00019675259786381836,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 1,
+                "inferenceMs": 2314.600000023842,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0004388093948364258,
+                    "meanAbsoluteDifference": 0.000005154283717274666,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00012636184692382812,
+                    "meanAbsoluteDifference": 0.000016388893127441405,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.007320404052734375,
+                    "meanAbsoluteDifference": 0.0002329793059065654,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 2,
+                "inferenceMs": 2150.399999976158,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00007516145706176758,
+                    "meanAbsoluteDifference": 0.000004970589652657509,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00017261505126953125,
+                    "meanAbsoluteDifference": 0.00001793980598449707,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.0033111572265625,
+                    "meanAbsoluteDifference": 0.00026353234850129826,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 3,
+                "inferenceMs": 2091.100000023842,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0003579258918762207,
+                    "meanAbsoluteDifference": 0.000005347386468201875,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0002231597900390625,
+                    "meanAbsoluteDifference": 0.000019109249114990236,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.011860847473144531,
+                    "meanAbsoluteDifference": 0.0003349327292344744,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 4,
+                "inferenceMs": 2155.800000011921,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00006657838821411133,
+                    "meanAbsoluteDifference": 0.0000030392056214623153,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00028133392333984375,
+                    "meanAbsoluteDifference": 0.000021725893020629883,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.005596160888671875,
+                    "meanAbsoluteDifference": 0.00023606084693740027,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 5,
+                "inferenceMs": 2057.5,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001087188720703125,
+                    "meanAbsoluteDifference": 0.000004558516666293144,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0003514289855957031,
+                    "meanAbsoluteDifference": 0.000020914077758789062,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.007035255432128906,
+                    "meanAbsoluteDifference": 0.0002869257038700432,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 6,
+                "inferenceMs": 2162.600000023842,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00023189187049865723,
+                    "meanAbsoluteDifference": 0.0000040647841524332765,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00010967254638671875,
+                    "meanAbsoluteDifference": 0.000011180639266967774,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.0035533905029296875,
+                    "meanAbsoluteDifference": 0.00019556439523924974,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 7,
+                "inferenceMs": 2025.699999988079,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00005245208740234375,
+                    "meanAbsoluteDifference": 0.0000031288014724850655,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0002574920654296875,
+                    "meanAbsoluteDifference": 0.000019576549530029297,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00548553466796875,
+                    "meanAbsoluteDifference": 0.00024346435894451198,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 8,
+                "inferenceMs": 2021.5,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.000055670738220214844,
+                    "meanAbsoluteDifference": 0.0000030365935526788234,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001373291015625,
+                    "meanAbsoluteDifference": 0.00001436471939086914,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00362396240234375,
+                    "meanAbsoluteDifference": 0.00020006942350287566,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              }
+            ],
+            "cardstreamSameRoiGeometry": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 9
+            },
+            "completePairVsPythonProduction": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 9
+            },
+            "imageDimensions": [
+              830,
+              1162
+            ],
+            "nonIdentityExif": false,
+            "scene": "binder_page",
+            "yoloBrowserVsNativeOrt": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 1.0505190406462361e-7,
+              "minimumAssignedIoU": 0.9999995625578524,
+              "referenceCount": 9
+            },
+            "yoloExportVsTorch": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 1.4707266560165522e-7,
+              "minimumAssignedIoU": 0.9999994898678111,
+              "referenceCount": 9
+            },
+            "yoloInferenceMs": 843.6999999880791,
+            "yoloRawComparison": {
+              "output0": {
+                "allcloseAtolRtol1e3": true,
+                "maximumAbsoluteDifference": 0.00090789794921875,
+                "meanAbsoluteDifference": 0.000009669898813512145,
+                "shape": [
+                  1,
+                  17,
+                  6720
+                ]
+              }
+            },
+            "yoloTensorShape": [
+              1,
+              3,
+              640,
+              512
+            ]
+          },
+          {
+            "cardstreamRois": [
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 0,
+                "inferenceMs": 2219,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001334547996520996,
+                    "meanAbsoluteDifference": 0.000004036929458379745,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00008487701416015625,
+                    "meanAbsoluteDifference": 0.000013335943222045899,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.002208709716796875,
+                    "meanAbsoluteDifference": 0.0001619840092971715,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              }
+            ],
+            "cardstreamSameRoiGeometry": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 1
+            },
+            "completePairVsPythonProduction": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 1
+            },
+            "imageDimensions": [
+              812,
+              1138
+            ],
+            "nonIdentityExif": false,
+            "scene": "single_handheld",
+            "yoloBrowserVsNativeOrt": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 1.0726740995448125e-7,
+              "minimumAssignedIoU": 0.9999995574504352,
+              "referenceCount": 1
+            },
+            "yoloExportVsTorch": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 1.072674098989701e-7,
+              "minimumAssignedIoU": 0.9999997204064189,
+              "referenceCount": 1
+            },
+            "yoloInferenceMs": 901.3000000119209,
+            "yoloRawComparison": {
+              "output0": {
+                "allcloseAtolRtol1e3": true,
+                "maximumAbsoluteDifference": 0.0006103515625,
+                "meanAbsoluteDifference": 0.000012690726477204083,
+                "shape": [
+                  1,
+                  17,
+                  6720
+                ]
+              }
+            },
+            "yoloTensorShape": [
+              1,
+              3,
+              640,
+              512
+            ]
+          }
+        ],
+        "engine": "chromium",
+        "environment": {
+          "crossOriginIsolated": false,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "wasmThreads": 1,
+          "webgpuAdapter": false,
+          "webgpuApi": true,
+          "webgpuInference": "not exercised: CPU cloud worker"
+        },
+        "models": {
+          "cardstream": {
+            "inputNames": [
+              "input"
+            ],
+            "loadMs": 932.1000000238419,
+            "outputNames": [
+              "dets",
+              "labels",
+              "masks"
+            ]
+          },
+          "yolo": {
+            "inputNames": [
+              "images"
+            ],
+            "loadMs": 669.5,
+            "outputNames": [
+              "output0"
+            ]
+          }
+        },
+        "referenceFinalDetections": 10,
+        "status": "completed"
+      },
+      {
+        "allFinalGeometryMatchedAtIoU099": true,
+        "browserVersion": "27.2",
+        "cardstreamInferenceRuns": 10,
+        "cases": [
+          {
+            "cardstreamRois": [
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 0,
+                "inferenceMs": 2112,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00007259845733642578,
+                    "meanAbsoluteDifference": 0.0000033420289400964977,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.000059604644775390625,
+                    "meanAbsoluteDifference": 0.000011048316955566407,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00312042236328125,
+                    "meanAbsoluteDifference": 0.00019675259786381836,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 1,
+                "inferenceMs": 2044,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0004388093948364258,
+                    "meanAbsoluteDifference": 0.000005154283717274666,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00012636184692382812,
+                    "meanAbsoluteDifference": 0.000016388893127441405,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.007320404052734375,
+                    "meanAbsoluteDifference": 0.0002329793059065654,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 2,
+                "inferenceMs": 2028,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00007516145706176758,
+                    "meanAbsoluteDifference": 0.000004970589652657509,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00017261505126953125,
+                    "meanAbsoluteDifference": 0.00001793980598449707,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.0033111572265625,
+                    "meanAbsoluteDifference": 0.00026353234850129826,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 3,
+                "inferenceMs": 2015,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0003579258918762207,
+                    "meanAbsoluteDifference": 0.000005347386468201875,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0002231597900390625,
+                    "meanAbsoluteDifference": 0.000019109249114990236,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.011860847473144531,
+                    "meanAbsoluteDifference": 0.0003349327292344744,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 4,
+                "inferenceMs": 2030,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00006657838821411133,
+                    "meanAbsoluteDifference": 0.0000030392056214623153,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00028133392333984375,
+                    "meanAbsoluteDifference": 0.000021725893020629883,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.005596160888671875,
+                    "meanAbsoluteDifference": 0.00023606084693740027,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 5,
+                "inferenceMs": 2039,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001087188720703125,
+                    "meanAbsoluteDifference": 0.000004558516666293144,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0003514289855957031,
+                    "meanAbsoluteDifference": 0.000020914077758789062,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.007035255432128906,
+                    "meanAbsoluteDifference": 0.0002869257038700432,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 6,
+                "inferenceMs": 1996,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00023189187049865723,
+                    "meanAbsoluteDifference": 0.0000040647841524332765,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00010967254638671875,
+                    "meanAbsoluteDifference": 0.000011180639266967774,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.0035533905029296875,
+                    "meanAbsoluteDifference": 0.00019556439523924974,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 7,
+                "inferenceMs": 2078,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00005245208740234375,
+                    "meanAbsoluteDifference": 0.0000031288014724850655,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0002574920654296875,
+                    "meanAbsoluteDifference": 0.000019576549530029297,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00548553466796875,
+                    "meanAbsoluteDifference": 0.00024346435894451198,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              },
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 8,
+                "inferenceMs": 2059,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.000055670738220214844,
+                    "meanAbsoluteDifference": 0.0000030365935526788234,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001373291015625,
+                    "meanAbsoluteDifference": 0.00001436471939086914,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.00362396240234375,
+                    "meanAbsoluteDifference": 0.00020006942350287566,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              }
+            ],
+            "cardstreamSameRoiGeometry": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 9
+            },
+            "completePairVsPythonProduction": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 9
+            },
+            "imageDimensions": [
+              830,
+              1162
+            ],
+            "nonIdentityExif": false,
+            "scene": "binder_page",
+            "yoloBrowserVsNativeOrt": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 1.0505190406462361e-7,
+              "minimumAssignedIoU": 0.9999995625578524,
+              "referenceCount": 9
+            },
+            "yoloExportVsTorch": {
+              "actualCount": 9,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 9,
+              "maximumAssignedNormalizedCornerDifference": 1.4707266560165522e-7,
+              "minimumAssignedIoU": 0.9999994898678111,
+              "referenceCount": 9
+            },
+            "yoloInferenceMs": 892,
+            "yoloRawComparison": {
+              "output0": {
+                "allcloseAtolRtol1e3": true,
+                "maximumAbsoluteDifference": 0.00090789794921875,
+                "meanAbsoluteDifference": 0.000009669898813512145,
+                "shape": [
+                  1,
+                  17,
+                  6720
+                ]
+              }
+            },
+            "yoloTensorShape": [
+              1,
+              3,
+              640,
+              512
+            ]
+          },
+          {
+            "cardstreamRois": [
+              {
+                "decodedGeometry": {
+                  "actualCount": 1,
+                  "allMatchedAtIoU099": true,
+                  "matchedAtIoU099": 1,
+                  "maximumAssignedNormalizedCornerDifference": 0,
+                  "minimumAssignedIoU": 1,
+                  "referenceCount": 1
+                },
+                "index": 0,
+                "inferenceMs": 2058,
+                "rawComparison": {
+                  "dets": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.0001334547996520996,
+                    "meanAbsoluteDifference": 0.000004036929458379745,
+                    "shape": [
+                      1,
+                      100,
+                      4
+                    ]
+                  },
+                  "labels": {
+                    "allcloseAtolRtol1e3": true,
+                    "maximumAbsoluteDifference": 0.00008487701416015625,
+                    "meanAbsoluteDifference": 0.000013335943222045899,
+                    "shape": [
+                      1,
+                      100,
+                      2
+                    ]
+                  },
+                  "masks": {
+                    "allcloseAtolRtol1e3": false,
+                    "maximumAbsoluteDifference": 0.002208709716796875,
+                    "meanAbsoluteDifference": 0.0001619840092971715,
+                    "shape": [
+                      1,
+                      100,
+                      78,
+                      78
+                    ]
+                  }
+                }
+              }
+            ],
+            "cardstreamSameRoiGeometry": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 1
+            },
+            "completePairVsPythonProduction": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 0,
+              "minimumAssignedIoU": 1,
+              "referenceCount": 1
+            },
+            "imageDimensions": [
+              812,
+              1138
+            ],
+            "nonIdentityExif": false,
+            "scene": "single_handheld",
+            "yoloBrowserVsNativeOrt": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 1.0726740995448125e-7,
+              "minimumAssignedIoU": 0.9999995574504352,
+              "referenceCount": 1
+            },
+            "yoloExportVsTorch": {
+              "actualCount": 1,
+              "allMatchedAtIoU099": true,
+              "matchedAtIoU099": 1,
+              "maximumAssignedNormalizedCornerDifference": 1.072674098989701e-7,
+              "minimumAssignedIoU": 0.9999997204064189,
+              "referenceCount": 1
+            },
+            "yoloInferenceMs": 783,
+            "yoloRawComparison": {
+              "output0": {
+                "allcloseAtolRtol1e3": true,
+                "maximumAbsoluteDifference": 0.0006103515625,
+                "meanAbsoluteDifference": 0.000012690726477204083,
+                "shape": [
+                  1,
+                  17,
+                  6720
+                ]
+              }
+            },
+            "yoloTensorShape": [
+              1,
+              3,
+              640,
+              512
+            ]
+          }
+        ],
+        "engine": "webkit",
+        "environment": {
+          "crossOriginIsolated": false,
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+          "wasmThreads": 1,
+          "webgpuAdapter": false,
+          "webgpuApi": false,
+          "webgpuInference": "not exercised: CPU cloud worker"
+        },
+        "models": {
+          "cardstream": {
+            "inputNames": [
+              "input"
+            ],
+            "loadMs": 1104,
+            "outputNames": [
+              "dets",
+              "labels",
+              "masks"
+            ]
+          },
+          "yolo": {
+            "inputNames": [
+              "images"
+            ],
+            "loadMs": 1005,
+            "outputNames": [
+              "output0"
+            ]
+          }
+        },
+        "referenceFinalDetections": 10,
+        "status": "completed"
+      }
+    ],
+    "cardstreamArchive": {
+      "checkpointFiles": [],
+      "files": [
+        {
+          "bytes": 5,
+          "path": "segmentation_model/labels.txt"
+        },
+        {
+          "bytes": 120,
+          "path": "segmentation_model/model_info.json"
+        },
+        {
+          "bytes": 130906538,
+          "path": "segmentation_model/onnx/model.onnx"
+        }
+      ],
+      "nativeCoreMLBlocker": "Exact source checkpoint absent from pinned archive",
+      "nativeCoreMLConversion": "not attempted in this bounded browser probe",
+      "status": "verified"
+    },
+    "datasetRevision": "3e03b753158b602b9f4ec3bdace2de05a5b2e5f2",
+    "graphs": {
+      "cardstream": {
+        "bytes": 130906538,
+        "irVersion": 8,
+        "operators": {
+          "Add": 202,
+          "And": 1,
+          "Cast": 38,
+          "Concat": 37,
+          "Constant": 510,
+          "ConstantOfShape": 5,
+          "Conv": 14,
+          "Cos": 4,
+          "Div": 42,
+          "Einsum": 1,
+          "Equal": 5,
+          "Erf": 17,
+          "Exp": 3,
+          "Expand": 7,
+          "Gather": 4,
+          "GatherElements": 1,
+          "Gemm": 4,
+          "Greater": 2,
+          "GridSample": 4,
+          "LayerNormalization": 56,
+          "Less": 1,
+          "MatMul": 158,
+          "Mul": 129,
+          "Not": 3,
+          "ReduceMax": 1,
+          "ReduceSum": 5,
+          "Relu": 9,
+          "Reshape": 130,
+          "Resize": 1,
+          "Shape": 32,
+          "Sigmoid": 8,
+          "Sin": 4,
+          "Slice": 70,
+          "Softmax": 20,
+          "Split": 5,
+          "Sqrt": 48,
+          "Sub": 4,
+          "Tile": 1,
+          "TopK": 1,
+          "Transpose": 128,
+          "Unsqueeze": 23,
+          "Where": 7
+        },
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "sha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d"
+      },
+      "yolo": {
+        "bytes": 38906426,
+        "irVersion": 8,
+        "operators": {
+          "Add": 24,
+          "Cast": 12,
+          "Concat": 56,
+          "Constant": 139,
+          "ConstantOfShape": 3,
+          "Conv": 97,
+          "Div": 2,
+          "Expand": 6,
+          "Gather": 16,
+          "MatMul": 2,
+          "MaxPool": 3,
+          "Mul": 92,
+          "Range": 6,
+          "Reshape": 31,
+          "Resize": 2,
+          "Shape": 22,
+          "Sigmoid": 84,
+          "Slice": 4,
+          "Softmax": 2,
+          "Split": 10,
+          "Sub": 3,
+          "Transpose": 5,
+          "Unsqueeze": 35
+        },
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "sha256": "a1994693ceb7883a24ec897bd77910f127ae0ff1a92320c94a233c0ce21977c3"
+      }
+    },
+    "limitations": [
+      "Two-photo compatibility probe, not an accuracy benchmark or performance study.",
+      "Python performs exact production preprocessing and decoding; a TypeScript pipeline is not implemented by this probe.",
+      "Linux headless WebKit is not iOS Safari, WKWebView or an iPhone.",
+      "Static mobile analyzer does not execute Core ML or ONNX Runtime on iOS.",
+      "No WebGPU hardware inference, mobile thermals, memory-pressure, offline caching or app delivery is tested.",
+      "Raw query tensors can differ or permute; decoded geometric agreement is reported separately.",
+      "Stored image pixels match the frozen benchmark; this bypasses application EXIF ingestion."
+    ],
+    "mobileAnalysis": {
+      "cardstream": {
+        "reason": "Separate exact-model analyzer receipt requested",
+        "status": "skipped"
+      },
+      "yolo": {
+        "durationSeconds": 2.828792813990731,
+        "exitCode": 0,
+        "scope": "static graph/partition analysis; no iOS execution",
+        "status": "completed",
+        "summary": [
+          "INFO:  Model should perform well with NNAPI if modified to have fixed input shapes: NO",
+          "INFO:  Checking CoreML NeuralNetwork",
+          "INFO:  7 partitions with a total of 33/466 nodes can be handled by the CoreML NeuralNetwork EP.",
+          "INFO:  \tPartition sizes: [4, 1, 10, 9, 3, 2, 4]",
+          "INFO:  Unsupported nodes due to operator=33",
+          "INFO:  \tUnsupported ops: ai.onnx:ConstantOfShape,ai.onnx:Expand,ai.onnx:Range,ai.onnx:Unsqueeze",
+          "INFO:  Unsupported nodes due to input having a dynamic shape=413",
+          "INFO:  CoreML NeuralNetwork is not recommended with this model as there are 7 partitions covering 7.1% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.",
+          "INFO:  Model should perform well with CoreML NeuralNetwork as is: NO",
+          "INFO:  Checking if model will perform better if the dynamic shapes are fixed...",
+          "INFO:  Partition information if the model was updated to make the shapes fixed:",
+          "INFO:  5 partitions with a total of 433/466 nodes can be handled by the CoreML NeuralNetwork EP.",
+          "INFO:  \tPartition sizes: [135, 199, 66, 25, 8]",
+          "INFO:  Unsupported nodes due to operator=33",
+          "INFO:  \tUnsupported ops: ai.onnx:ConstantOfShape,ai.onnx:Expand,ai.onnx:Range,ai.onnx:Unsqueeze",
+          "INFO:  CoreML NeuralNetwork is not recommended with this model as there are 5 partitions covering 92.9% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.",
+          "INFO:  Model should perform well with CoreML NeuralNetwork if modified to have fixed input shapes: NO",
+          "INFO:  Checking CoreML MLProgram",
+          "INFO:  4 partitions with a total of 29/466 nodes can be handled by the CoreML MLProgram EP.",
+          "INFO:  \tPartition sizes: [5, 16, 5, 3]",
+          "INFO:  Unsupported nodes due to operator=30",
+          "INFO:  \tUnsupported ops: ai.onnx:ConstantOfShape,ai.onnx:Expand,ai.onnx:Gather,ai.onnx:Range",
+          "     ai.onnx:Resize:See [resize_op_builder.cc](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/core/providers/coreml/builders/impl/resize_op_builder.cc) implementation. There are too many permutations to describe the valid combinations.",
+          "INFO:  Unsupported nodes due to input having a dynamic shape=413",
+          "INFO:  CoreML MLProgram is not recommended with this model as there are 4 partitions covering 6.2% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.",
+          "INFO:  Model should perform well with CoreML MLProgram as is: NO",
+          "INFO:  Checking if model will perform better if the dynamic shapes are fixed...",
+          "INFO:  Partition information if the model was updated to make the shapes fixed:",
+          "INFO:  5 partitions with a total of 436/466 nodes can be handled by the CoreML MLProgram EP.",
+          "INFO:  \tPartition sizes: [131, 193, 70, 29, 13]",
+          "INFO:  Unsupported nodes due to operator=30",
+          "INFO:  \tUnsupported ops: ai.onnx:ConstantOfShape,ai.onnx:Expand,ai.onnx:Gather,ai.onnx:Range",
+          "     ai.onnx:Resize:See [resize_op_builder.cc](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/core/providers/coreml/builders/impl/resize_op_builder.cc) implementation. There are too many permutations to describe the valid combinations.",
+          "INFO:  CoreML MLProgram is not recommended with this model as there are 5 partitions covering 93.6% of the nodes in the model. This will most likely result in worse performance than just using the CPU EP.",
+          "INFO:  Model should perform well with CoreML MLProgram if modified to have fixed input shapes: NO"
+        ]
+      }
+    },
+    "modelPins": {
+      "cardstreamSha256": "49ed13661765c7a09118000e5f2f6fa3e59071d1e4676ed0b2523b60e052ba2d",
+      "proposalSha256": "0f5bc3e2509c98837b4c57745af55b75f5acac5739a76d68122c46f0b9995327"
+    },
+    "ortWeb": {
+      "tarballSha512Base64": "q0y+JrrtukXSzsBWEMccVfqX25LRmosXHF+CaRJmg8pZClzcV7svNc4rKY3jL02Vb7QmRMDs1SigqR4CXAfKYQ==",
+      "version": "1.30.0"
+    },
+    "pipeline": "yolo11s-cardstream-v1",
+    "preparationSeconds": 9.535648880992085,
+    "productionSourceHashes": {
+      "card_geometry/__init__.py": "a6120abc31aebcd8883e3ed9a2a2da855751790216f06594abed589b2d7dc2db",
+      "card_geometry/artifacts.py": "3932cbf8064a45cd8521fe428a29a830eaec5e099dc8e0d9dcbb596d726a126b",
+      "card_geometry/models.py": "52aa112b7bbc40d4bfde745a01bc3e68fceeb6bdff5a3aee3af71259b4ee8a85",
+      "card_geometry/pipeline.py": "61f83135ff7a05228c21a93cbca23b8367ead5f465ba67e014dbc64f54444bf4",
+      "card_geometry/reference_geometry.py": "2a206ff22c0f3249010b59e555db8ad262d6a712a1e98fdd37b9888e23f5f185",
+      "card_geometry/runtime.py": "e8e31e84b579070b883f2c102054e84928aa272ced1b5bf6c4ec5cda91904700",
+      "models.json": "d7fa70db60f153f0cbfbfde6849659477bb022225c1037c272193e04c9806a06"
+    },
+    "schemaVersion": 1,
+    "scope": "Headless Chromium and Linux WebKit ONNX Runtime Web WASM inference; original Python pre/postprocessing",
+    "selection": "First binder_page and single_handheld records in frozen manifest; no label-based selection",
+    "sourceHashes": {
+      "README.md": "61f24574a7d16d5d7789fda31b36b1413b544ec3440511116b2f0806a7d7abdc",
+      "browser.js": "d14084cd55cec4c77c4288006e5e5e11f7dc71e6394d02567739c222ea14f72a",
+      "probe.py": "381cb8499d40ccbd4b8b36788db7da5f8e75ea734d848d4e4dc74c6ac2265473",
+      "requirements.txt": "4dd5a821e1a7b7c400b8eca22590946956d761853e140f4c9462fbb291401388"
+    },
+    "status": "completed",
+    "versions": {
+      "Pillow": "11.1.0",
+      "numpy": "1.26.4",
+      "onnx": "1.22.0",
+      "onnxruntime": "1.32.0",
+      "opencv-python": "4.10.0.84",
+      "playwright": "1.64.0",
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "ultralytics": "8.4.138"
+    },
+    "yoloExport": {
+      "dynamic": true,
+      "format": "onnx",
+      "imgsz": 640,
+      "nms": false,
+      "opset": 17,
+      "simplify": false,
+      "usesActualRectangularPredictorTensors": true
+    }
+  },
+  "nativeIOSInferenceExecuted": false,
+  "coreMLInferenceExecuted": false,
+  "fullTypeScriptPipelineImplemented": false,
+  "weightsDownloadedToLocalCheckout": false
+}
