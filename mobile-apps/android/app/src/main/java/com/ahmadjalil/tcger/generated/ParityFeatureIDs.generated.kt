@@ -132,6 +132,7 @@ object ParityFeatureIDs {
     const val COLLECTIONS_COPIES = "collections.copies"
     const val INVENTORY_SALES = "inventory.sales"
     const val PACK_OPENING_SIMULATION_HISTORY = "packOpening.simulationHistory"
+    const val LIBRARY_LIVE_UPDATES = "library.liveUpdates"
 
     val implemented: Set<String> = setOf(
         HOME_DASHBOARD,
@@ -351,6 +352,7 @@ object ParityFeatureIDs {
         COLLECTIONS_COPIES to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt"),
         INVENTORY_SALES to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "Atomic sale transport and receipt decoding exist; the Android inventory sale interface is disabled until durable retry and receipt recovery are wired to this operation.", listOf("server"), listOf("authenticated-server", "atomic-sales"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt"),
         PACK_OPENING_SIMULATION_HISTORY to ParityFeatureSupport(ParitySupportStatus.PLANNED, "The simulator exists; a separate durable simulation-only history is not implemented on Android.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"),
+        LIBRARY_LIVE_UPDATES to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "The shared Expo workspace follows library changes. The standalone Compose app has the transport only.", listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt"),
     )
 
     fun screen(featureId: String): String = "feature.$featureId"

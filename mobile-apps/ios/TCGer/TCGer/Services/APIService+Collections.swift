@@ -1,8 +1,26 @@
+// @tcger-feature {"id":"library.liveUpdates","platform":"ios","status":"partial","modes":["server"],"requires":["authenticated-server"],"limitation":"The shared Expo workspace follows library changes. The standalone SwiftUI app has the transport only."}
 // @tcger-feature {"id":"collections.copies","platform":"ios","status":"implemented","modes":["server"],"requires":["authenticated-server"]}
 // @tcger-feature {"id":"collections.manage","platform":"ios","status":"implemented"}
 import Foundation
 
 extension APIService {
+    struct LibraryChanges: Decodable, Sendable {
+        let cursor: UUID
+    }
+
+    func libraryChanges(config: ServerConfiguration, token: String, since: UUID? = nil) async throws -> LibraryChanges {
+        guard !config.isOnDevice, !token.isEmpty else { throw APIError.invalidURL }
+        let query = since.map { [URLQueryItem(name: "since", value: $0.uuidString.lowercased())] } ?? []
+        let (data, response) = try await makeRequest(
+            config: config, path: "users/me/library-changes", queryItems: query, token: token
+        )
+        guard response.statusCode == 200 else {
+            if response.statusCode == 401 { throw APIError.unauthorized }
+            throw APIError.serverError(status: response.statusCode, message: parseServerMessage(from: data))
+        }
+        return try JSONDecoder().decode(LibraryChanges.self, from: data)
+    }
+
     struct TagPayload: Codable, Hashable, Sendable {
         let label: String
         let colorHex: String?

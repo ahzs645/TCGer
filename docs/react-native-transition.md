@@ -6,7 +6,7 @@ The Expo preview installs as **TCGer Preview** (`com.ahmadjalil.tcger.preview`).
 
 ## Laptop setup
 
-Use Node 24 LTS and npm 11.19.0. Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received a patch, apply it to a clean checkout of `7c79cfc423d1255744699f7b91a757c9c3d26c05` first.
+Use Node 24 LTS and npm 11.19.0. Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received the shared runtime archive, follow its README to choose the patch for your checkout.
 
 ```sh
 git submodule update --init --recursive
@@ -14,7 +14,7 @@ npm ci
 npm run clients:check
 ```
 
-The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and Next.js, then exercises the shared client and its recorded HTTP interactions. On a client-only machine, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` skips the optional ONNX Runtime download. Server recognition tests need their own model and backend setup.
+The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and Next.js, then exercises the shared client and its recorded HTTP interactions. A [loopback test](../tools/library-sync.test.mjs) also connects two clients for one account and a third for another. It checks updates in both directions, suspension, account isolation and the exact write count using local fixtures. On a client-only machine, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` skips the optional ONNX Runtime download. Server recognition tests need their own model and backend setup.
 
 ### Browser
 
@@ -54,6 +54,31 @@ The preview opens with three choices.
 - **Open local library** uses the preview’s Swift `LocalStore` on native iOS. React Native and SwiftUI use the same copy IDs, wishlists, preferences and offline catalogs. Android and Expo Go store a portable v2 document in SQLite and search saved records. The iOS **Merge earlier preview data** action imports the earlier SQLite document when present in the same app sandbox. For data in the installed release app or Expo Go, export a portable backup there and merge a copy in the preview. To add an unseen card, choose **Search → Enter manually** and supply a stable provider printing ID. Under **More → Settings**, export a copy before choosing **Merge backup**. Matching IDs receive incoming metadata. Unknown sections survive re-export. Imported legacy quantity rows without individual copy identities cannot be edited as single physical copies.
 - **Connect to a server** uses the API base including any proxy prefix. Enter it on the device or set `EXPO_PUBLIC_API_BASE_URL` before starting Metro. Keep passwords and tokens out of public environment variables. Use HTTPS. Development builds accept HTTP addresses subject to platform network policy. The direct Express host can be `http://127.0.0.1:3004` on the iOS simulator or `http://10.0.2.2:3004` on the Android emulator. A physical phone needs a reachable host. Check the [server setup](../README.md#quick-start-recommended-frontend-on-host-services-in-docker) and trusted origins. The preview keeps the bearer token in memory. Registration works when the server accepts sign-ups. **More → Settings → Account** provides profile, password and deletion controls. Deletion requires a current password and typed confirmation and affects the real server account. **Disconnect** closes the local session. It does not revoke the server session.
 
+## Test updates between a browser and a phone
+
+1. Use the updated Express server and one disposable account in both `/workspace` and the Expo preview. Configure the phone with the server URL reachable from the phone. The browser demo and device-only libraries have separate data.
+2. Keep both apps visible. Rename a binder on the phone and check that the browser shows its new name without refreshing. Edit a wishlist in the browser and check the phone.
+3. Start editing a physical copy in the browser. Change that copy on the phone. The browser keeps the draft visible and disables saving and removal until you cancel and review the new details. This is a client check against the latest observed data. Simultaneous writes can still race on the server.
+4. Background the phone during a browser edit, then return and unlock it. Verify that it catches up. Interrupt the connection, attempt a refresh, and check for a stale-data warning. Restore the connection and verify recovery. A session rejected by the server requires signing in again.
+
+## Check the new React Native screens
+
+Use **More → Collection tools** in the shared workspace. The existing iOS screens remain under **iOS tools** for comparison. The demo uses a temporary store for the new tools. Native previews and connected accounts store workspace preferences, folders, pack history, pending receipts, recordings and trays on this device. A portable collection backup does not include all of this workspace data. Disconnecting ends the session and keeps its local data for the next sign-in to the same account.
+
+| Entry | Check |
+| --- | --- |
+| Pokédex and Smart folders | Compare National and Kanto progress. Search by number, expand a species, then save a condition or tag filter and check it after editing a copy. |
+| Pack studio | Choose a set, look up a possible pull and inspect the odds. Tear a pack and flip a card. Quick-open five packs and reopen the result in history. Verify inventory is unchanged. Download artwork, launch the local library offline and repeat. Browser and connected startup may still require a connection. |
+| Pack studio → Record physical opening | Select actual cards from the pool and confirm the binder. On a test server, link one unit of sealed inventory. Verify one opening receipt and a single stock decrement. |
+| Scan cards | Native iOS can install a model and scan on-device. For a server engine, each selected photo or automatic capture goes to the configured server. Check camera denial, torch, manual capture, a batch import and three matching automatic frames. Hold one card still and verify it enters the tray once. Test the browser camera on localhost or HTTPS. |
+| Scan cards → Binder page | Choose a grid or request server outlines. Edit a corner, retry, select a printing for each matched slot and save the page. Reopen, retake and test a stale revision from a second client. Sending placements to the tray and committing them to a binder are separate actions. |
+| Scan cards → Session tray | Reopen the workspace and check selections. Compare per-currency quotes, then send to a shared code or save the selected physical cards. After a dropped response, check the pending request and retry the original receipt. |
+| More → Workspace v1 | Tap seven times and open Scanner diagnostics. Enable Scanner testing. Recording is opt-in for each visit. Use only test photos. Pause, save and export. Reopen diagnostics, import workspace JSON, label a reference and compare replay predictions. The iOS DINOv2 option uses the bundled test index. Server replay and retained debug uploads expose photos to the configured server. |
+| Add physical cards, Costs and sales, Storage audit | Use a test server to stage collector numbers, verify a PSA match, split costs, review a sale, then save a read-only compartment audit. Check the original copy IDs and exact totals. Inventory removal requires the sale switch. |
+| Game downloads | In the native iOS preview, install a trusted publisher manifest, verify its update and install a supported capability. Search the catalog with networking disabled. |
+
+The shared demo supports simulated packs, Pokédex, saved filters and scanner practice. Practice uses predefined results. It cannot establish camera or model accuracy. For trusted device acceptance, run the original checks below as well as the shared paths.
+
 ## iOS acceptance checks
 
 Use test data and compare each result after **Return to workspace**. React Native reloads the library on dismissal. A native sign-out or account change ends the old workspace session.
@@ -85,12 +110,26 @@ For the browser and API suites, run `npx playwright install chromium`, `npx pris
 
 ## Architecture and remaining work
 
+[Workspace panels](../packages/client-ui/src/panels.tsx) route to shared screens. The [media adapters](../mobile-apps/react-native/src/media.tsx) and [browser adapter](../frontend/src/components/workspace-media.tsx) own camera, image, file and sharing APIs. The [inventory runtime](../packages/client-runtime/src/inventory.ts) saves a pending command before submission and keeps the last receipt. Native iOS commits use LocalStore and connected commands use the server. A changed request cannot replace an unresolved receipt. Only forget a pending request after reconciling the inventory.
+
+### What TCGer shares across clients
+
+[T3 Code](https://github.com/pingdotgg/t3code) has separate [React web](https://github.com/pingdotgg/t3code/blob/main/apps/web/package.json) and [Expo mobile](https://github.com/pingdotgg/t3code/blob/main/apps/mobile/package.json) entry points. Its [connection runtime](https://github.com/pingdotgg/t3code/blob/main/docs/internals/09_connection-runtime.md) owns state, subscriptions and recovery per environment. The platform supplies lifecycle events and credentials. TCGer follows that ownership model and also shares React Native components between Expo and React Native Web at `/workspace`. Classic Next.js routes and the standalone SwiftUI and Compose apps keep their existing views.
+
+The [library supervisor](../packages/client-runtime/src/library-state.ts) runs one Effect read loop per open account. It subscribes when a workspace is visible, interrupts work when hidden or locked, and reads again on resume. React reads the latest complete snapshot through `useSyncExternalStore`. Failed reads keep the last successful data visible with a warning. Authentication failure clears the workspace snapshot. Closing the account cancels the loop and discards the in-memory cache. The loop never retries writes.
+
+T3 Code uses authenticated WebSocket RPC. TCGer uses an [authenticated HTTP long poll](../backend/src/api/routes/library-changes.ts) to fit the existing Express API. A client obtains a version before reading binders, wishlists and display preferences, then waits up to 20 seconds per request for a change. A successful write for the same account wakes pending readers. The response contains only an opaque cursor. The runtime publishes a cursor together with the complete read. The three existing REST responses are separate reads and do not form a database transaction.
+
+Signals are local to an Express process. Active clients reconcile about every two minutes for writes through other replicas, background jobs or direct provider operations. Servers without the endpoint use a 30-second refresh. There is no persistent event log or offline edit queue. Tool-specific results such as price charts and scan sessions retain their own loading behavior.
+
+### Existing services and adapters
+
 The [T3 Code architecture](https://github.com/pingdotgg/t3code/blob/main/docs/internals/01_architecture.md) informed the split between platform entry points, contracts and shared client services. TCGer keeps its npm workspaces, Next.js routes, Better Auth integration, Express and Convex providers, and `@tcg/api-types` contracts. Its wire protocol remains REST. The [backend runtime](../backend/src/utils/service-runtime.ts) now runs Express request handlers, upstream HTTP, provider timeouts and parallel reads through Effect. Prisma transactions, Convex functions, existing service interfaces and platform SDKs retain their native interfaces. Ordinary Promise handlers can continue underlying work if an SDK ignores cancellation. Writes are never automatically replayed by the request runtime.
 
 - [Client runtime](../packages/client-runtime/src/library.ts) owns an Effect service, layer and managed runtime per open library. Loading, changes and search share one interface. The [server adapter](../packages/client-runtime/src/remote.ts) loads independent resources concurrently. [Effect Schema checks](../packages/client-runtime/src/contracts.ts) validate key fields at the workspace boundary. Closing a library interrupts in-flight fibers. Commands have no automatic retry.
-- [API factory](../packages/client-runtime/src/api.ts) groups 24 modules around an injected transport. Web compatibility exports retain existing imports and browser session checks. The native transport binds requests to its API base and credential. Browser-specific auth, demo interception, installed game packages and cache invalidation stay in the web app.
+- [API factory](../packages/client-runtime/src/api.ts) groups 25 modules around an injected transport. Web compatibility exports retain existing imports and browser session checks. The native transport binds requests to its API base and credential. Browser-specific auth, demo interception, installed game packages and cache invalidation stay in the web app.
 - [Apple adapter](../packages/client-runtime/src/device.ts) opens one [Swift owner](../mobile-apps/react-native/apple/LibraryBridge.swift) per local or connected session. The owner uses the existing iOS repositories. The bridge sends commands by session ID and rejects replies from a previous owner. Local writes go directly to the native store. Connected changes use the same configured API and bearer credential. Advanced Swift screens retain their own transient navigation, scanner and animation state until dismissal.
 - [Local library](../packages/client-runtime/src/local.ts) serializes validated writes through an injected document store. [Expo adapters](../mobile-apps/react-native/src/device.ts) provide SQLite, UUIDs, file selection and sharing, and camera or gallery input.
 - [Shared screens](../packages/client-ui/src/index.tsx) use native primitives, platform-specific icon entry points, generated accessibility selectors, and responsive navigation. [Next.js](../frontend/src/components/collection-workspace.tsx) mounts the client after auth hydration. [Expo](../mobile-apps/react-native/src/App.tsx) owns the native session and safe area.
 
-See the [120-feature migration inventory](react-native-inventory.md) for coverage and gaps. The preview is suitable for development testing. The native iOS preview includes the existing Swift implementations for these workflows. They still need a signed build and device tests. The inventory distinguishes the remaining Swift workflows from the controls shared with Android and the web. Before replacing either native app, test upgrade and recovery on real data copies, verify platform accessibility, security and performance, and obtain fresh native execution evidence. A preview install cannot test an in-place upgrade of a release app.
+See the [121-feature migration inventory](react-native-inventory.md) for coverage and gaps. The preview is suitable for development testing. The native iOS preview includes the existing Swift implementations for these workflows. They still need a signed build and device tests. The inventory identifies remaining workflow differences and hardware or service dependencies. Before replacing either native app, test upgrade and recovery on real data copies, verify platform accessibility, security and performance, and obtain fresh native execution evidence. A preview install cannot test an in-place upgrade of a release app.

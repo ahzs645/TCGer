@@ -11,6 +11,8 @@ import { createSealedOpening } from "./sealed";
 import { importServerBackup } from "./backups";
 import { searchAllCards } from "./cards";
 import { searchCardsApi } from "../api-client";
+import { makeLibraryChangesApi } from "@tcg/client-runtime/api/library-changes";
+import { sessionTransport } from "./transport";
 import { cardGeometryClient } from "./card-geometry";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -29,6 +31,7 @@ for (const interaction of contracts.interactions as any[]) {
     const token = interaction.request.headers.Authorization.replace("Bearer ", "");
     let invoke: () => Promise<unknown>;
     switch (interaction.operation) {
+      case "getLibraryChanges": invoke = () => makeLibraryChangesApi(sessionTransport).getLibraryChanges(token); break;
       case "getCardGeometryAvailability": invoke = () => cardGeometryClient.availability({ token }); break;
       case "refineCardGeometry": invoke = () => cardGeometryClient.detect({ token, image: new Blob([Buffer.from(interaction.request.multipart.image.base64, "base64")], { type: interaction.request.multipart.image.contentType }) }); break;
       case "deletePhysicalCopy": invoke = () => removeCollectionCopy(token, "contract-binder", "contract-copy"); break;

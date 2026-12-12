@@ -6,6 +6,12 @@ export type ApiTransport = {
   readonly request: (url: string, init?: RequestInit) => Promise<Response>;
 };
 
+export class SessionExpiredError extends Error {
+  constructor() {
+    super("Session expired. Sign in again.");
+  }
+}
+
 export class SessionChangedError extends Error {
   constructor() {
     super(

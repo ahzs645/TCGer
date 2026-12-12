@@ -18,6 +18,14 @@
     "plugins": [
       "expo-sqlite",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan cards and binder pages. Connected recognition can send photos to your TCGer server.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "cameraPermission": "Scan cards and binder pages. Connected recognition can send photos to your TCGer server.",

@@ -7,7 +7,7 @@ import { SQLiteStorage } from "expo-sqlite/kv-store";
 import { localLibrary } from "@tcg/client-runtime/local";
 import type { PickPhoto } from "@tcg/client-ui/explorer";
 
-const db = new SQLiteStorage("tcger-preview.db");
+export const db = new SQLiteStorage("tcger-preview.db");
 const key = "portable-library-v2";
 export const deviceLibrary = localLibrary({
   read: () => db.getItemAsync(key),

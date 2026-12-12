@@ -1,3 +1,4 @@
+import { applyInventory } from "./inventory";
 import {
   mergePortableBackups,
   normalizePortableBackup,
@@ -87,6 +88,9 @@ function project(data: PortableBackup): Snapshot {
                   condition: copy.condition ?? undefined,
                   language: copy.details.language ?? undefined,
                   notes: copy.details.notes ?? undefined,
+                  tags: Array.isArray(copy.details.tags)
+                    ? copy.details.tags
+                    : [],
                 },
               ]
             : [],
@@ -270,6 +274,23 @@ export function localLibrary(store: Documents, demo = false): LibraryService {
       transaction((data) => {
         edit(data, change, store.newId);
         return data;
+      }),
+    localCommit: (command) =>
+      attempt((signal) => {
+        const work = pending.then(async () => {
+          const data = await read();
+          const receipt = applyInventory(data, command, store.newId);
+          const updated = decode(data);
+          updated.exportedAt = new Date().toISOString();
+          if (signal.aborted) throw new Error("Cancelled.");
+          await store.write(JSON.stringify(updated));
+          return receipt;
+        });
+        pending = work.then(
+          () => {},
+          () => {},
+        );
+        return work;
       }),
     search: querySearch,
     backup: demo

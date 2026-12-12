@@ -226,7 +226,10 @@ export function Row({
   const content = (
     <>
       {icon ??
-        (image?.startsWith("https://") ? (
+        (image &&
+        (image.startsWith("https://") ||
+          image.startsWith("file://") ||
+          image.startsWith("data:image/jpeg;base64,")) ? (
           <Image
             style={styles.cover}
             source={{ uri: image }}

@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import type { Display } from "@tcg/client-runtime";
+import { publishInventoryChange } from "@/lib/inventory-events";
 import { serverLibrary } from "@tcg/client-runtime/remote";
 import { sessionTransport } from "@/lib/api/transport";
 import {
@@ -11,6 +13,7 @@ import {
   privateSessionGeneration,
   subscribePrivateSession,
 } from "@/lib/private-session";
+import { browserMedia } from "./workspace-media";
 import { isDemoMode } from "@/lib/demo-mode";
 import { useAuthStore } from "@/stores/auth";
 import { useWishlistsStore } from "@/stores/wishlists";
@@ -34,11 +37,33 @@ function pickPhoto(source: "camera" | "library") {
   });
 }
 
+function observeVisibility(notify: () => void) {
+  document.addEventListener("visibilitychange", notify);
+  return () => document.removeEventListener("visibilitychange", notify);
+}
+
+// A browser can report "offline" while the LAN server is still reachable.
+// Probe on either signal and let the runtime decide when reads need a retry.
+function observeNetwork(notify: () => void) {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+}
+
+// @tcger-feature {"id":"library.liveUpdates","platform":"web","status":"implemented","modes":["server"],"requires":["authenticated-server"],"limitation":"The shared workspace follows binders, wishlists and display preferences while visible."}
 export function CollectionWorkspace({
   demo: demoRoute = false,
 }: {
   demo?: boolean;
 }) {
+  const visible = useSyncExternalStore(
+    observeVisibility,
+    () => !document.hidden,
+    () => false,
+  );
   const demoActive = isDemoMode();
   const demo = demoRoute || demoActive;
   const router = useRouter();
@@ -59,6 +84,24 @@ export function CollectionWorkspace({
         : null,
     [generation, token],
   );
+  const syncSnapshot = useCallback(
+    (display: Display) => {
+      if (!scope?.session.current()) return;
+      const auth = useAuthStore.getState();
+      if (
+        auth.user &&
+        (auth.user.showPricing !== display.showPricing ||
+          auth.user.showCardNumbers !== display.showCardNumbers)
+      )
+        auth.updateStoredPreferences({
+          showPricing: display.showPricing,
+          showCardNumbers: display.showCardNumbers,
+        });
+      useWishlistsStore.setState({ hasFetched: false });
+      publishInventoryChange(scope.session);
+    },
+    [scope],
+  );
   if (!scope || (demoRoute && !demoActive)) {
     return (
       <main className="mx-auto max-w-lg p-8">
@@ -71,6 +114,11 @@ export function CollectionWorkspace({
   return (
     <main className="flex h-dvh flex-col">
       <Workspace
+        active={demo || visible}
+        observeNetwork={observeNetwork}
+        onSnapshot={demo ? undefined : syncSnapshot}
+        io={browserMedia}
+        demo={demo}
         key={scope.generation}
         source={demo ? "TCGer Demo" : "Connected library"}
         service={scope.service}

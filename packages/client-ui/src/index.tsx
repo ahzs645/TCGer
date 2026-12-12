@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   BackHandler,
   Image,
@@ -21,7 +21,6 @@ import {
   type LibraryService,
   type Client,
   type Display,
-  type Item,
   type ListKind,
   type Change,
   type Tool,
@@ -44,7 +43,6 @@ import {
   message,
   Row,
   styles as s,
-  useLoad,
 } from "./ui";
 import { Copies } from "./copies";
 import {
@@ -67,7 +65,16 @@ import {
 import { Account, Grading, AppleTools, Simulations } from "./workflows";
 import { Home } from "./home";
 
+import { Market } from "./market";
+import { PanelMenu, WorkspacePanel } from "./panels";
+import { panels, type Panel, type WorkspaceIO } from "./toolkit";
 export interface WorkspaceProps {
+  active?: boolean;
+  observeNetwork?: (refresh: () => void) => () => void;
+  onSnapshot?: (preferences: Display) => void;
+  io?: WorkspaceIO;
+  scope?: string;
+  demo?: boolean;
   service: LibraryService;
   security?: {
     enabled: boolean;
@@ -112,6 +119,7 @@ const tabs = [
 ] as const;
 type Target = { kind: ListKind; id: string };
 type Page =
+  | { screen: "panel"; panel: Panel }
   | {
       screen:
         | "home"
@@ -130,7 +138,7 @@ type Page =
       initial?: { query: string; game?: string };
       target?: Target;
     }
-  | { screen: "card"; card: Card; item?: Item; target?: Target }
+  | { screen: "card"; card: Card; itemId?: string; target?: Target }
   | { screen: "prints"; card: Card; target?: Target }
   | { screen: "tool"; tool: Tool }
   | { screen: "set"; title: string; game: string; code: string };
@@ -138,18 +146,31 @@ type Page =
 export function Workspace(props: WorkspaceProps) {
   const [active, set] = useState<{ service: LibraryService; client: Client }>();
   useEffect(() => {
-    const client = openClient(props.service);
+    const client = openClient(props.service, {
+      demo: props.demo,
+      active: false,
+    });
     set({ service: props.service, client });
     return () => {
       void client.close();
     };
-  }, [props.service]);
+  }, [props.service, props.demo]);
+  useEffect(() => {
+    active?.client.state.setActive(props.active ?? true);
+  }, [active, props.active]);
+  useEffect(() => {
+    if (active && !props.demo)
+      return props.observeNetwork?.(active.client.state.refresh);
+  }, [active, props.observeNetwork, props.demo]);
   return active?.service === props.service ? (
     <Shell {...props} client={active.client} />
   ) : null;
 }
 
 function Shell({
+  io,
+  scope,
+  demo = false,
   client,
   source,
   availableTools,
@@ -159,6 +180,7 @@ function Shell({
   importFile,
   exportFile,
   onChanged,
+  onSnapshot,
   security,
   link,
   consumeLink,
@@ -172,8 +194,15 @@ function Shell({
   const writing = useRef(false);
   const page = stack[stack.length - 1];
   const root = stack[0].screen;
-  const snapshot = useLoad("library", client.load);
+  const snapshot = useSyncExternalStore(
+    client.state.subscribe,
+    client.state.read,
+  );
   const data = snapshot.value;
+  useEffect(() => {
+    if (data) onSnapshot?.(data.preferences);
+  }, [data, onSnapshot]);
+  const show = (panel: Panel) => push({ screen: "panel", panel });
   function navigate(next: Page[]) {
     report({});
     setStack(next);
@@ -226,7 +255,7 @@ function Shell({
       },
       () => {
         if (closed) exit();
-        else snapshot.retry();
+        else client.state.refresh();
       },
     );
   }
@@ -246,6 +275,24 @@ function Shell({
       const pages: Page[] = [{ screen: kind }];
       if (id) pages.push({ screen: "list", target: { kind, id } });
       navigate(pages);
+    } else if (
+      io &&
+      (route === "scan" || route === "packs" || route === "pokedex") &&
+      !query &&
+      !id
+    ) {
+      navigate([
+        { screen: "more" },
+        {
+          screen: "panel",
+          panel:
+            route === "scan"
+              ? "scanner"
+              : route === "pokedex"
+                ? "dex"
+                : "packs",
+        },
+      ]);
     } else if (route === "search" || (route === "scan" && !apple)) {
       navigate([{ screen: "search", initial: query ? { query } : undefined }]);
     } else if (route === "home" || route === "settings")
@@ -255,14 +302,11 @@ function Shell({
   }, [link, busy, data]);
   useEffect(() => {
     if (apple && client.remote && data && !security?.enabled) {
-      void apple
-        .widgets()
-        .catch(() =>
-          report({
-            notice:
-              "Could not update widgets. Refresh the library to try again.",
-          }),
-        );
+      void apple.widgets().catch(() =>
+        report({
+          notice: "Could not update widgets. Refresh the library to try again.",
+        }),
+      );
     }
   }, [client, data, security?.enabled]);
   const save: Save = (change, done) =>
@@ -271,7 +315,6 @@ function Shell({
       () => {
         onChanged?.(change);
         done();
-        snapshot.retry();
         report({
           notice: change.type === "add" ? "Card saved." : "Changes saved.",
         });
@@ -286,6 +329,8 @@ function Shell({
       : undefined;
   const title = () => {
     switch (page.screen) {
+      case "panel":
+        return panels[page.panel];
       case "home":
         return "Dashboard";
       case "binders":
@@ -323,7 +368,37 @@ function Shell({
   const remote = client.remote;
   const backup = client.backup;
   function content() {
-    if (!data) return <Loading {...snapshot} />;
+    if (snapshot.phase === "unauthorized")
+      return (
+        <View style={s.stack}>
+          <Text accessibilityRole="alert" style={{ color: color.danger }}>
+            {snapshot.error}
+          </Text>
+          <Button title="Sign in again" onPress={accountClosed ?? exit} />
+        </View>
+      );
+    if (!data)
+      return <Loading error={snapshot.error} retry={client.state.refresh} />;
+    if (page.screen === "panel" && io)
+      return (
+        <WorkspacePanel
+          key={page.panel}
+          panel={page.panel}
+          scope={scope}
+          ctx={{
+            client,
+            io,
+            demo,
+            data,
+            perform,
+            report,
+            show,
+            busy,
+            remote: demo ? undefined : client.remote,
+            updated: client.state.refresh,
+          }}
+        />
+      );
     switch (page.screen) {
       case "home":
         return (
@@ -369,6 +444,8 @@ function Shell({
         );
       }
       case "edit":
+        if (page.id && !data[page.kind].some((list) => list.id === page.id))
+          return <Text style={s.meta}>List no longer available.</Text>;
         return (
           <EditList
             kind={page.kind}
@@ -388,7 +465,7 @@ function Shell({
               push({
                 screen: "card",
                 card: item.card,
-                item,
+                itemId: item.id,
                 target: page.target,
               })
             }
@@ -401,6 +478,9 @@ function Shell({
       case "search":
         return (
           <>
+            {io && (
+              <Button title="Scan cards" onPress={() => show("scanner")} />
+            )}
             {apple && (
               <Button
                 title="Open iOS scanner"
@@ -409,6 +489,7 @@ function Shell({
               />
             )}
             <Explorer
+              market={demo ? undefined : client}
               client={client}
               settings={data.preferences}
               pick={pick}
@@ -429,9 +510,20 @@ function Shell({
       case "manual":
         return <Manual open={(card) => push({ screen: "card", card })} />;
       case "card": {
-        const { card, item, target } = page;
+        const { card, itemId, target } = page;
+        const item =
+          itemId && target
+            ? data[target.kind]
+                .find((list) => list.id === target.id)
+                ?.cards.find((entry) => entry.id === itemId)
+            : undefined;
+        if (itemId && !item)
+          return <Text style={s.meta}>Card no longer in this list.</Text>;
         return (
           <>
+            {!demo && data.preferences.showPricing && (
+              <Market client={client} cards={[card]} />
+            )}
             {card.imageUrl?.startsWith("https://") && (
               <Image
                 source={{ uri: card.imageUrl }}
@@ -542,6 +634,15 @@ function Shell({
                 onPress={() => push({ screen: "grading" })}
               />
             )}
+            {io && (
+              <PanelMenu
+                show={show}
+                remote={!!remote && !demo}
+                pricing={data.preferences.showPricing}
+                apple={!!apple}
+                demo={demo}
+              />
+            )}
             {apple && (
               <AppleTools
                 local={!remote}
@@ -588,7 +689,7 @@ function Shell({
                     onValueChange={(next) =>
                       perform(
                         () => security.toggle(next, apple?.lock),
-                        snapshot.retry,
+                        client.state.refresh,
                       )
                     }
                   />
@@ -611,7 +712,7 @@ function Shell({
                   onPress={() =>
                     perform(
                       async () => backup.merge(await previousLibrary()),
-                      snapshot.retry,
+                      client.state.refresh,
                     )
                   }
                 />
@@ -672,7 +773,7 @@ function Shell({
                         await backup.merge(input);
                         report({ notice: "Backup merged." });
                       }
-                    }, snapshot.retry)
+                    }, client.state.refresh)
                   }
                 />
               </View>
@@ -700,7 +801,7 @@ function Shell({
               remote={remote}
               tool={page.tool}
               snapshot={data}
-              refresh={snapshot.retry}
+              refresh={client.state.refresh}
               perform={perform}
               busy={busy}
               open={(set, title) => push({ screen: "set", ...set, title })}
@@ -822,7 +923,7 @@ function Shell({
             accessibilityLabel="Refresh"
             accessibilityRole="button"
             disabled={busy}
-            onPress={snapshot.retry}
+            onPress={client.state.refresh}
             hitSlop={10}
           >
             <RefreshCw size={18} color={color.muted} />
@@ -838,14 +939,22 @@ function Shell({
             testID={screenIDs[page.screen]}
             style={s.title}
           >
-            {title()}
+            {snapshot.phase === "unauthorized" ? "Session expired" : title()}
           </Text>
-          {!!status.error && (
+          {data && snapshot.phase === "stale" && (
+            <View style={s.stack}>
+              <Text accessibilityRole="alert" style={{ color: color.danger }}>
+                Showing the last saved library. {snapshot.error}
+              </Text>
+              <Button quiet title="Try again" onPress={client.state.refresh} />
+            </View>
+          )}
+          {snapshot.phase !== "unauthorized" && !!status.error && (
             <Text accessibilityRole="alert" style={{ color: color.danger }}>
               {status.error}
             </Text>
           )}
-          {!!status.notice && (
+          {snapshot.phase !== "unauthorized" && !!status.notice && (
             <Text accessibilityLiveRegion="polite" style={s.notice}>
               {status.notice}
             </Text>

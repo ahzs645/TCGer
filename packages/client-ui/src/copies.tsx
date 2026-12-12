@@ -20,11 +20,20 @@ export function Copies({
   save: Save;
   done: () => void;
 }) {
+  const [original, remember] = useState<Copy>();
   const [selected, set] = useState<Copy>();
   const [confirm, ask] = useState(false);
   const [targetId, move] = useState(binderId);
   const [limit, more] = useState(10);
   const copies = item.copies ?? [];
+  const latest = copies.find((copy) => copy.id === original?.id);
+  const conflict =
+    selected &&
+    (!latest ||
+      latest.condition !== original?.condition ||
+      latest.language !== original?.language ||
+      latest.notes !== original?.notes ||
+      !data.binders.some((b) => b.id === targetId));
   return (
     <View style={s.panel}>
       <Text style={s.heading}>Physical copies</Text>
@@ -42,6 +51,7 @@ export function Copies({
               onPress={() => {
                 move(binderId);
                 ask(false);
+                remember(copy);
                 set(copy);
               }}
             />
@@ -59,6 +69,12 @@ export function Copies({
           <Text selectable style={s.meta}>
             {selected.id}
           </Text>
+          {conflict && (
+            <Text accessibilityRole="alert" style={s.text}>
+              This copy or destination changed. Cancel and select a copy again
+              to review the latest details.
+            </Text>
+          )}
           <Field
             label="Condition"
             value={selected.condition ?? ""}
@@ -88,7 +104,7 @@ export function Copies({
             ))}
           </View>
           <Button
-            disabled={busy}
+            disabled={busy || !!conflict}
             title={targetId === binderId ? "Save copy" : "Move this copy"}
             onPress={() =>
               save(
@@ -119,7 +135,7 @@ export function Copies({
                 collection?
               </Text>
               <Button
-                disabled={busy}
+                disabled={busy || !!conflict}
                 title="Confirm removal"
                 onPress={() =>
                   save(
@@ -138,7 +154,7 @@ export function Copies({
           ) : (
             <Button
               quiet
-              disabled={busy}
+              disabled={busy || !!conflict}
               title="Remove copy"
               onPress={() => ask(true)}
             />

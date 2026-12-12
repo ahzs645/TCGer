@@ -1,3 +1,10 @@
+import { createLibraryState } from "./library-state";
+import { SessionChangedError, SessionExpiredError } from "./transport";
+import type {
+  ServerOperation,
+  NativeActions,
+  InventoryCommand,
+} from "./operations";
 import type {
   DeckCheckoutSession,
   FinanceSummaryByCurrency,
@@ -20,6 +27,7 @@ import type { Tool, ToolRow, ToolAction } from "./tools";
 export type ListKind = "binders" | "wishlists";
 export type Display = Pick<UserPreferences, "showPricing" | "showCardNumbers">;
 export interface Copy {
+  tags?: Array<{ id?: string; label: string }>;
   id: string;
   condition?: string;
   language?: string;
@@ -72,6 +80,7 @@ export type Change =
 
 export class ClientError extends Data.TaggedError("ClientError")<{
   readonly message: string;
+  readonly unauthorized?: boolean;
 }> {}
 
 export function attempt<A>(operation: (signal: AbortSignal) => Promise<A>) {
@@ -79,6 +88,9 @@ export function attempt<A>(operation: (signal: AbortSignal) => Promise<A>) {
     try: operation,
     catch: (cause) =>
       new ClientError({
+        unauthorized:
+          cause instanceof SessionExpiredError ||
+          cause instanceof SessionChangedError,
         message: cause instanceof Error ? cause.message : "Request failed",
       }),
   });
@@ -119,7 +131,17 @@ export type AccountCommand =
 export type CheckoutCommand =
   { type: "checkout"; note?: string } | { type: "checkin" };
 export interface LibraryService {
+  readonly localCommit?: (
+    command: InventoryCommand,
+  ) => Task<
+    | import("@tcg/api-types").InventoryIntakeReceipt
+    | import("@tcg/api-types").InventorySaleReceipt
+  >;
   readonly apple?: {
+    readonly invoke: <K extends keyof NativeActions>(
+      name: K,
+      parameters?: object,
+    ) => Task<NativeActions[K]>;
     readonly present: (
       route: AppleRoute,
       url?: string,
@@ -129,9 +151,11 @@ export interface LibraryService {
     readonly widgets: Task<void>;
   };
   readonly load: Task<Snapshot>;
+  readonly watch?: (since?: string) => Task<string>;
   readonly change: (change: Change) => Task<void>;
   readonly search: (query: string, game?: string) => Task<Card[]>;
   readonly remote?: {
+    readonly execute: <A>(operation: ServerOperation<A>) => Task<A>;
     readonly profile: Task<UserProfile>;
     readonly account: (command: AccountCommand) => Task<void>;
     readonly activeCheckout: (id: string) => Task<DeckCheckoutSession | null>;
@@ -168,7 +192,10 @@ export class Library extends Context.Service<Library, LibraryService>()(
 
 // The client is owned by one mounted account. Closing interrupts its fibers,
 // including concurrent reads. Commands are never implicitly retried.
-export function openClient(service: LibraryService) {
+export function openClient(
+  service: LibraryService,
+  options?: { demo?: boolean; active?: boolean },
+) {
   const runtime = ManagedRuntime.make(Layer.succeed(Library, service));
   function run<A>(
     action: (library: LibraryService) => Task<A>,
@@ -176,12 +203,29 @@ export function openClient(service: LibraryService) {
   ) {
     return runtime.runPromise(Effect.flatMap(Library, action), { signal });
   }
+  const state = createLibraryState(
+    service,
+    (loop, signal) => {
+      runtime.runFork(loop, { signal });
+    },
+    options,
+  );
   return {
+    state,
     load: (signal?: AbortSignal) => run((library) => library.load, signal),
-    change: (change: Change) => run((library) => library.change(change)),
+    change: (change: Change) =>
+      run((library) => library.change(change)).then(state.refresh),
     search: (query: string, game?: string, signal?: AbortSignal) =>
       run((library) => library.search(query.trim(), game), signal),
+    localCommit:
+      service.localCommit &&
+      ((command: InventoryCommand) => run((lib) => lib.localCommit!(command))),
     apple: service.apple && {
+      invoke: <K extends keyof NativeActions>(
+        name: K,
+        parameters?: object,
+        signal?: AbortSignal,
+      ) => run((lib) => lib.apple!.invoke(name, parameters), signal),
       present: (route: AppleRoute, url?: string) =>
         run((library) => library.apple!.present(route, url)),
       simulations:
@@ -193,6 +237,8 @@ export function openClient(service: LibraryService) {
       widgets: () => run((library) => library.apple!.widgets),
     },
     remote: service.remote && {
+      execute: <A>(operation: ServerOperation<A>, signal?: AbortSignal) =>
+        run((lib) => lib.remote!.execute(operation), signal),
       profile: (signal?: AbortSignal) =>
         run((library) => library.remote!.profile, signal),
       account: (command: AccountCommand) =>
@@ -226,7 +272,10 @@ export function openClient(service: LibraryService) {
       export: () => run((library) => library.backup!.export),
       merge: (input: unknown) => run((library) => library.backup!.merge(input)),
     },
-    close: () => runtime.dispose(),
+    close: () => {
+      state.close();
+      return runtime.dispose();
+    },
   };
 }
 export type Client = ReturnType<typeof openClient>;

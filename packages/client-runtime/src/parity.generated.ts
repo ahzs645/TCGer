@@ -121,6 +121,7 @@ export const screens = {
   collectionsCopies: "feature.collections.copies",
   inventorySales: "feature.inventory.sales",
   packOpeningSimulationHistory: "feature.packOpening.simulationHistory",
+  libraryLiveUpdates: "feature.library.liveUpdates",
 } as const;
 
 export const controls = {

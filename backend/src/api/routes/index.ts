@@ -1,3 +1,4 @@
+import { registerLibraryChanges } from './library-changes';
 import { parallel } from '../../utils/service-runtime';
 import type { Router as ExpressRouter, Express } from 'express';
 
@@ -92,6 +93,7 @@ async function registerLegacyRoutes(app: Express) {
 }
 
 export async function registerRoutes(app: Express): Promise<void> {
+  registerLibraryChanges(app);
   const [{ scanRouter }, collectionsRouter, wishlistsRouter] = await parallel([
     () => import('./scan.router'),
     () => loadCollectionsRouter(),

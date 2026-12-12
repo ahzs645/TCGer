@@ -27,6 +27,7 @@ export function makeBinderPagesApi({
     let page = (await response.json()) as BinderPage;
     if (photo) {
       const form = new FormData();
+      form.append("expectedRevision", String(page.revision));
       form.append("image", photo, "binder-page.jpg");
       const upload = await requestHttp(`${path}/image`, {
         method: "POST",

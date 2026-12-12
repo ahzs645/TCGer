@@ -24,7 +24,9 @@
         "packages/client-runtime/src/api/search-completeness.ts",
         "packages/client-runtime/src/api/inventory-intake.ts",
         "packages/client-runtime/src/api/pricing.ts",
-        "packages/client-runtime/src/api/card-geometry.ts"
+        "packages/client-runtime/src/api/card-geometry.ts",
+        "packages/api-types/src/library-changes.ts",
+        "packages/client-runtime/src/api/library-changes.ts"
       ],
       "test": "frontend/src/lib/api/server.api-contract.test.ts"
     },
@@ -72,7 +74,9 @@
         "packages/api-types/src/card-geometry.ts",
         "backend/src/utils/service-runtime.ts",
         "backend/src/utils/async-handler.ts",
-        "backend/src/api/routes/index.ts"
+        "backend/src/api/routes/index.ts",
+        "packages/api-types/src/library-changes.ts",
+        "backend/src/api/routes/library-changes.ts"
       ],
       "test": "backend/src/api/routes/server.api-contract.test.ts",
       "limitation": "Domain services and auth-session lookup are stubbed; this verifies real routing, validation, middleware and HTTP envelopes, not Prisma persistence or live identity."
@@ -2490,6 +2494,56 @@
         }
       },
       "iosTest": "testGeometryRefineUnauthorized"
+    },
+    {
+      "id": "library.cursor.current",
+      "featureId": "library.liveUpdates",
+      "operation": "getLibraryChanges",
+      "state": "current",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/users/me/library-changes",
+        "headers": {
+          "Authorization": "Bearer contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "cursor": "e5c69696-f291-4c63-bb95-9929221f7eb9"
+        },
+        "matchers": {
+          "/cursor": "nonempty-string"
+        }
+      },
+      "iosTest": "testLibraryCursorCurrent"
+    },
+    {
+      "id": "library.cursor.unauthorized",
+      "featureId": "library.liveUpdates",
+      "operation": "getLibraryChanges",
+      "state": "unauthorized",
+      "providers": [
+        "express"
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/users/me/library-changes",
+        "headers": {
+          "Authorization": "Bearer invalid-token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "UNAUTHORIZED",
+          "message": "Not authenticated"
+        }
+      },
+      "iosTest": "testLibraryCursorUnauthorized"
     }
   ]
 }

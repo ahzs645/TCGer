@@ -4,16 +4,16 @@ Generated from [product definitions](features.definitions.json) and platform sou
 
 - Platforms: Web, iOS, Android.
 - 7 features are parity-required.
-- 113 features are explicitly tracked.
+- 114 features are explicitly tracked.
 - A declaration is backed by source paths in the manifest. “Verified” additionally requires passing current JUnit evidence on every declared platform; a declared test that was not supplied is “Not run.”
 
 ## Declaration summary
 
 | Platform | Implemented | Partial | Planned | Unavailable | Not applicable | Waived |
 |---|---|---|---|---|---|---|
-| Web | 94 | 15 | 9 | 0 | 2 | 0 |
-| iOS | 115 | 5 | 0 | 0 | 0 | 0 |
-| Android | 94 | 13 | 12 | 0 | 1 | 0 |
+| Web | 95 | 15 | 9 | 0 | 2 | 0 |
+| iOS | 115 | 6 | 0 | 0 | 0 | 0 |
+| Android | 94 | 14 | 12 | 0 | 1 | 0 |
 
 ## Feature matrix
 
@@ -29,26 +29,26 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | wishlists.create | Create a wishlist | parity | Implemented | Not run | Implemented | Not run | Implemented | Not run | Declared |
 | settings.browse | Settings | parity | Implemented | Not run | Implemented | Not run | Implemented | Not run | Declared |
 | sets.browse | Browse card sets | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
-| pokedex.browse | Pokédex progress | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
+| pokedex.browse | Pokédex progress | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
 | decks.browse | Decks | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | guides.browse | Collection guides | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | sealed.inventory | Sealed inventory | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
-| packOpening.browse | Open the pack-opening experience | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| packOpening.browse | Open the pack-opening experience | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | packOpening.selectSet | Search and filter pack sets by download availability | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| packOpening.selectVariant | Choose a pack-art variant within a set | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| packOpening.selectVariant | Choose a pack-art variant within a set | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | packOpening.possibleCards | Browse, search, and rarity-filter possible pulls | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| packOpening.oddsReference | Source-backed pull-odds reference metadata | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
-| packOpening.count | Choose 1, 5, or 10 packs | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.mode.normal | Normal animated pack-opening mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.mode.quick | Quick-open mode that skips animations | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.orientation | Front-facing or backwards pack orientation | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| packOpening.oddsReference | Source-backed pull-odds reference metadata | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
+| packOpening.count | Choose 1, 5, or 10 packs | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.mode.normal | Normal animated pack-opening mode | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.mode.quick | Quick-open mode that skips animations | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.orientation | Front-facing or backwards pack orientation | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | packOpening.customArtwork | Upload custom pack artwork | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.animation.tear | Interactive tear and opening animation | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.reveal | Card-by-card reveal, flip, slide, and show-all controls | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.results.grouped | Grouped multi-pack results and best-pull summary | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.results.inspect | Inspect, flip, zoom, share, favorite, and wishlist a pull | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.save.collection | Record reviewed physical-opening cards in a collection | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| packOpening.save.sealedLedger | Link reviewed physical-opening cards and decrement sealed stock atomically | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| packOpening.animation.tear | Interactive tear and opening animation | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.reveal | Card-by-card reveal, flip, slide, and show-all controls | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.results.grouped | Grouped multi-pack results and best-pull summary | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.results.inspect | Inspect, flip, zoom, share, favorite, and wishlist a pull | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.save.collection | Record reviewed physical-opening cards in a collection | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| packOpening.save.sealedLedger | Link reviewed physical-opening cards and decrement sealed stock atomically | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | packOpening.offline.downloads | Download, retry, remove, and open supported packs offline | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | codes.vault | Online code vault | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | prices.browse | Prices | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
@@ -58,7 +58,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.identify | Camera card scanner | track | Partial | — | Implemented | — | Partial | — | Tracked gap |
 | scanner.capture.manual | Manually capture one card from the live camera | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.photo | Identify a card from an imported photo | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.capture.bulkPhoto | Bulk-import and identify multiple photos | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.capture.bulkPhoto | Bulk-import and identify multiple photos | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.automatic | Automatic live capture with multi-frame consensus | track | Partial | — | Implemented | Not run | Implemented | Not run | Tracked gap |
 | scanner.geometry.yoloCardstream | Precision card outlines using YOLO11s and Cardstream | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
 | scanner.capture.binderPage | Detect and identify multiple cards on binder pages | track | Partial | — | Implemented | — | Implemented | Not run | Tracked gap |
@@ -76,15 +76,15 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.options.torch | Scanner flashlight control | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.results.autoOpen | Automatically open each recognition result | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.results.priceMode | Per-card market prices and running scan-session total | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.results.sessionTray | Persistent multi-card scan-session tray | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.results.sessionTray | Persistent multi-card scan-session tray | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.results.sessionReview | Select, remove, clear, and bulk-add scan-session results | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.results.addToBinder | Add a recognized card directly to a binder | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | scanner.results.cropCorrection | Adjust card corners and retry recognition | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.sharedWebSession | Sync scanner results into a shared web session | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | scanner.binder.savePagePhotos | Save binder-page photos and replace them on retake | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
 | scanner.debug.serverCapture | Persist server-side scan images, crops, timings, and metadata | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.debug.developerAccess | Hidden developer-tools unlock and scanner-testing toggle | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.debug.testingInputs | Deterministic demo card and binder-page scanner inputs | track | Partial | — | Implemented | — | Implemented | Not run | Tracked gap |
+| scanner.debug.developerAccess | Hidden developer-tools unlock and scanner-testing toggle | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.debug.testingInputs | Deterministic demo card and binder-page scanner inputs | track | Partial | Not run | Implemented | — | Implemented | Not run | Tracked gap |
 | scanner.debug.captureBrowser | Browse, inspect, refresh, and label recent server debug captures | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.debug.livePipeline | Live scanner debug camera, quad overlay, timing, and log | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
 | scanner.debug.liveConfiguration | Debug game, embedding-only, and analysis-interval options | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
@@ -111,7 +111,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | cards.filteredSearch | Filter cards beyond preview limits | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | scanner.binderCorners | Correct and persist binder page crops | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | collections.copyMetadata | Edit and retain physical-copy metadata | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
-| collections.smartFolders | Condition and tag smart folders | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
+| collections.smartFolders | Condition and tag smart folders | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
 | account.management | Profile password signup deletion and preferences | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.binderReview | Save selected cards and reopen saved binder photos | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | pricing.gradingWorkspace | Grading planner: prices, costs, decision, population, history and receipts | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
@@ -138,7 +138,8 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | release.readiness | Verify production release configuration and signed distribution | track | Partial | Not run | Partial | Not run | Partial | Not run | Aligned |
 | collections.copies | Add, edit, move and delete physical copies; remove printing groups explicitly | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
 | inventory.sales | Record a sale of selected physical copies atomically with replayable receipts | track | Implemented | Not run | Implemented | Not run | Partial | Not run | Tracked gap |
-| packOpening.simulationHistory | Save simulated pack history without changing physical inventory | track | Implemented | — | Implemented | — | Planned | — | Tracked gap |
+| packOpening.simulationHistory | Save simulated pack history without changing physical inventory | track | Implemented | Not run | Implemented | — | Planned | — | Tracked gap |
+| library.liveUpdates | Follow library changes across connected workspaces | track | Implemented | Not run | Partial | — | Partial | — | Tracked gap |
 
 ## Availability and limitations
 
@@ -285,11 +286,14 @@ These declarations live beside platform implementations. Unspecified modes are u
 | release.readiness | iOS | Partial | Not specified | — | Release archive/export settings and artifact/physical-device readiness tooling are configured; no distribution signing identity, exported IPA or physical-device evidence is verified here. | [Source](../mobile-apps/ios/TCGer/TCGer/SettingsView.swift#L1) |
 | release.readiness | Android | Partial | Not specified | — | Direct-install release APK signing and certificate verification are configured; physical-device smoke and deployed domain association are outstanding. Play Store publishing is out of scope. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt#L1) |
 | collections.copies | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/lib/api/collections.ts#L1) |
-| collections.copies | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift#L1) |
-| collections.copies | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L2) |
+| collections.copies | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift#L2) |
+| collections.copies | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L3) |
 | inventory.sales | Web | Implemented | server | authenticated-server, atomic-sales | — | [Source](../frontend/src/components/collections/copy-inventory-actions.tsx#L1) |
 | inventory.sales | iOS | Implemented | local, server | — | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift#L1) |
-| inventory.sales | Android | Partial | server | authenticated-server, atomic-sales | Atomic sale transport and receipt decoding exist; the Android inventory sale interface is disabled until durable retry and receipt recovery are wired to this operation. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L1) |
+| inventory.sales | Android | Partial | server | authenticated-server, atomic-sales | Atomic sale transport and receipt decoding exist; the Android inventory sale interface is disabled until durable retry and receipt recovery are wired to this operation. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L2) |
 | packOpening.simulationHistory | Web | Implemented | local, demo, server | browser-storage | — | [Source](../frontend/src/components/packs/pack-opening-review-sheet.tsx#L1) |
 | packOpening.simulationHistory | iOS | Implemented | local | — | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/PackSimulationStore.swift#L1) |
 | packOpening.simulationHistory | Android | Planned | Not specified | — | The simulator exists; a separate durable simulation-only history is not implemented on Android. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt#L1) |
+| library.liveUpdates | Web | Implemented | server | authenticated-server | The shared workspace follows binders, wishlists and display preferences while visible. | [Source](../frontend/src/components/collection-workspace.tsx#L56) |
+| library.liveUpdates | iOS | Partial | server | authenticated-server | The shared Expo workspace follows library changes. The standalone SwiftUI app has the transport only. | [Source](../mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift#L1) |
+| library.liveUpdates | Android | Partial | server | authenticated-server | The shared Expo workspace follows library changes. The standalone Compose app has the transport only. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L1) |

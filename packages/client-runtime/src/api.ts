@@ -1,3 +1,4 @@
+import { makeLibraryChangesApi } from "./api/library-changes";
 import { makeAnalyticsApi } from "./api/analytics";
 import { makeBackupsApi } from "./api/backups";
 import { makeBanlistsApi } from "./api/banlists";
@@ -26,6 +27,7 @@ import type { ApiTransport } from "./transport";
 
 export function makeApi(transport: ApiTransport) {
   return {
+    libraryChanges: makeLibraryChangesApi(transport),
     analytics: makeAnalyticsApi(transport),
     backups: makeBackupsApi(transport),
     banlists: makeBanlistsApi(transport),

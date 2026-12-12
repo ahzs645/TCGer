@@ -443,7 +443,10 @@
           "frontend/src/components/cards/card-preview.tsx",
           "frontend/src/components/game-features/package-capabilities.tsx",
           "frontend/src/lib/api/pricing.ts",
-          "packages/client-runtime/src/api/pricing.ts"
+          "packages/client-runtime/src/api/pricing.ts",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ]
       },
       "ios": {
@@ -459,7 +462,10 @@
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ],
         "tests": [
           {
@@ -477,7 +483,10 @@
       "android": {
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/SearchScreen.kt",
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/SearchScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/SearchScreen.kt",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ]
       }
     },
@@ -808,23 +817,50 @@
       "web": {
         "sources": [
           "frontend/app/pokedex/page.tsx",
-          "frontend/src/components/pokedex/pokedex-content.tsx"
+          "frontend/src/components/pokedex/pokedex-content.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/pokedex.ts",
+          "packages/client-runtime/src/species-names.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/src/lib/pokedex/pokedex.ts",
+          "frontend/src/lib/pokedex/species-names.ts"
         ],
-        "registration": "frontend/app/pokedex/page.tsx"
+        "registration": "frontend/app/pokedex/page.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "pokedex.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PokedexView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/pokedex.ts",
+          "packages/client-runtime/src/species-names.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PokedexView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/catalogparity/PokedexScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/pokedex.ts",
+          "packages/client-runtime/src/species-names.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -979,23 +1015,48 @@
       "web": {
         "sources": [
           "frontend/app/packs/page.tsx",
-          "frontend/src/components/packs/pack-opening.tsx"
+          "frontend/src/components/packs/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
-        "registration": "frontend/app/packs/page.tsx"
+        "registration": "frontend/app/packs/page.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1008,13 +1069,20 @@
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
           "frontend/src/lib/packs/pack-browsing.ts",
-          "frontend/src/lib/packs/use-offline-packs.ts"
+          "frontend/src/lib/packs/use-offline-packs.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "tests": [
           {
             "runner": "node-test",
             "id": "packOpening.selectSet",
             "path": "frontend/src/lib/packs/pack-browsing.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "packOpening.selectSet",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
@@ -1024,13 +1092,17 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1041,22 +1113,35 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/packs/pack-opening-shell.tsx"
+          "frontend/src/components/packs/pack-opening-shell.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.selectVariant",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1068,13 +1153,20 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "frontend/src/lib/packs/pack-browsing.ts"
+          "frontend/src/lib/packs/pack-browsing.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "tests": [
           {
             "runner": "node-test",
             "id": "packOpening.possibleCards",
             "path": "frontend/src/lib/packs/pack-browsing.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "packOpening.possibleCards",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
@@ -1084,13 +1176,17 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1103,9 +1199,18 @@
         "sources": [
           "frontend/src/components/packs/pack-opening.tsx",
           "packages/pack-core/src/experience/pack-opening.tsx",
-          "packages/pack-core/src/experience/pack-data.ts"
+          "packages/pack-core/src/experience/pack-data.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening.tsx"
+        "registration": "frontend/src/components/packs/pack-opening.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.oddsReference",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1113,7 +1218,9 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "tests": [
           {
@@ -1127,7 +1234,9 @@
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt"
       }
@@ -1138,22 +1247,35 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/packs/pack-opening-shell.tsx"
+          "frontend/src/components/packs/pack-opening-shell.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.count",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1165,9 +1287,18 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "packages/pack-core/src/experience/pack-opening.tsx"
+          "packages/pack-core/src/experience/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.mode.normal",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1175,14 +1306,18 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt"
       }
@@ -1194,9 +1329,18 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "packages/pack-core/src/experience/pack-opening.tsx"
+          "packages/pack-core/src/experience/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.mode.quick",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1204,14 +1348,18 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningModels.kt"
       }
@@ -1223,9 +1371,18 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "packages/pack-core/src/experience/pack-opening.tsx"
+          "packages/pack-core/src/experience/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.orientation",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1233,13 +1390,17 @@
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1251,7 +1412,10 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "packages/pack-core/src/experience/pack-opening.tsx"
+          "packages/pack-core/src/experience/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
       },
@@ -1261,13 +1425,19 @@
           "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1279,9 +1449,18 @@
       "web": {
         "sources": [
           "packages/pack-core/src/experience/pack-scene.tsx",
-          "frontend/src/components/packs/pack-opening.tsx"
+          "frontend/src/components/packs/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening.tsx"
+        "registration": "frontend/src/components/packs/pack-opening.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.animation.tear",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1289,14 +1468,18 @@
           "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt",
-          "packages/pack-core/src/experience/pack-tear.ts"
+          "packages/pack-core/src/experience/pack-tear.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt"
       }
@@ -1308,9 +1491,18 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-shell.tsx",
-          "packages/pack-core/src/experience/pack-opening.tsx"
+          "packages/pack-core/src/experience/pack-opening.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.reveal",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1318,14 +1510,18 @@
           "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt"
       }
@@ -1336,22 +1532,35 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/packs/pack-opening-shell.tsx"
+          "frontend/src/components/packs/pack-opening-shell.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
-        "registration": "frontend/src/components/packs/pack-opening-shell.tsx"
+        "registration": "frontend/src/components/packs/pack-opening-shell.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.results.grouped",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1362,23 +1571,39 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/packs/pack-card-close-up.tsx"
+          "frontend/src/components/packs/pack-card-close-up.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
-        "registration": "frontend/src/components/packs/pack-card-close-up.tsx"
+        "registration": "frontend/src/components/packs/pack-card-close-up.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.results.inspect",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1390,9 +1615,21 @@
       "web": {
         "sources": [
           "frontend/src/components/packs/pack-opening-review-sheet.tsx",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
-        "registration": "frontend/src/components/scan/scanner-workbench.tsx"
+        "registration": "frontend/src/components/scan/scanner-workbench.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.save.collection",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1400,7 +1637,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
       },
@@ -1408,7 +1650,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
       }
@@ -1422,9 +1669,21 @@
           "frontend/src/components/packs/pack-opening-review-sheet.tsx",
           "frontend/src/lib/api/sealed.ts",
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "packages/client-runtime/src/api/sealed.ts"
+          "packages/client-runtime/src/api/sealed.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
-        "registration": "frontend/src/components/scan/scanner-workbench.tsx"
+        "registration": "frontend/src/components/scan/scanner-workbench.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.save.sealedLedger",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1432,7 +1691,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
       },
@@ -1440,7 +1704,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-runtime/src/operations.ts"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt"
       }
@@ -1455,7 +1724,10 @@
           "frontend/src/components/packs/pack-opening-shell.tsx",
           "frontend/src/lib/packs/offline-packs.ts",
           "frontend/src/lib/packs/use-offline-packs.ts",
-          "frontend/public/sw.js"
+          "frontend/public/sw.js",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "tests": [
           {
@@ -1474,7 +1746,10 @@
           "mobile-apps/ios/TCGer/TCGer/Services/ImageCache.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Services/PackOfflineDownloadManager.swift",
         "tests": [
@@ -1489,7 +1764,10 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOfflineDownloadManager.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningWebHost.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOfflineDownloadManager.kt"
       }
@@ -1731,7 +2009,13 @@
           "packages/client-runtime/src/remote.ts",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-ui/src/index.tsx",
-          "frontend/src/components/collection-workspace.tsx"
+          "frontend/src/components/collection-workspace.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx"
         ],
         "registration": "frontend/app/scan/page.tsx"
       },
@@ -1743,14 +2027,30 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -1765,7 +2065,11 @@
           "packages/client-runtime/src/remote.ts",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-ui/src/index.tsx",
-          "frontend/src/components/collection-workspace.tsx"
+          "frontend/src/components/collection-workspace.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -1774,13 +2078,21 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -1797,7 +2109,11 @@
           "packages/client-runtime/src/remote.ts",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-ui/src/index.tsx",
-          "frontend/src/components/collection-workspace.tsx"
+          "frontend/src/components/collection-workspace.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -1807,13 +2123,21 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -1824,9 +2148,20 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/scan/shared-scan-session.tsx"
+          "frontend/src/components/scan/shared-scan-session.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
-        "registration": "frontend/src/components/scan/shared-scan-session.tsx"
+        "registration": "frontend/src/components/scan/shared-scan-session.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "scanner.capture.bulkPhoto",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -1834,7 +2169,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
@@ -1842,7 +2181,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/AppViewModel.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -1854,7 +2197,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/video-scan-lab.tsx",
-          "frontend/src/components/scan/use-video-scan-processor.ts"
+          "frontend/src/components/scan/use-video-scan-processor.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/video-scan-lab.tsx"
       },
@@ -1866,7 +2213,11 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCamera.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift",
         "tests": [
@@ -1881,7 +2232,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerPreviewAnalysisThrottle.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerPreviewAnalysisThrottle.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt",
         "tests": [
@@ -1919,7 +2274,14 @@
           "frontend/src/lib/scan/use-capture-processing.ts",
           "frontend/src/lib/api/scan.ts",
           "packages/client-runtime/src/api/card-geometry.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "tests": [
           {
@@ -1964,7 +2326,14 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "tests": [
           {
@@ -1997,7 +2366,14 @@
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/RemoteServiceFactory.kt",
           "mobile-apps/android/app/src/androidTest/java/com/ahmadjalil/tcger/ui/screens/ScannerServerGeometryCropTest.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ScannerGeometryTransport.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ScannerGeometryTransport.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "tests": [
           {
@@ -2020,7 +2396,14 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/use-video-scan-processor.ts",
-          "frontend/src/lib/scan/yolo-detector.ts"
+          "frontend/src/lib/scan/yolo-detector.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "registration": "frontend/src/components/scan/use-video-scan-processor.ts"
       },
@@ -2030,7 +2413,14 @@
           "mobile-apps/ios/TCGer/TCGer/Views/BinderPageReviewView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/BinderPageScanner.swift"
       },
@@ -2041,7 +2431,14 @@
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropper.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/androidTest/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropperInstrumentedTest.kt"
+          "mobile-apps/android/app/src/androidTest/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropperInstrumentedTest.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "tests": [
           {
@@ -2060,7 +2457,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/components/scan/video-scan-panels.tsx"
+          "frontend/src/components/scan/video-scan-panels.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2069,13 +2470,21 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2087,7 +2496,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/components/scan/video-scan-panels.tsx"
+          "frontend/src/components/scan/video-scan-panels.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2096,13 +2509,21 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2114,7 +2535,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/components/scan/video-scan-panels.tsx"
+          "frontend/src/components/scan/video-scan-panels.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2123,13 +2548,21 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2145,7 +2578,11 @@
           "frontend/src/components/scan/video-scan-lab.tsx",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-runtime/src/remote.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/app/scan/page.tsx"
       },
@@ -2155,7 +2592,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
@@ -2163,7 +2604,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt"
       }
@@ -2188,7 +2633,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
@@ -2211,7 +2660,11 @@
           "frontend/src/lib/api/scan.ts",
           "packages/client-runtime/src/api/scan.ts",
           "packages/client-ui/src/explorer.tsx",
-          "packages/client-runtime/src/remote.ts"
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2221,7 +2674,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift"
       },
@@ -2229,7 +2686,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt"
       }
@@ -2244,7 +2705,11 @@
           "mobile-parity/SCANNER_PACK_MATRIX.md",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-runtime/src/remote.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2254,7 +2719,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift"
       },
@@ -2262,7 +2731,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt"
       }
@@ -2306,7 +2779,11 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ANN/CardIndexMetadataStore.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift"
       },
@@ -2337,7 +2814,11 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift"
       },
@@ -2369,7 +2850,11 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGameAcceptancePolicy.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/QueryColorNormalization.swift",
         "tests": [
@@ -2403,7 +2888,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/shared-scan-session.tsx",
-          "frontend/src/lib/scan/scanner-options.ts"
+          "frontend/src/lib/scan/scanner-options.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "tests": [
           {
@@ -2419,14 +2908,22 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt"
       }
@@ -2438,7 +2935,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "mobile-parity/SCANNER_PACK_MATRIX.md"
+          "mobile-parity/SCANNER_PACK_MATRIX.md",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2447,13 +2948,21 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2465,7 +2974,11 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "mobile-parity/SCANNER_PACK_MATRIX.md"
+          "mobile-parity/SCANNER_PACK_MATRIX.md",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2475,14 +2988,22 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2496,7 +3017,12 @@
           "frontend/src/components/scan/scanner-workbench.tsx",
           "mobile-parity/SCANNER_PACK_MATRIX.md",
           "frontend/src/lib/scan/scanner-pricing.ts",
-          "frontend/src/lib/scan/use-scanner-prices.ts"
+          "frontend/src/lib/scan/use-scanner-prices.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx",
         "tests": [
@@ -2513,7 +3039,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPriceMode.swift"
       },
@@ -2522,7 +3053,12 @@
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerPriceClient.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerPriceClient.kt"
       }
@@ -2535,16 +3071,31 @@
         "sources": [
           "frontend/src/components/scan/shared-scan-session.tsx",
           "frontend/src/lib/api/scan-sessions.ts",
-          "packages/client-runtime/src/api/scan-sessions.ts"
+          "packages/client-runtime/src/api/scan-sessions.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
-        "registration": "frontend/src/components/scan/shared-scan-session.tsx"
+        "registration": "frontend/src/components/scan/shared-scan-session.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "scanner.results.sessionTray",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
       },
@@ -2552,7 +3103,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt"
       }
@@ -2567,13 +3122,22 @@
           "frontend/src/lib/api/scan-sessions.ts",
           "convex-backend/convex/scanSessions.ts",
           "convex-backend/convex/scanSessionsHttp.ts",
-          "packages/client-runtime/src/api/scan-sessions.ts"
+          "packages/client-runtime/src/api/scan-sessions.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "tests": [
           {
             "runner": "convex-test",
             "id": "scanner.results.sessionReview",
             "path": "convex-backend/convex/scanSessions.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "scanner.results.sessionReview",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "registration": "frontend/src/components/scan/shared-scan-session.tsx"
@@ -2583,7 +3147,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
       },
@@ -2591,7 +3159,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt"
       }
@@ -2614,7 +3186,13 @@
           "packages/client-runtime/src/remote.ts",
           "packages/client-ui/src/explorer.tsx",
           "packages/client-ui/src/index.tsx",
-          "frontend/src/components/collection-workspace.tsx"
+          "frontend/src/components/collection-workspace.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx",
         "tests": [
@@ -2627,6 +3205,11 @@
             "runner": "node-test",
             "id": "scanner.results.addToBinder",
             "path": "frontend/src/lib/api/demo-inventory.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "scanner.results.addToBinder",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ]
       },
@@ -2638,7 +3221,13 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerStagingStore.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
         "tests": [
@@ -2651,7 +3240,13 @@
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2663,7 +3258,14 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "mobile-parity/SCANNER_PACK_MATRIX.md"
+          "mobile-parity/SCANNER_PACK_MATRIX.md",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2673,7 +3275,14 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift"
       },
@@ -2681,7 +3290,14 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropper.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/binder/PerspectiveCardCropper.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt"
       }
@@ -2694,7 +3310,11 @@
         "sources": [
           "frontend/src/components/scan/shared-scan-session.tsx",
           "frontend/src/lib/api/scan-sessions.ts",
-          "packages/client-runtime/src/api/scan-sessions.ts"
+          "packages/client-runtime/src/api/scan-sessions.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/shared-scan-session.tsx"
       },
@@ -2704,7 +3324,11 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScanSessions.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
       },
@@ -2712,7 +3336,11 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "tests": [
           {
@@ -2731,7 +3359,14 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "mobile-parity/SCANNER_PACK_MATRIX.md"
+          "mobile-parity/SCANNER_PACK_MATRIX.md",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2751,7 +3386,14 @@
           "packages/api-types/src/health.ts",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
         "tests": [
@@ -2766,7 +3408,14 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/BinderPagePhotoStore.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/BinderPagePhotoStore.kt"
       }
@@ -2779,7 +3428,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2789,14 +3443,24 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
       }
@@ -2808,16 +3472,33 @@
       "web": {
         "sources": [
           "mobile-parity/SCANNER_PACK_MATRIX.md",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
-        "registration": "frontend/src/components/scan/scanner-workbench.tsx"
+        "registration": "frontend/src/components/scan/scanner-workbench.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "scanner.debug.developerAccess",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/SettingsView.swift"
       },
@@ -2825,7 +3506,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDeveloperAccess.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDeveloperAccess.kt"
       }
@@ -2837,9 +3523,21 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scan-review-lab.tsx",
-          "frontend/public/scan-review/sinnoh-ground-truth.v2.json"
+          "frontend/public/scan-review/sinnoh-ground-truth.v2.json",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
-        "registration": "frontend/src/components/scan/scan-review-lab.tsx"
+        "registration": "frontend/src/components/scan/scan-review-lab.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "scanner.debug.testingInputs",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
@@ -2847,7 +3545,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
       },
@@ -2855,7 +3558,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDemoInputs.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "tests": [
           {
@@ -2875,7 +3583,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -2884,7 +3597,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift"
       },
@@ -2892,7 +3610,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ServerDebugCapturesScreen.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ServerDebugCapturesScreen.kt"
       }
@@ -2904,7 +3627,12 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/video-scan-lab.tsx",
-          "frontend/src/components/scan/video-scan-panels.tsx"
+          "frontend/src/components/scan/video-scan-panels.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/video-scan-lab.tsx"
       },
@@ -2913,7 +3641,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
       },
@@ -2921,7 +3654,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerLiveDebug.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerLiveDebug.kt"
       }
@@ -2935,7 +3673,12 @@
           "frontend/src/components/scan/video-scan-panels.tsx",
           "frontend/src/components/scan/video-scan-sampling.ts",
           "frontend/src/components/scan/use-video-scan-processor.ts",
-          "frontend/src/components/scan/video-scan-lab.tsx"
+          "frontend/src/components/scan/video-scan-lab.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "tests": [
           {
@@ -2951,7 +3694,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
       },
@@ -2959,7 +3707,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt"
       }
@@ -2971,7 +3724,12 @@
       "web": {
         "sources": [
           "mobile-parity/SCANNER_PACK_MATRIX.md",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/scanner-workbench.tsx"
       },
@@ -2980,7 +3738,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
       },
@@ -2989,7 +3752,12 @@
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerAttemptImages.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerRecordingArchive.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt"
       }
@@ -3002,7 +3770,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -3012,14 +3785,24 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerDevModeStore.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt"
       }
@@ -3032,7 +3815,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -3042,7 +3830,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerDevModeStore.swift"
       },
@@ -3050,7 +3843,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerAttemptImages.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerRecordingArchive.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerAttemptImages.kt"
       }
@@ -3062,7 +3860,12 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -3071,7 +3874,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift"
       },
@@ -3079,7 +3887,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerRecordingSessionStore.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerRecordingSessionStore.kt"
       }
@@ -3092,7 +3905,12 @@
         "sources": [
           "frontend/app/scan/review/page.tsx",
           "frontend/src/components/scan/scan-review-lab.tsx",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/app/scan/review/page.tsx"
       },
@@ -3102,7 +3920,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerReplay.swift"
       },
@@ -3111,7 +3934,12 @@
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerRecordingArchive.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt"
       }
@@ -3124,7 +3952,12 @@
         "sources": [
           "frontend/src/components/scan/scan-review-lab.tsx",
           "frontend/src/lib/scan/scan-reference-sets.ts",
-          "frontend/public/scan-review/sinnoh-ground-truth.v2.json"
+          "frontend/public/scan-review/sinnoh-ground-truth.v2.json",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "tests": [
           {
@@ -3140,13 +3973,23 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerReferenceBrowserView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerReferenceBrowserView.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerReferenceSetRunner.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerReferenceSetRunner.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerReferenceSetRunner.kt"
       }
@@ -3176,7 +4019,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerAssetDiagnostics.swift"
       },
@@ -3197,7 +4045,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -3206,14 +4059,24 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift"
       },
       "android": {
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerBoundaryDiagnostics.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerBoundaryDiagnostics.kt"
       }
@@ -3226,7 +4089,12 @@
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/api/scan.ts",
-          "packages/client-runtime/src/api/scan.ts"
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx"
         ],
         "registration": "frontend/src/components/scan/card-scan-panel.tsx"
       },
@@ -3236,7 +4104,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
       },
@@ -3244,7 +4117,12 @@
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/domain/Models.kt",
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ServerDebugCapturesScreen.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/domain/Models.kt"
       }
@@ -3266,7 +4144,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3295,7 +4178,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3324,7 +4212,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3353,7 +4246,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3382,7 +4280,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3411,7 +4314,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3440,7 +4348,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3469,7 +4382,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3498,7 +4416,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3527,7 +4450,12 @@
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/diagnostics.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift"
       },
@@ -3682,7 +4610,14 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "tests": [
           {
@@ -3708,7 +4643,14 @@
           "packages/api-types/src/health.ts",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/BinderPageReviewView.swift",
         "tests": [
@@ -3721,7 +4663,14 @@
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -3791,22 +4740,47 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/collections/smart-folder-manager.tsx"
+          "frontend/src/components/collections/smart-folder-manager.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/local.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
-        "registration": "frontend/src/components/collections/smart-folder-manager.tsx"
+        "registration": "frontend/src/components/collections/smart-folder-manager.tsx",
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "collections.smartFolders",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
       },
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Models/SmartFolderModels.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/local.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Models/SmartFolderModels.swift"
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/SmartFoldersPanel.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/SmartFoldersPanel.kt",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/local.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -3867,7 +4841,13 @@
           "frontend/src/components/scan/scanner-workbench.tsx",
           "frontend/src/lib/api/binder-pages.ts",
           "frontend/src/lib/intake/durable-intake.ts",
-          "packages/client-runtime/src/api/binder-pages.ts"
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "frontend/src/components/workspace-media.tsx",
+          "packages/client-ui/src/outline.tsx"
         ],
         "tests": [
           {
@@ -3893,7 +4873,14 @@
           "packages/api-types/src/health.ts",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/Views/BinderPageReviewView.swift",
         "tests": [
@@ -3906,7 +4893,14 @@
       },
       "android": {
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "packages/client-ui/src/scanner.tsx",
+          "packages/client-ui/src/binder-camera.tsx",
+          "packages/client-runtime/src/scanner.ts",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/api/binder-pages.ts",
+          "mobile-apps/react-native/src/media.tsx",
+          "packages/client-ui/src/outline.native.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -4273,7 +5267,14 @@
         "sources": [
           "frontend/src/components/collections/intake-tools.tsx",
           "frontend/src/lib/api/collection-operations.ts",
-          "packages/client-runtime/src/api/collection-operations.ts"
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "tests": [
           {
@@ -4290,14 +5291,28 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ]
       },
       "android": {
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ]
       }
     },
@@ -4317,7 +5332,10 @@
           "frontend/src/components/prices/cost-returns-content.tsx",
           "frontend/src/lib/format-money.ts",
           "frontend/src/lib/api/demo-adapter.test.ts",
-          "packages/client-runtime/src/api/collection-operations.ts"
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ],
         "tests": [
           {
@@ -4329,6 +5347,11 @@
             "runner": "node-test",
             "id": "intake.acquisitionCosts",
             "path": "frontend/src/lib/pricing/purchase-performance.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "intake.acquisitionCosts",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ]
       },
@@ -4341,14 +5364,20 @@
           "mobile-apps/ios/TCGer/TCGer/Views/TransactionsView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ]
       },
       "android": {
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ],
         "tests": [
           {
@@ -4368,7 +5397,10 @@
         "sources": [
           "frontend/src/components/collections/intake-tools.tsx",
           "frontend/src/lib/api/collection-operations.ts",
-          "packages/client-runtime/src/api/collection-operations.ts"
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ]
       },
       "ios": {
@@ -4378,14 +5410,20 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ]
       },
       "android": {
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts"
         ]
       }
     },
@@ -4398,7 +5436,10 @@
         "sources": [
           "frontend/src/lib/api/pricing.ts",
           "frontend/src/components/cards/card-preview.tsx",
-          "packages/client-runtime/src/api/pricing.ts"
+          "packages/client-runtime/src/api/pricing.ts",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ]
       },
       "ios": {
@@ -4409,7 +5450,10 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+Finance.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ],
         "tests": [
           {
@@ -4423,7 +5467,10 @@
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt",
+          "packages/client-ui/src/market.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/operations.ts"
         ],
         "tests": [
           {
@@ -4443,7 +5490,13 @@
         "sources": [
           "frontend/src/components/collections/storage-audit-dialog.tsx",
           "frontend/src/lib/api/collection-operations.ts",
-          "packages/client-runtime/src/api/collection-operations.ts"
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ]
       },
       "ios": {
@@ -4455,7 +5508,13 @@
           "mobile-apps/ios/TCGer/TCGer/Models/StorageAuditModels.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -4469,7 +5528,13 @@
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsRepository.kt",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ]
       }
     },
@@ -4550,7 +5615,12 @@
           "docs/scanner-system/examples/star-garden/packs.json",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -4604,7 +5674,9 @@
           "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/operations.ts"
         ],
         "tests": [
           {
@@ -4648,7 +5720,9 @@
           "mobile-apps/ios/TCGer/TCGer/Services/ScannerAssetStore.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/operations.ts"
         ],
         "tests": [
           {
@@ -4687,7 +5761,9 @@
           "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/operations.ts"
         ]
       },
       "android": {
@@ -4717,7 +5793,9 @@
           "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
-          "packages/client-runtime/src/device.ts"
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-runtime/src/operations.ts"
         ]
       },
       "android": {
@@ -5047,7 +6125,13 @@
           "packages/client-ui/src/workflows.tsx",
           "packages/client-ui/src/index.tsx",
           "packages/client-runtime/src/library.ts",
-          "packages/client-runtime/src/remote.ts"
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "tests": [
           {
@@ -5059,6 +6143,11 @@
             "runner": "node-test",
             "id": "inventory.sales",
             "path": "frontend/src/lib/sales/durable-sale.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "inventory.sales",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ]
       },
@@ -5073,7 +6162,14 @@
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
-          "packages/client-ui/src/workflows.tsx"
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -5092,7 +6188,14 @@
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
         "sources": [
           "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ApiModels.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ApiModels.kt",
+          "packages/client-ui/src/transactions.tsx",
+          "packages/client-runtime/src/operations.ts",
+          "packages/client-runtime/src/inventory.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/panels.tsx",
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/react-native/src/App.tsx"
         ],
         "tests": [
           {
@@ -5110,7 +6213,16 @@
       "web": {
         "registration": "frontend/src/components/packs/pack-opening-review-sheet.tsx",
         "sources": [
-          "frontend/src/components/packs/pack-opening-review-sheet.tsx"
+          "frontend/src/components/packs/pack-opening-review-sheet.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
+        ],
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "packOpening.simulationHistory",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
         ]
       },
       "ios": {
@@ -5120,13 +6232,88 @@
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
-          "packages/client-ui/src/workflows.tsx"
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
         ]
       },
       "android": {
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
         "sources": [
-          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt"
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt",
+          "packages/client-ui/src/packs.tsx",
+          "packages/client-runtime/src/packs.ts"
+        ]
+      }
+    },
+    {
+      "id": "library.liveUpdates",
+      "title": "Follow library changes across connected workspaces",
+      "policy": "track",
+      "web": {
+        "registration": "frontend/src/components/collection-workspace.tsx",
+        "sources": [
+          "frontend/src/components/collection-workspace.tsx",
+          "packages/api-types/src/library-changes.ts",
+          "packages/client-runtime/src/api/library-changes.ts",
+          "packages/client-runtime/src/api.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/library-state.ts",
+          "packages/client-runtime/src/transport.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/copies.tsx",
+          "packages/client-ui/src/collection.tsx",
+          "backend/src/api/routes/library-changes.ts",
+          "backend/src/api/routes/index.ts"
+        ],
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "library.liveUpdates",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
+        ]
+      },
+      "ios": {
+        "registration": "mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift",
+        "sources": [
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift",
+          "packages/api-types/src/library-changes.ts",
+          "packages/client-runtime/src/api/library-changes.ts",
+          "packages/client-runtime/src/api.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/library-state.ts",
+          "packages/client-runtime/src/transport.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/copies.tsx",
+          "packages/client-ui/src/collection.tsx",
+          "backend/src/api/routes/library-changes.ts",
+          "backend/src/api/routes/index.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/src/security.ts"
+        ]
+      },
+      "android": {
+        "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
+        "sources": [
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt",
+          "packages/api-types/src/library-changes.ts",
+          "packages/client-runtime/src/api/library-changes.ts",
+          "packages/client-runtime/src/api.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/library-state.ts",
+          "packages/client-runtime/src/transport.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/copies.tsx",
+          "packages/client-ui/src/collection.tsx",
+          "backend/src/api/routes/library-changes.ts",
+          "backend/src/api/routes/index.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/src/security.ts",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/ApiModels.kt"
         ]
       }
     }

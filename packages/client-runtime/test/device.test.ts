@@ -319,3 +319,32 @@ test("photo scan sends the selected engine and set hint without opting into debu
     await client.close();
   }
 });
+
+test("data tools are bound to the active native owner without presenting a Swift screen", async () => {
+  const { calls, bridge } = nativeMock({
+    tool: JSON.stringify({
+      cards: [printing],
+      confidence: 0.9,
+      diagnostics: {},
+    }),
+  });
+  const owner = await connectAppleLibrary(bridge, false);
+  const client = openClient(owner.service);
+  try {
+    const options = { game: "magic", uri: "file:///cache/input.jpg" };
+    const result = await client.apple!.invoke("recognize", options);
+    assert.equal(result.cards[0].id, printing.id);
+    assert.deepEqual(calls.at(-1), {
+      action: "tool",
+      payload: {
+        session: "id",
+        route: "recognize",
+        parameters: JSON.stringify(options),
+      },
+    });
+    assert.ok(!calls.some((c) => c.action === "present"));
+  } finally {
+    await client.close();
+    await owner.close();
+  }
+});

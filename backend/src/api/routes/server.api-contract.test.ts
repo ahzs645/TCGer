@@ -1,3 +1,4 @@
+import { registerLibraryChanges } from "./library-changes";
 import express from "express";
 import type { Server } from "node:http";
 import { afterEach, expect, test, vi } from "vitest";
@@ -111,6 +112,7 @@ for (const interaction of contracts.interactions as any[]) {
     const app = express();
     app.use(express.json());
     app.use((req, _res, next) => { (req as any).log = { error: vi.fn(), warn: vi.fn() }; next(); });
+    registerLibraryChanges(app);
     app.use("/backups", backupsRouter);
     app.use("/collections", interaction.operation === "commitIntake" ? convexCollectionsRouter : collectionsRouter);
     app.use("/finance", convexFinanceRouter);

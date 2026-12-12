@@ -36,3 +36,5 @@ export * from "./game-capabilities";
 export * from "./grading";
 
 export * from "./inventory-operations";
+
+export * from "./library-changes";

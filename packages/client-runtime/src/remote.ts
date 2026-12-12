@@ -1,3 +1,4 @@
+import { connectedOperations, printingChoices } from "./operations";
 import * as Effect from "effect/Effect";
 import {
   checked,
@@ -12,7 +13,12 @@ import { makeApi, type Api } from "./api";
 import { readCapabilities } from "./health";
 import { attempt, type Change, type LibraryService } from "./library";
 import { browse, performToolAction } from "./tools";
-import { request, type ApiTransport, type Fetch } from "./transport";
+import {
+  request,
+  SessionExpiredError,
+  type ApiTransport,
+  type Fetch,
+} from "./transport";
 
 export function signUp(
   baseUrl: string,
@@ -160,26 +166,48 @@ export function serverLibrary(
   transport: ApiTransport,
   token: string,
 ): LibraryService {
-  function call<A>(op: (api: Api) => Promise<A>) {
+  function call<A>(
+    op: (api: Api, signal: AbortSignal) => Promise<A>,
+    sessionRead = false,
+  ) {
     return attempt((signal) =>
       op(
         makeApi({
           baseUrl: transport.baseUrl,
-          request: (url, init) => transport.request(url, { ...init, signal }),
+          request: async (url, init) => {
+            const response = await transport.request(url, {
+              ...init,
+              signal: init?.signal ?? signal,
+            });
+            if (
+              sessionRead &&
+              (response.status === 401 || response.status === 403)
+            )
+              throw new SessionExpiredError();
+            return response;
+          },
         }),
+        signal,
       ),
     );
   }
+  // Permission errors for unrelated actions should stay local to their forms.
+  const read = <A>(op: (api: Api) => Promise<A>) => call(op, true);
   return {
+    watch: (since) =>
+      read(
+        async (api) =>
+          (await api.libraryChanges.getLibraryChanges(token, since)).cursor,
+      ),
     load: Effect.all(
       {
-        binders: call(async (api) =>
+        binders: read(async (api) =>
           projectBinders(await api.collections.getCollections(token)),
         ),
-        wishlists: call(async (api) =>
+        wishlists: read(async (api) =>
           projectWishlists(await api.wishlists.getWishlists(token)),
         ),
-        preferences: call(async (api) =>
+        preferences: read(async (api) =>
           projectPreferences(
             await api.userPreferences.getUserPreferences(token),
           ),
@@ -202,6 +230,10 @@ export function serverLibrary(
         ),
       ),
     remote: {
+      execute: (operation) =>
+        call((api, signal) =>
+          operation(connectedOperations(api, token, transport.baseUrl), signal),
+        ),
       profile: call((api) => api.user.getUserProfile(token)),
       account: (command) =>
         call(async (api) => {
@@ -261,30 +293,7 @@ export function serverLibrary(
             scanEngine: options?.scanEngine,
             setCodeHint: options?.setCodeHint,
           });
-          const cards = new Map<string, Card>();
-          for (const match of [
-            ...(result.match ? [result.match] : []),
-            ...result.candidates,
-          ]) {
-            const prints = match.printings?.length
-              ? match.printings
-              : match.requiresPrintingChoice
-                ? []
-                : [match];
-            for (const print of prints) {
-              const card = {
-                id: print.externalId,
-                name: match.name,
-                tcg: match.tcg,
-                imageUrl: print.imageUrl ?? undefined,
-                setName: print.setName ?? undefined,
-                setCode: print.setCode ?? undefined,
-                rarity: print.rarity ?? undefined,
-              };
-              cards.set(card.tcg + ":" + card.id, card);
-            }
-          }
-          return checked([...cards.values()], validResults, "scan results");
+          return checked(printingChoices(result), validResults, "scan results");
         }),
       perform: (action) => call((api) => performToolAction(api, token, action)),
       readActivity: call(async (api) => {

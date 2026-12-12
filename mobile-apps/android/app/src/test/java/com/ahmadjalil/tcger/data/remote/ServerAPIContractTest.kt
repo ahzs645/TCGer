@@ -81,6 +81,11 @@ class ServerAPIContractTest(private val interactionId: String) {
         val operation = interaction.getValue("operation").jsonPrimitive.content
         try {
             when (operation) {
+                "getLibraryChanges" -> {
+                    val result = api.libraryChanges(auth)
+                    assertTrue("Expected HTTP failure", status < 400)
+                    assertEquals(payload.jsonObject.getValue("cursor").jsonPrimitive.content, result.cursor)
+                }
                 "getCardGeometryAvailability" -> {
                     val result = api.scannerGeometryAvailability(auth).validated()
                     assertTrue("Expected HTTP failure", status < 400)

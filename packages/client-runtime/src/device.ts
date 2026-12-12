@@ -110,6 +110,15 @@ export async function connectAppleLibrary(
     return result;
   }
   const apple: NonNullable<LibraryService["apple"]> = {
+    invoke: (name, parameters) =>
+      attempt(async () =>
+        JSON.parse(
+          await invoke("tool", {
+            route: name,
+            parameters: JSON.stringify(parameters ?? {}),
+          }),
+        ),
+      ),
     present: (route, url) =>
       attempt(async () => {
         if (route === "link" && !parseLibraryLink(url ?? ""))

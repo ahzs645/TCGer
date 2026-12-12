@@ -1,4 +1,6 @@
 import Combine
+import CoreImage
+import CryptoKit
 import Foundation
 import React
 import SwiftUI
@@ -24,6 +26,7 @@ private struct Input: Decodable {
     var server: String?
     var token: String?
     var route: String?
+    var parameters: String?
     var url: String?
     var query: String?
     var game: String?
@@ -192,6 +195,12 @@ private final class LibraryOwner {
     func invoke(_ action: String, _ input: Input) async throws -> String {
         try check()
         guard !presenting else { throw LibraryIssue.busy }
+        if action == "tool" {
+            guard let name = input.route, let json = input.parameters else { throw LibraryIssue.invalid }
+            let response = try await performTool(name, data: Data(json.utf8))
+            try check()
+            return response
+        }
         if action == "present" {
             guard let route = input.route, FeatureView.routes.contains(route) else { throw LibraryIssue.invalid }
             presenting = true
@@ -447,6 +456,288 @@ final class TCGerLibrary: NSObject {
             } catch {
                 reject("TCGER_LIBRARY", error.localizedDescription, error)
             }
+        }
+    }
+}
+
+// These operations return data to React Native. Only the compatibility routes
+// above create a hosting controller.
+private extension LibraryOwner {
+    struct ToolInput: Decodable {
+        var id, url, kind, query, game, setCode, uri, key, model: String?
+        var refresh, value, record, attempts, corrected, binder: Bool?
+        var quad: [BinderPagePoint]?
+        var pageNumber, expectedRevision: Int?
+        var placements: [BinderPagePlacement]?
+    }
+    struct Review: Decodable {
+        struct Row: Decodable {
+            let rowId: String
+            let card: Card
+            let quantity: Int
+            var language, certNumber, grade: String?
+        }
+        let operationId, collectionId, source: String
+        let rows: [Row]
+    }
+    struct ScanReport: Encodable {
+        let cards: [Card]
+        let confidence: Double
+        let reviewRequired: Bool
+        struct Evidence: Encodable {
+            let debug: [String: String]
+            let attempts: [ScanDiagnostics.Attempt]
+            let timings: [String: Double]
+            let images: [String]
+        }
+        let diagnostics: Evidence
+    }
+    func encodeTool<T: Encodable>(_ result: T) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return String(decoding: try encoder.encode(result), as: UTF8.self)
+    }
+    func capture(_ input: ToolInput) throws -> UIImage {
+        guard let raw = input.uri, let url = URL(string: raw), url.isFileURL,
+              let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first,
+              url.resolvingSymlinksInPath().path.hasPrefix(cache.resolvingSymlinksInPath().path + "/"),
+              let image = UIImage(contentsOfFile: url.path) else { throw LibraryIssue.invalid }
+        return image
+    }
+    func rectify(_ input: ToolInput) throws -> String {
+        guard let quad = input.quad, quad.count == 4,
+              quad.allSatisfy({ (0...1).contains($0.x) && (0...1).contains($0.y) }),
+              let cg = try capture(input).cgImage else { throw LibraryIssue.invalid }
+        let source = CIImage(cgImage: cg)
+        func corner(_ index: Int) -> CIVector {
+            let p = quad[index]
+            return CIVector(x: CGFloat(p.x) * source.extent.width, y: CGFloat(1 - p.y) * source.extent.height)
+        }
+        let output = source.applyingFilter("CIPerspectiveCorrection", parameters: [
+            "inputTopLeft": corner(0), "inputTopRight": corner(1),
+            "inputBottomRight": corner(2), "inputBottomLeft": corner(3)
+        ])
+        guard output.extent.width > 0, output.extent.height > 0,
+              output.extent.width * output.extent.height <= 24000000,
+              let result = CIContext().createCGImage(output, from: output.extent),
+              let jpeg = UIImage(cgImage: result).jpegData(compressionQuality: 0.94) else { throw LibraryIssue.invalid }
+        let url = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .appendingPathComponent(UUID().uuidString + ".jpg")
+        try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
+        return try encodeTool(url.absoluteString)
+    }
+    func recognize(_ input: ToolInput) async throws -> String {
+        guard let game = TCGGame(rawValue: input.game ?? ""),
+              let image = try capture(input).cgImage else { throw LibraryIssue.invalid }
+        var context = CardScannerContext(mode: .game(game), enginePreference: .localOnly,
+            serverConfiguration: .onDevice, authToken: nil, showPricing: false,
+            saveDebugCapture: false, captureNotes: nil, setCode: input.setCode)
+        context.hasExternalGeometry = input.corrected == true
+        if input.binder == true { context.purpose = .binderPage }
+        let log = input.record == true ? ScanDiagnostics() : nil
+        context.diagnostics = log
+        let coordinator: CardScannerCoordinator
+        if input.model == "dinov2" {
+            // Development replay uses the bundled encoder with its own index and rejection gate.
+            guard input.record == true else { throw LibraryIssue.invalid }
+            let strategy = BoardCardEmbeddingScannerStrategy(variant: .dinov2)
+            guard strategy.supports(.game(game)) else { throw LibraryIssue.unavailable }
+            coordinator = CardScannerCoordinator(strategies: [strategy], apiService: service)
+        } else {
+            coordinator = CardScannerCoordinator.makeDefault(apiService: service)
+        }
+        if ScannerPerfOptions.isWarmStartEnabled {
+            await coordinator.warmUpPrimary(for: context.mode, preferredEngine: .localOnly)
+        }
+        let response = await coordinator.scan(image: image, context: context, source: .importedPhoto)
+        try check()
+        let images = input.attempts == true ? (log?.attemptImages ?? []).compactMap {
+            UIImage(cgImage: $0).jpegData(compressionQuality: 0.82)?.base64EncodedString()
+        } : []
+        var cards: [Card] = []
+        var confidence = 0.0
+        var reviewRequired = true
+        var debug: [String: String] = [:]
+        switch response {
+        case .success(let match):
+            confidence = match.primary.confidence.score
+            reviewRequired = match.resolution != .exactPrinting
+            debug = match.primary.debugInfo
+            for candidate in [match.primary] + match.alternatives {
+                for details in [candidate.details] + candidate.printingAlternatives {
+                    let id = details.identity
+                    let card = details.sourceCard ?? Card(id: id.id, name: id.name, tcg: id.game.rawValue,
+                        setCode: id.setCode, setName: id.setName, rarity: details.rarity,
+                        imageUrl: details.imageURL?.absoluteString, imageUrlSmall: nil,
+                        price: nil, collectorNumber: id.collectorNumber, releasedAt: nil)
+                    if !cards.contains(where: { $0.id == card.id && $0.tcg == card.tcg }) { cards.append(card) }
+                }
+            }
+        case .failure(let error):
+            debug["reason"] = error.localizedDescription
+        }
+        return try encodeTool(ScanReport(cards: cards, confidence: confidence, reviewRequired: reviewRequired, diagnostics: .init(
+            debug: debug, attempts: log?.attempts ?? [], timings: log?.stageTimings ?? [:], images: images)))
+    }
+    func settings(_ input: ToolInput) throws -> String {
+        typealias Options = ScannerPerfOptions
+        func values() -> [String: Bool] {
+            [
+                Options.ocrEnabledDefaultsKey: Options.isOCREnabled,
+                Options.vectorizedANNDefaultsKey: Options.isVectorizedANNEnabled,
+                Options.allowedIndexCacheDefaultsKey: Options.isAllowedIndexCacheEnabled,
+                Options.stagedHypothesesDefaultsKey: Options.isStagedHypothesesEnabled,
+                Options.batchedOrientationDefaultsKey: Options.isBatchedOrientationEnabled,
+                Options.concurrentOrientationsDefaultsKey: Options.isConcurrentOrientationsEnabled,
+                Options.warmStartDefaultsKey: Options.isWarmStartEnabled,
+                Options.fastCaptureDefaultsKey: Options.isFastCaptureEnabled,
+                Options.fastFooterOCRDefaultsKey: Options.isFastFooterOCREnabled,
+                Options.leanOCRStripsDefaultsKey: Options.isLeanOCRStripsEnabled,
+                Options.footerFirstOCRDefaultsKey: Options.isFooterFirstOCREnabled
+            ]
+        }
+        if let key = input.key, let value = input.value {
+            guard values()[key] != nil else { throw LibraryIssue.invalid }
+            UserDefaults.standard.set(value, forKey: key)
+        }
+        return try encodeTool(values())
+    }
+    func gamePackages(_ name: String, _ input: ToolInput) async throws -> String {
+        let store = GamePackageStore.shared
+        if input.refresh == true { await store.checkForUpdates() }
+        if name == "install" {
+            guard let url = input.url else { throw LibraryIssue.invalid }
+            await store.install(from: url)
+        } else if name != "packages" {
+            guard let package = store.installed.first(where: { $0.id == input.id }) else { throw LibraryIssue.invalid }
+            if name == "offlineSearch" {
+                return try encodeTool(store.search(packageId: package.id, query: input.query ?? "", limit: 250))
+            }
+            if name == "update" {
+                guard store.availableUpdates[package.id] != nil else { throw LibraryIssue.unavailable }
+                await store.update(package)
+            } else if let kind = input.kind, ["scanner", "pricing", "packs"].contains(kind) {
+                try await store.enableCapability(kind, for: package)
+            } else { throw LibraryIssue.invalid }
+        }
+        if (name == "update" || name == "install"), let error = store.errorMessage {
+            throw APIService.APIError.serverError(status: 400, message: error)
+        }
+        struct Download: Encodable {
+            let id, name, version: String
+            let update: String?
+            let capabilities: [String]
+            let error: String?
+        }
+        return try encodeTool(store.installed.map { package in
+            let manifest = package.manifest
+            var kinds: [String] = []
+            if manifest.scanner?.ios != nil { kinds.append("scanner") }
+            if manifest.pricing != nil { kinds.append("pricing") }
+            if manifest.offlinePacks != nil { kinds.append("packs") }
+            return Download(id: package.id, name: manifest.game.name, version: manifest.packageVersion,
+                update: store.availableUpdates[package.id]?.packageVersion, capabilities: kinds,
+                error: store.updateCheckErrors[package.id])
+        })
+    }
+    nonisolated static func verifyScannerIndex(_ runtime: ScannerRuntimeAssets) throws -> [String: String] {
+        let url = runtime.metadataURL.deletingLastPathComponent().appendingPathComponent("manifest.json")
+        let manifest = try JSONDecoder().decode(ScannerAssetManifest.self, from: Data(contentsOf: url))
+        guard manifest.game == runtime.game, manifest.version == runtime.version else { throw LibraryIssue.invalid }
+        var status = ["encoder": manifest.encoder, "version": String(manifest.version),
+                      "references": String(manifest.displayedCardCount)]
+        for (label, location, reference) in [("vectors", runtime.vectorsURL, manifest.vectors),
+                                             ("metadata", runtime.metadataURL, manifest.metadata)] {
+            let content = try Data(contentsOf: location, options: .mappedIfSafe)
+            let hash = SHA256.hash(data: content).map { String(format: "%02x", $0) }.joined()
+            status[label] = content.count == reference.bytes && hash == reference.sha256.lowercased()
+                ? "Verified " + hash : "Checksum mismatch. Reinstall this runtime."
+        }
+        return status
+    }
+    func performTool(_ name: String, data: Data) async throws -> String {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let input = try decoder.decode(ToolInput.self, from: data)
+        switch name {
+        case "packages", "install", "update", "capability", "offlineSearch":
+            return try await gamePackages(name, input)
+        case "crop": return try rectify(input)
+        case "recognize": return try await recognize(input)
+        case "scannerSettings": return try settings(input)
+        case "diagnostics":
+            let assets = ScannerAssetStore.shared
+            if input.refresh == true {
+                guard let game = input.game, ScannerAssetStore.downloadableGames.contains(where: { $0.rawValue == game })
+                    else { throw LibraryIssue.invalid }
+                try await assets.install(game)
+            }
+            var result: [String: [String: String]] = [:]
+            for game in ScannerAssetStore.downloadableGames {
+                let runtime = assets.runtime(for: game)
+                let policy = ScannerGameAcceptancePolicy.resolve(game: game, declared: runtime?.acceptancePolicy)
+                var info = ["state": runtime == nil ? "Download required" : "Installed",
+                    "normalization": policy.queryNormalization.rawValue,
+                    "acceptance": String(describing: policy.strongAcceptanceScore),
+                    "margin": String(describing: policy.ambiguityMargin),
+                    "evidenceFloor": String(describing: policy.evidenceFloor)]
+                if let manifest = assets.manifestsByID[game.rawValue] {
+                    info["encoder"] = manifest.encoder
+                    info["references"] = String(manifest.displayedCardCount)
+                    info["version"] = String(manifest.version)
+                }
+                if input.kind == "verify", let runtime {
+                    let checks = try await Task.detached(priority: .utility) {
+                        try LibraryOwner.verifyScannerIndex(runtime)
+                    }.value
+                    info.merge(checks) { _, checked in checked }
+                }
+                result[game.rawValue] = info
+            }
+            return try encodeTool(result)
+        default: break
+        }
+        guard identity.configuration.isOnDevice else { throw LibraryIssue.unavailable }
+        switch name {
+        case "market":
+            struct Search: Decodable { let items: [APIService.TrackedPriceItem] }
+            let items = try decoder.decode(Search.self, from: data).items
+            let result = try await service.getTrackedPrices(config: .onDevice,
+                token: identity.token ?? "", items: items)
+            return try encodeTool(result.prices)
+        case "saveSimulation":
+            try PackSimulationStore.shared.save(decoder.decode(PackOpeningPullSession.self, from: data))
+            return "true"
+        case "favorite":
+            try PackSimulationStore.shared.favorite(decoder.decode(Card.self, from: data))
+            return "true"
+        case "sale":
+            let receipt = try local.recordInventorySale(decoder.decode(InventorySaleRequest.self, from: data))
+            widgets(local.getCollections(), local.getWishlists())
+            return try encodeTool(receipt)
+        case "intake":
+            let draft = try decoder.decode(Review.self, from: data)
+            let rows = draft.rows.map { row in
+                InventoryIntakeRow(rowId: row.rowId, card: row.card, details: BinderCardAddDetails(
+                    quantity: row.quantity, language: row.language ?? row.card.language,
+                    gradingCompany: row.certNumber == nil ? nil : "PSA", gradingScore: row.grade, certNumber: row.certNumber))
+            }
+            let receipt = try local.commitInventoryIntake(InventoryIntakeDraft(operationId: draft.operationId,
+                collectionId: draft.collectionId, source: draft.source, rows: rows))
+            widgets(local.getCollections(), local.getWishlists())
+            return try encodeTool(receipt)
+        case "pages":
+            guard let id = input.id else { throw LibraryIssue.invalid }
+            return try encodeTool(local.getBinderPages(binderId: id))
+        case "savePage":
+            guard let id = input.id, let number = input.pageNumber, let placements = input.placements,
+                  let revision = input.expectedRevision,
+                  let jpeg = try capture(input).jpegData(compressionQuality: 0.94) else { throw LibraryIssue.invalid }
+            let page = try local.upsertBinderPageIfCurrent(binderId: id, pageNumber: number, capturedAt: Date(),
+                placements: placements, expectedRevision: revision)
+            return try encodeTool(local.replaceBinderPageImage(binderId: id, pageNumber: number,
+                imageData: jpeg, expectedRevision: page.revision))
+        default: throw LibraryIssue.invalid
         }
     }
 }

@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"library.liveUpdates","platform":"android","status":"partial","modes":["server"],"requires":["authenticated-server"],"limitation":"The shared Expo workspace follows library changes. The standalone Compose app has the transport only."}
 // @tcger-feature {"id":"inventory.sales","platform":"android","status":"partial","modes":["server"],"requires":["authenticated-server","atomic-sales"],"limitation":"Atomic sale transport and receipt decoding exist; the Android inventory sale interface is disabled until durable retry and receipt recovery are wired to this operation."}
 // @tcger-feature {"id":"collections.copies","platform":"android","status":"implemented","modes":["server"],"requires":["authenticated-server"]}
 // @tcger-feature {"id":"collections.manage","platform":"android","status":"implemented"}
@@ -26,6 +27,8 @@ interface TCGerApi {
     @POST("backups") suspend fun importBackup(@Header("Authorization") auth: String, @Body backup: JsonObject): JsonObject
     @POST("backups/recovery") suspend fun restoreBackup(@Header("Authorization") auth: String): JsonObject
 
+    @GET("users/me/library-changes")
+    suspend fun libraryChanges(@Header("Authorization") auth: String, @Query("since") since: String? = null): LibraryChangesDto
     @GET("users/me") suspend fun profile(@Header("Authorization") auth: String?): kotlinx.serialization.json.JsonObject
     @PATCH("users/me") suspend fun updateProfile(@Header("Authorization") auth: String, @Body body: kotlinx.serialization.json.JsonObject): kotlinx.serialization.json.JsonObject
     @POST("users/me/change-password") suspend fun changePassword(@Header("Authorization") auth: String, @Body body: kotlinx.serialization.json.JsonObject): kotlinx.serialization.json.JsonObject

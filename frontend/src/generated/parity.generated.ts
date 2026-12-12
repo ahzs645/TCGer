@@ -121,6 +121,7 @@ export const ParityFeatureIDs = {
   collectionsCopies: "collections.copies",
   inventorySales: "inventory.sales",
   packOpeningSimulationHistory: "packOpening.simulationHistory",
+  libraryLiveUpdates: "library.liveUpdates",
 } as const;
 
 export type ParityFeatureID = (typeof ParityFeatureIDs)[keyof typeof ParityFeatureIDs];
@@ -254,6 +255,7 @@ export const parityFeatureSupport: Readonly<Record<ParityFeatureID, ParityFeatur
   [ParityFeatureIDs.collectionsCopies]: {"status":"implemented","limitation":null,"modes":["server"],"requirements":["authenticated-server"],"source":"frontend/src/lib/api/collections.ts"},
   [ParityFeatureIDs.inventorySales]: {"status":"implemented","limitation":null,"modes":["server"],"requirements":["authenticated-server","atomic-sales"],"source":"frontend/src/components/collections/copy-inventory-actions.tsx"},
   [ParityFeatureIDs.packOpeningSimulationHistory]: {"status":"implemented","limitation":null,"modes":["local","demo","server"],"requirements":["browser-storage"],"source":"frontend/src/components/packs/pack-opening-review-sheet.tsx"},
+  [ParityFeatureIDs.libraryLiveUpdates]: {"status":"implemented","limitation":"The shared workspace follows binders, wishlists and display preferences while visible.","modes":["server"],"requirements":["authenticated-server"],"source":"frontend/src/components/collection-workspace.tsx"},
 };
 
 export const implementedParityFeatureIDs: ReadonlySet<ParityFeatureID> = new Set([
@@ -351,6 +353,7 @@ export const implementedParityFeatureIDs: ReadonlySet<ParityFeatureID> = new Set
   ParityFeatureIDs.collectionsCopies,
   ParityFeatureIDs.inventorySales,
   ParityFeatureIDs.packOpeningSimulationHistory,
+  ParityFeatureIDs.libraryLiveUpdates,
 ]);
 
 export const parityScreenID = (featureID: ParityFeatureID): string => `feature.${featureID}`;

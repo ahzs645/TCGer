@@ -3,6 +3,8 @@ import XCTest
 @testable import TCGer
 
 final class ServerAPIContractTests: XCTestCase {
+    func testLibraryCursorCurrent() async throws { try await verify("library.cursor.current") }
+    func testLibraryCursorUnauthorized() async throws { try await verify("library.cursor.unauthorized") }
     func testGeometryAvailabilityAvailable() async throws { try await verify("geometry.availability.available") }
     func testGeometryAvailabilityUnconfigured() async throws { try await verify("geometry.availability.unconfigured") }
     func testGeometryAvailabilityUnauthorized() async throws { try await verify("geometry.availability.unauthorized") }
@@ -125,6 +127,11 @@ final class ServerAPIContractTests: XCTestCase {
         let config = ServerConfiguration(baseURL: "https://contract.test")
         do {
             switch operation {
+            case "getLibraryChanges":
+                let result = try await service.libraryChanges(config: config, token: token)
+                XCTAssertLessThan(status, 400, id)
+                let fields = try XCTUnwrap(expected["body"] as? [String: Any])
+                XCTAssertEqual(result.cursor.uuidString.lowercased(), fields["cursor"] as? String)
             case "getCardGeometryAvailability":
                 let result = try await service.scannerGeometryAvailability(config: config, token: token)
                 XCTAssertLessThan(status, 400, id)

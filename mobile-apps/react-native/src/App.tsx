@@ -36,7 +36,10 @@ import {
 } from "./device";
 
 import { apple, useSecurity } from "./security";
+import { mobileMedia } from "./media";
 interface Connection {
+  scope?: string;
+  demo?: boolean;
   source: string;
   service: LibraryService;
   disconnect?: () => Promise<void>;
@@ -92,6 +95,7 @@ function Connect({
         return void ios?.close();
       }
       open({
+        scope: baseUrl,
         source: username.trim() + " · " + new URL(baseUrl).host,
         service: ios?.service ?? service,
         disconnect: async () => {
@@ -138,7 +142,11 @@ function Connect({
           quiet
           disabled={busy}
           onPress={() =>
-            open({ source: "Temporary demo", service: demoLibrary() })
+            open({
+              demo: true,
+              source: "Temporary demo",
+              service: demoLibrary(),
+            })
           }
         />
       </View>
@@ -248,6 +256,10 @@ export default function App() {
           >
             {active ? (
               <Workspace
+                active={security.foreground && !security.shield && !closing}
+                io={mobileMedia}
+                scope={active.scope}
+                demo={active.demo}
                 source={active.source}
                 service={active.service}
                 pick={pickPhoto}

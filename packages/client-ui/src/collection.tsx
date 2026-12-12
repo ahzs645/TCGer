@@ -86,7 +86,9 @@ export function EditList({
   done: () => void;
   busy: boolean;
 }) {
+  const [original] = useState(list?.name);
   const [name, setName] = useState(list?.name ?? "");
+  const renamed = original !== list?.name;
   const [tint, setTint] = useState(palette[0]);
   const label = kind === "binders" ? "Binder name" : "Wishlist name";
   return (
@@ -104,6 +106,11 @@ export function EditList({
         maxLength={120}
         placeholder="Give it a name"
       />
+      {renamed && (
+        <Text accessibilityRole="alert" style={s.text}>
+          The name changed to {list?.name}. Go back and reopen to rename it.
+        </Text>
+      )}
       {!list && (
         <View style={s.wrap}>
           {palette.map((hex, i) => (
@@ -137,7 +144,7 @@ export function EditList({
               ? controls.actionCollectionsConfirmCreate
               : controls.actionWishlistsConfirmCreate
         }
-        disabled={busy || !name.trim()}
+        disabled={busy || renamed || !name.trim()}
         title={list ? "Save name" : "Create " + singular(kind)}
         onPress={() =>
           save(

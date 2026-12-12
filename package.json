@@ -82,7 +82,7 @@
     "mobile:ios:smoke": "maestro test mobile-apps/react-native/maestro/apple-library.yaml",
     "mobile:smoke": "maestro test mobile-apps/react-native/maestro/demo.yaml",
     "mobile:bundle": "npm run bundle --workspace=@tcg/mobile",
-    "clients:check": "npm run build -w @tcg/api-types && npm run typecheck -w @tcg/client-runtime -w @tcg/client-ui -w @tcg/mobile && npm test -w @tcg/client-runtime && tsc -p frontend --noEmit"
+    "clients:check": "npm run build -w @tcg/api-types && npm run typecheck -w @tcg/client-runtime -w @tcg/client-ui -w @tcg/mobile && npm test -w @tcg/client-runtime && tsx --test tools/library-sync.test.mjs && tsc -p frontend --noEmit"
   },
   "engines": {
     "node": ">=22.12.0",

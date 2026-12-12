@@ -8,6 +8,9 @@ import com.ahmadjalil.tcger.domain.CollectionDetails
 import com.ahmadjalil.tcger.domain.CollectionTag
 
 @Serializable
+data class LibraryChangesDto(val cursor: String)
+
+@Serializable
 data class HealthDto(val status: String, val features: Map<String, Boolean> = emptyMap())
 
 @Serializable

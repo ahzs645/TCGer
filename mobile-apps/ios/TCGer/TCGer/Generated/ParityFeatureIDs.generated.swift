@@ -135,6 +135,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
     case collectionsCopies = "collections.copies"
     case inventorySales = "inventory.sales"
     case packOpeningSimulationHistory = "packOpening.simulationHistory"
+    case libraryLiveUpdates = "library.liveUpdates"
 
     static let implemented: Set<ParityFeatureID> = [
         .homeDashboard,
@@ -375,6 +376,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .collectionsCopies: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift"),
         .inventorySales: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["local", "server"], requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift"),
         .packOpeningSimulationHistory: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["local"], requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Services/PackSimulationStore.swift"),
+        .libraryLiveUpdates: ParityFeatureSupport(status: .partial, limitation: "The shared Expo workspace follows library changes. The standalone SwiftUI app has the transport only.", modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift"),
     ]
 
     var support: ParityFeatureSupport { Self.supportByID[self]! }

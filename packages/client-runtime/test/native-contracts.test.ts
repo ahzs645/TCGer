@@ -41,6 +41,7 @@ for (const fixture of interactions) {
       copy = "contract-copy";
     const { body, query } = fixture.request;
     const operations: Record<string, () => Promise<unknown>> = {
+      getLibraryChanges: () => api.libraryChanges.getLibraryChanges(token),
       getCardGeometryAvailability: () =>
         api.cardGeometry.availability({ token }),
       refineCardGeometry: () => {

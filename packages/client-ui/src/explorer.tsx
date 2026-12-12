@@ -27,6 +27,7 @@ import { DeckCheckout, Finance } from "./workflows";
 import { Storage } from "./storage";
 import { CardRow } from "./collection";
 import { Camera, Search } from "./icons";
+import { Market } from "./market";
 type Remote = NonNullable<Client["remote"]>;
 export type PickPhoto = (source: "camera" | "library") => Promise<File | null>;
 export type Perform = (
@@ -35,11 +36,13 @@ export type Perform = (
 ) => void;
 
 export function Results({
+  market,
   load,
   requestId,
   settings,
   open,
 }: {
+  market?: Client;
   load: (signal: AbortSignal) => Promise<Card[]>;
   requestId: string;
   settings: Display;
@@ -81,6 +84,9 @@ export function Results({
           onChangeText={setFilter}
         />
       )}
+      {settings.showPricing && market && (
+        <Market client={market} cards={matches.slice(0, limit)} />
+      )}
       {matches.slice(0, limit).map((card, i) => (
         <CardRow
           key={card.tcg + ":" + card.id + ":" + i}
@@ -96,6 +102,7 @@ export function Results({
   );
 }
 export function Explorer({
+  market,
   client,
   settings,
   open,
@@ -104,6 +111,7 @@ export function Explorer({
   submit,
   manual,
 }: {
+  market?: Client;
   client: Client;
   settings: Display;
   open: (card: Card) => void;
@@ -241,6 +249,7 @@ export function Explorer({
       )}
       {photo && client.remote ? (
         <Results
+          market={market}
           key={"photo-" + photo.sequence}
           requestId={"photo-" + photo.sequence}
           load={(signal) =>
@@ -252,6 +261,7 @@ export function Explorer({
       ) : (
         initial && (
           <Results
+            market={market}
             key={JSON.stringify(initial)}
             requestId={JSON.stringify(initial)}
             load={(signal) =>
@@ -443,7 +453,10 @@ export function ToolPage({
                     onPress={() =>
                       perform(
                         () => remote.perform({ type: "undo", id: row.id }),
-                        refresh,
+                        () => {
+                          result.retry();
+                          refresh();
+                        },
                       )
                     }
                   />

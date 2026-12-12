@@ -104,6 +104,7 @@ export function useSecurity() {
     toggle,
     link,
     consume: () => setLink(undefined),
+    foreground,
     shield: enabled === undefined || (enabled && (locked || !foreground)),
   };
 }
