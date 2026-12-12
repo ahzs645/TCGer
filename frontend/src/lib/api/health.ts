@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import type { ServerFeatures } from "@tcg/api-types";
 
-import { API_BASE_URL } from "./base-url";
+import { loadCapabilities } from "@tcg/client-runtime/health";
+import { publicTransport } from "./transport";
 import { subscribePrivateSession } from "@/lib/private-session";
 
 import {
@@ -15,19 +16,9 @@ import {
 export type { FeatureAvailability } from "./health-features";
 
 const failOpenFeatures: FeatureAvailability = {};
-const serverFeatureCache = createServerFeatureCache(async () => {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(`${API_BASE_URL}/health`, {
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error("Failed to load server features");
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
-});
+const serverFeatureCache = createServerFeatureCache(async () => ({
+  features: await loadCapabilities(publicTransport),
+}));
 // Demo/server switches and account replacements must not reuse operation
 // capabilities from the previous connection while a new health check is pending.
 subscribePrivateSession(() => serverFeatureCache.reset());

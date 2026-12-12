@@ -1,3 +1,4 @@
+import { guardResponse, request } from "@tcg/client-runtime/transport";
 import { publishInventoryChange } from "@/lib/inventory-events";
 import {
   capturePrivateSession,
@@ -26,33 +27,8 @@ export async function sessionFetch(
   ) {
     throw new SessionChangedError();
   }
-  const checkResponse = (response: Response): Response =>
-    new Proxy(response, {
-      get(target, property) {
-        const value = Reflect.get(target, property, target);
-        if (property === "clone") return () => checkResponse(target.clone());
-        if (
-          ["json", "text", "blob", "arrayBuffer", "formData", "bytes"].includes(
-            String(property),
-          ) &&
-          typeof value === "function"
-        ) {
-          return async (...args: unknown[]) => {
-            try {
-              const result = await value.apply(target, args);
-              session.assertCurrent();
-              return result;
-            } catch (error) {
-              session.assertCurrent();
-              throw error;
-            }
-          };
-        }
-        return typeof value === "function" ? value.bind(target) : value;
-      },
-    });
   try {
-    const response = await fetch(input, init);
+    const response = await request(input, init);
     session.assertCurrent();
     const method = (
       init?.method ?? (input instanceof Request ? input.method : "GET")
@@ -68,7 +44,7 @@ export async function sessionFetch(
     ) {
       publishInventoryChange(session);
     }
-    return checkResponse(response);
+    return guardResponse(response, session.assertCurrent);
   } catch (error) {
     session.assertCurrent();
     throw error;

@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import { Router } from 'express';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 import { asyncHandler } from '../../utils/async-handler';
@@ -90,7 +91,7 @@ pricesRouter.post(
       const snapshots = snapshotsFromTracked(result.prices);
       if (snapshots.length) {
         try {
-          const snapshotResponse = await fetch(new URL('/prices/snapshots', env.CONVEX_HTTP_ORIGIN), {
+          const snapshotResponse = await requestExternal(new URL('/prices/snapshots', env.CONVEX_HTTP_ORIGIN), {
             method: 'POST',
             headers: buildProxyHeaders(req as AuthRequest),
             body: JSON.stringify({ snapshots }),
@@ -98,7 +99,7 @@ pricesRouter.post(
           if (!snapshotResponse.ok) {
             throw new Error(`Snapshot persistence returned ${snapshotResponse.status}`);
           }
-          const evaluationResponse = await fetch(new URL('/alerts/evaluate', env.CONVEX_HTTP_ORIGIN), {
+          const evaluationResponse = await requestExternal(new URL('/alerts/evaluate', env.CONVEX_HTTP_ORIGIN), {
             method: 'POST',
             headers: buildProxyHeaders(req as AuthRequest),
           });

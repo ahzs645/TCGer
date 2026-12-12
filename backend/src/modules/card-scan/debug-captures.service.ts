@@ -1,3 +1,4 @@
+import { parallel, parallelMap } from '../../utils/service-runtime';
 import { randomUUID } from 'node:crypto';
 import { mkdir, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -142,9 +143,9 @@ export async function createCardScanDebugCapture(
     .catch(() => null);
 
   await rename(input.file.path, destinationPath);
-  const [pipeline, derivedImages] = await Promise.all([
-    getDebugCapturePipelineSnapshot(),
-    saveDebugCaptureDerivedImages(input.result, input.requestedTcg, cleanupPaths),
+  const [pipeline, derivedImages] = await parallel([
+    () => getDebugCapturePipelineSnapshot(),
+    () => saveDebugCaptureDerivedImages(input.result, input.requestedTcg, cleanupPaths),
   ]);
 
   try {
@@ -180,7 +181,7 @@ export async function createCardScanDebugCapture(
       },
     });
   } catch (error) {
-    await Promise.all(cleanupPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
+    await parallelMap(cleanupPaths, (filePath) => unlink(filePath).catch(() => undefined));
     throw error;
   }
 }

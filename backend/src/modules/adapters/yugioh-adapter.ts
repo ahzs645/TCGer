@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 import type { TcgSet } from '@tcg/api-types';
 import { CardDTO, CardNameSearchOptions, CardPrintsResult, TcgAdapter } from './types';
@@ -41,7 +42,7 @@ async function rateLimitedFetch(input: string, init?: RequestInit): Promise<Resp
   rateLimitChain = waitPromise.catch(() => {});
   await waitPromise;
 
-  return fetch(input, init);
+  return requestExternal(input, init);
 }
 
 interface YgoApiResponse {

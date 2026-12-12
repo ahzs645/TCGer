@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import type { Prisma } from '@prisma/client';
 import type {
   BulkAddCopyFields,
@@ -129,12 +130,12 @@ export async function previewBulkAdd(
   const rows = resolveBulkAddRows(input);
   const binderIds = uniqueBinderIds(rows);
   const cardIds = [...new Set(rows.map((row) => row.cardId))];
-  const [binders, cards] = await Promise.all([
-    prisma.binder.findMany({
+  const [binders, cards] = await parallel([
+    () => prisma.binder.findMany({
       where: { userId, id: { in: binderIds } },
       select: { id: true, name: true }
     }),
-    prisma.card.findMany({
+    () => prisma.card.findMany({
       where: { id: { in: cardIds } },
       select: { id: true, printingKey: true }
     })
@@ -151,12 +152,12 @@ export async function commitBulkAdd(
   return prisma.$transaction(async (tx) => {
     const binderIds = uniqueBinderIds(rows);
     const cardIds = [...new Set(rows.map((row) => row.cardId))];
-    const [binders, cards] = await Promise.all([
-      tx.binder.findMany({
+    const [binders, cards] = await parallel([
+      () => tx.binder.findMany({
         where: { userId, id: { in: binderIds } },
         select: { id: true, name: true, defaultCondition: true }
       }),
-      tx.card.findMany({
+      () => tx.card.findMany({
         where: { id: { in: cardIds } },
         select: { id: true, printingKey: true }
       })

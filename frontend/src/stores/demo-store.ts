@@ -1435,7 +1435,15 @@ interface DemoState {
   ) => Promise<void>;
 
   // Wishlists
-  addWishlist: (name: string, description?: string) => Promise<string>;
+  addWishlist: (
+    name: string,
+    description?: string,
+    colorHex?: string,
+  ) => Promise<string>;
+  updateWishlist: (
+    id: string,
+    input: import("@tcg/api-types").UpdateWishlistInput,
+  ) => Promise<void>;
   removeWishlist: (id: string) => Promise<void>;
   addCardToWishlist: (
     wishlistId: string,
@@ -2143,20 +2151,27 @@ export const useDemoStore = create<DemoState>()((set, get) => ({
   },
 
   // ── Wishlists ────────────────────────────────────────────────
-  addWishlist: async (name, description) => {
+  addWishlist: async (name, description, colorHex) => {
     const now = Date.now();
     const id = await localDb.insert("wishlists", {
       userId: LOCAL_USER_ID,
       name,
       description: description || undefined,
-      colorHex: BINDER_COLORS[
-        localDb.snapshot().wishlists.length % BINDER_COLORS.length
-      ].replace(/^#/, ""),
+      colorHex:
+        colorHex ??
+        BINDER_COLORS[
+          localDb.snapshot().wishlists.length % BINDER_COLORS.length
+        ].replace(/^#/, ""),
       createdAt: now,
       updatedAt: now,
     });
     publishWishlists();
     return id;
+  },
+
+  updateWishlist: async (id, input) => {
+    await localDb.patch("wishlists", id, { ...input, updatedAt: Date.now() });
+    publishWishlists();
   },
 
   removeWishlist: async (id) => {

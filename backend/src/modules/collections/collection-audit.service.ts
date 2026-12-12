@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import type { Prisma } from '@prisma/client';
 import type {
   CollectionMutationAuditEntry,
@@ -275,10 +276,10 @@ async function validateRestoreReferences(
   );
   const tagIds = Array.from(new Set(entries.flatMap((entry) => entry.tagIds)));
 
-  const [cardCount, binderCount, tagCount] = await Promise.all([
-    tx.card.count({ where: { id: { in: cardIds } } }),
-    tx.binder.count({ where: { id: { in: binderIds }, userId } }),
-    tx.tag.count({ where: { id: { in: tagIds }, userId } })
+  const [cardCount, binderCount, tagCount] = await parallel([
+    () => tx.card.count({ where: { id: { in: cardIds } } }),
+    () => tx.binder.count({ where: { id: { in: binderIds }, userId } }),
+    () => tx.tag.count({ where: { id: { in: tagIds }, userId } })
   ]);
   if (
     cardCount !== cardIds.length ||

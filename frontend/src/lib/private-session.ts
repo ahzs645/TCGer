@@ -1,3 +1,4 @@
+import { SessionChangedError } from "@tcg/client-runtime/transport";
 import { useAuthStore } from "@/stores/auth";
 import { API_BASE_URL } from "@/lib/api/base-url";
 
@@ -5,14 +6,7 @@ import { API_BASE_URL } from "@/lib/api/base-url";
 let generation = 0;
 const listeners = new Set<() => void>();
 
-export class SessionChangedError extends Error {
-  constructor() {
-    super(
-      "The account or server changed. Reopen this action in the current session.",
-    );
-    this.name = "SessionChangedError";
-  }
-}
+export { SessionChangedError };
 
 export function privateSessionGeneration(): number {
   return generation;

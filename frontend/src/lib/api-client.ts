@@ -1,6 +1,6 @@
-import { sessionFetch } from "@/lib/api/session-fetch";
 import { installedCardPrints } from "@/lib/game-packages/game-package-client";
-import { API_BASE_URL } from "@/lib/api/base-url";
+import { sessionTransport } from "@/lib/api/transport";
+import { makeCardsApi } from "@tcg/client-runtime/api/cards";
 import { completeSearchCards } from "@/lib/api/search-completeness";
 import type {
   Card,
@@ -10,14 +10,8 @@ import type {
   TcgCode,
 } from "@/types/card";
 
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    const errorPayload = await response.json().catch(() => ({}));
-    const message = errorPayload?.message ?? response.statusText;
-    throw new Error(message || "API request failed");
-  }
-  return response.json() as Promise<T>;
-}
+const cards = makeCardsApi(sessionTransport);
+const revalidate: RequestInit = { next: { revalidate: 30 } };
 
 export async function searchCardsApi(params: {
   query: string;
@@ -33,23 +27,16 @@ export async function searchCardsResultApi(params: {
   token?: string | null;
 }): Promise<SearchCardsResponse> {
   const { query, tcg, token } = params;
-  const usp = new URLSearchParams({ query });
-  if (tcg && tcg !== "all") {
-    usp.set("tcg", tcg);
-  }
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await sessionFetch(
-    `${API_BASE_URL}/cards/search/all?unique=prints&limit=1000&${usp.toString()}`,
+  return cards.searchResult(
+    token,
     {
-      headers,
-      credentials: "include",
-      next: { revalidate: 30 },
+      query,
+      tcg: tcg === "all" ? undefined : tcg,
+      unique: "prints",
+      limit: 1000,
     },
+    revalidate,
   );
-
-  const data = await handleResponse<SearchCardsResponse>(res);
-  return data;
 }
 
 export async function discoverCardsApi(params: {
@@ -57,18 +44,7 @@ export async function discoverCardsApi(params: {
   count?: number;
   token?: string | null;
 }): Promise<DiscoverCardsResponse> {
-  const usp = new URLSearchParams({ count: String(params.count ?? 6) });
-  if (params.tcg) usp.set("tcg", params.tcg);
-  const headers: Record<string, string> = {};
-  if (params.token) headers.Authorization = `Bearer ${params.token}`;
-  const response = await sessionFetch(
-    `${API_BASE_URL}/cards/discover?${usp.toString()}`,
-    {
-      headers,
-      credentials: "include",
-    },
-  );
-  return handleResponse<DiscoverCardsResponse>(response);
+  return cards.discover(params);
 }
 
 export async function fetchCardPrintsApi(params: {
@@ -94,17 +70,7 @@ export async function fetchCardPrintsApi(params: {
         })),
       };
   }
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await sessionFetch(
-    `${API_BASE_URL}/cards/${tcg}/${encodeURIComponent(cardId)}/prints`,
-    {
-      headers,
-      credentials: "include",
-      next: { revalidate: 30 },
-    },
-  );
-  return handleResponse<CardPrintsResponse>(res);
+  return cards.getPrints(tcg, cardId, token, revalidate);
 }
 
 export async function fetchCardByIdApi(params: {
@@ -113,17 +79,5 @@ export async function fetchCardByIdApi(params: {
   token?: string | null;
 }): Promise<Card> {
   const { tcg, cardId, token } = params;
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await sessionFetch(
-    `${API_BASE_URL}/cards/${tcg}/${encodeURIComponent(cardId)}`,
-    {
-      headers,
-      credentials: "include",
-      next: { revalidate: 30 },
-    },
-  );
-
-  const data = await handleResponse<{ card: Card }>(res);
-  return data.card;
+  return cards.getCard(tcg, cardId, token, revalidate);
 }

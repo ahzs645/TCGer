@@ -2,6 +2,7 @@
 
 "use client";
 
+import dynamic from "next/dynamic";
 import { gameLabel } from "@/lib/utils";
 
 import { useEffect, useMemo, useState } from "react";
@@ -51,6 +52,14 @@ import {
   type DashboardCard,
   type DashboardStats,
 } from "@/lib/dashboard-stats";
+
+const DistributionBar = dynamic(
+  () =>
+    import("@tcg/client-ui/distribution").then(
+      (module) => module.DistributionBar,
+    ),
+  { ssr: false, loading: () => <div className="h-2 rounded-full bg-muted" /> },
+);
 
 interface SetCompletionMetric {
   tcg: TcgCode;
@@ -426,13 +435,28 @@ export function DashboardContent() {
 }
 
 function DashboardHeading() {
+  const pathname = usePathname();
+  const connected = useAuthStore((state) => !!state.token);
   return (
-    <div data-oid="dash-heading">
-      <h1 className="text-3xl font-heading font-semibold">Dashboard</h1>
-      <p className="text-sm text-muted-foreground">
-        Your collection at a glance — totals, set completion and recent
-        activity.
-      </p>
+    <div
+      className="flex flex-wrap items-center justify-between gap-3"
+      data-oid="dash-heading"
+    >
+      <div>
+        <h1 className="text-3xl font-heading font-semibold">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">
+          Your collection at a glance — totals, set completion and recent
+          activity.
+        </p>
+      </div>
+      {connected && (
+        <Link
+          className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
+          href={getAppRoute("/workspace", pathname)}
+        >
+          Collection workspace <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
     </div>
   );
 }
@@ -667,13 +691,22 @@ function GameBreakdown({
                     {info.copies}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-muted" data-oid="g.-bdol">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${percentage}%` }}
-                    data-oid=".4cy61i"
-                  />
-                </div>
+                <DistributionBar
+                  background="hsl(var(--muted))"
+                  label={gameLabel(game) + " " + percentage + "%"}
+                  segments={[
+                    {
+                      key: "owned",
+                      weight: info.copies,
+                      color: "hsl(var(--primary))",
+                    },
+                    {
+                      key: "rest",
+                      weight: total - info.copies,
+                      color: "transparent",
+                    },
+                  ]}
+                />
                 <p className="text-xs text-muted-foreground" data-oid="8z80x5w">
                   {percentage}% of collection
                 </p>

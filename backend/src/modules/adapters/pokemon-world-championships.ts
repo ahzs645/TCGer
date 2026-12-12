@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import type { Card, TcgSet } from '@tcg/api-types';
 import { canonicalizePokemonRarity } from './pokemon-normalization';
 
@@ -273,7 +274,7 @@ export async function getPokemonWorldChampionshipCatalog(): Promise<PokemonWorld
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const response = await fetch(
+      const response = await requestExternal(
         process.env.POKEMON_WORLD_CHAMPIONSHIP_CATALOG_URL ?? DEFAULT_CATALOG_URL,
         {
           signal: controller.signal,

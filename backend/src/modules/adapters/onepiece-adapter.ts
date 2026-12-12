@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import { z } from 'zod';
 import type { TcgSet } from '@tcg/api-types';
 
@@ -81,7 +82,7 @@ async function rateLimitedFetch(input: string): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(input, {
+    return await requestExternal(input, {
       headers: { Accept: 'application/json' },
       signal: controller.signal
     });

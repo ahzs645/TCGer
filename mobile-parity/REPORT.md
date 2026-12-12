@@ -28,7 +28,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | wishlists.browse | Browse wishlists | parity | Implemented | Not run | Implemented | Not run | Implemented | Not run | Declared |
 | wishlists.create | Create a wishlist | parity | Implemented | Not run | Implemented | Not run | Implemented | Not run | Declared |
 | settings.browse | Settings | parity | Implemented | Not run | Implemented | Not run | Implemented | Not run | Declared |
-| sets.browse | Browse card sets | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
+| sets.browse | Browse card sets | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
 | pokedex.browse | Pokédex progress | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | decks.browse | Decks | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | guides.browse | Collection guides | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
@@ -115,7 +115,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | account.management | Profile password signup deletion and preferences | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.binderReview | Save selected cards and reopen saved binder photos | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | pricing.gradingWorkspace | Grading planner: prices, costs, decision, population, history and receipts | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
-| collections.manage | Rename and delete binders | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
+| collections.manage | Rename and delete binders | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | server.capabilities | Server capability flags | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | widgets.sessionPrivacy | Clear home screen widget snapshots when sessions change | track | Not applicable | — | Implemented | — | Not applicable | — | Tracked gap |
 | storage.containers | Create and edit physical containers and compartments | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
@@ -127,7 +127,7 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | intake.psaCertification | Look up PSA certifications and confirm the acquired printing | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | pricing.provenance | Read tracked quote source, coverage and provenance | track | Partial | — | Implemented | Not run | Implemented | Not run | Tracked gap |
 | storage.audit | Preview and save read-only physical-location audits | track | Implemented | — | Implemented | Not run | Planned | — | Tracked gap |
-| collections.historyUndo | Browse collection mutation history and undo eligible changes | track | Partial | — | Implemented | — | Partial | — | Tracked gap |
+| collections.historyUndo | Browse collection mutation history and undo eligible changes | track | Partial | Not run | Implemented | — | Partial | — | Tracked gap |
 | games.catalogDownloads | Download and verify publisher game catalogs for offline browsing | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
 | games.packageUpdates | Check and install monotonic publisher game-package updates | track | Implemented | — | Implemented | Not run | Implemented | Not run | Aligned |
 | games.capability.scannerDownload | Download the game package scanner runtime separately from its catalog | track | Implemented | — | Partial | Not run | Implemented | — | Tracked gap |
@@ -251,7 +251,7 @@ These declarations live beside platform implementations. Unspecified modes are u
 | intake.psaCertification | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/collections/intake-tools.tsx#L3) |
 | intake.psaCertification | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift#L5) |
 | intake.psaCertification | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt#L7) |
-| pricing.provenance | Web | Partial | server, local | — | Tracked quote APIs retain source/provenance and package snapshots; a dedicated native-style original-quote, FX and match-confidence inspection view is absent. | [Source](../frontend/src/lib/api/pricing.ts#L2) |
+| pricing.provenance | Web | Partial | server, local | — | Tracked quote APIs retain source/provenance and package snapshots; a dedicated native-style original-quote, FX and match-confidence inspection view is absent. | [Source](../frontend/src/lib/api/pricing.ts#L1) |
 | pricing.provenance | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift#L6) |
 | pricing.provenance | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/feature/libraryoperations/LibraryOperationsScreens.kt#L8) |
 | storage.audit | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/collections/storage-audit-dialog.tsx#L1) |
@@ -284,7 +284,7 @@ These declarations live beside platform implementations. Unspecified modes are u
 | release.readiness | Web | Partial | Not specified | — | Normal production app build and readiness tooling exist. The canonical host currently serves GitHub Pages marketing/static demo with service-worker registration disabled; production PWA install/offline/update and hosted association headers remain unverified. | [Source](../frontend/src/components/pwa/service-worker-register.tsx#L1) |
 | release.readiness | iOS | Partial | Not specified | — | Release archive/export settings and artifact/physical-device readiness tooling are configured; no distribution signing identity, exported IPA or physical-device evidence is verified here. | [Source](../mobile-apps/ios/TCGer/TCGer/SettingsView.swift#L1) |
 | release.readiness | Android | Partial | Not specified | — | Direct-install release APK signing and certificate verification are configured; physical-device smoke and deployed domain association are outstanding. Play Store publishing is out of scope. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/TCGerApp.kt#L1) |
-| collections.copies | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/lib/api/collections.ts#L2) |
+| collections.copies | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/lib/api/collections.ts#L1) |
 | collections.copies | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift#L1) |
 | collections.copies | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L2) |
 | inventory.sales | Web | Implemented | server | authenticated-server, atomic-sales | — | [Source](../frontend/src/components/collections/copy-inventory-actions.tsx#L1) |

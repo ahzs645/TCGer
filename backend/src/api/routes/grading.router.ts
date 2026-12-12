@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import { Router } from 'express';
 import {
   gradedPriceEstimateInputSchema,
@@ -19,7 +20,7 @@ import { buildProxyHeaders } from './convex-http.proxy';
 
 async function readPersistentPsaCache(req: AuthRequest, certNumber: string) {
   if (env.BACKEND_MODE !== 'convex') return null;
-  const response = await fetch(
+  const response = await requestExternal(
     new URL(
       `/provider-cache/psa/${encodeURIComponent(certNumber.replace(/\D/g, ''))}`,
       env.CONVEX_HTTP_ORIGIN,
@@ -37,7 +38,7 @@ async function writePersistentPsaCache(req: AuthRequest, result: unknown) {
   if (!parsed.success) return;
   const headers = buildProxyHeaders(req);
   headers.set('Content-Type', 'application/json');
-  await fetch(
+  await requestExternal(
     new URL(
       `/provider-cache/psa/${encodeURIComponent(parsed.data.certNumber)}`,
       env.CONVEX_HTTP_ORIGIN,

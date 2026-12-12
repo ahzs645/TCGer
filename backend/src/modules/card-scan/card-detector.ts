@@ -1,3 +1,4 @@
+import { parallel, parallelMap } from '../../utils/service-runtime';
 /**
  * ONNX-based card detector for OBB (Oriented Bounding Box) detection.
  *
@@ -296,25 +297,23 @@ export async function ocrCardTitle(cardCropBuffer: Buffer): Promise<string | nul
   const targetWidth = Math.max(800, Math.round(w * 2.5));
 
   // Multiple preprocessing variants (inspired by MTG-Card-Scanner-Sorter)
-  const variants = await Promise.all([
+  const variants = await parallel([
     // A: normalize + sharpen (baseline)
-    sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
+    () => sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
       .normalize().sharpen({ sigma: 1.5 }).png().toBuffer(),
     // B: median filter (edge-preserving) + strong sharpen
-    sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
+    () => sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
       .median(3).sharpen({ sigma: 2 }).normalize().png().toBuffer(),
     // C: grayscale + threshold (dark text on light)
-    sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
+    () => sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
       .grayscale().normalize().sharpen({ sigma: 1.5 }).threshold(140).png().toBuffer(),
     // D: inverted (light text on dark backgrounds)
-    sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
+    () => sharp(titleRegion).resize({ width: targetWidth, kernel: 'cubic' })
       .grayscale().negate().normalize().sharpen({ sigma: 1.5 }).threshold(140).png().toBuffer(),
   ]);
 
   // Run OCR on all variants in parallel for speed
-  const ocrResults = await Promise.all(
-    variants.map((v) => Tesseract.recognize(v, 'eng', { logger: () => {} }))
-  );
+  const ocrResults = await parallelMap(variants, (v) => Tesseract.recognize(v, 'eng', { logger: () => {} }));
 
   let bestWord: string | null = null;
   let bestScore = 0;

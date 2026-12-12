@@ -1,3 +1,4 @@
+import { parallelMap } from '../../utils/service-runtime';
 import type {
   PriceSource,
   TrackedPriceItem,
@@ -246,9 +247,7 @@ export function createTrackedPricingService(fetcher: PriceFetcher, options: Trac
     const prices: TrackedPriceResult[] = [];
     for (let index = 0; index < unique.length; index += concurrency) {
       prices.push(
-        ...(await Promise.all(
-          unique.slice(index, index + concurrency).map((item) => fetchOne(item, force, source)),
-        )),
+        ...(await parallelMap(unique.slice(index, index + concurrency), (item) => fetchOne(item, force, source))),
       );
     }
     const refreshedAt = new Date(now());

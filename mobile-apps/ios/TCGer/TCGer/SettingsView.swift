@@ -426,6 +426,7 @@ struct SettingsView: View {
                     }
                 }
 
+                #if !TCGER_SHARED_PREVIEW
                 // Security Section
                 if BiometricAuthManager.isAvailable {
                     Section {
@@ -441,6 +442,8 @@ struct SettingsView: View {
                         Text("Security")
                     }
                 }
+
+                #endif
 
                 // Admin Access Policy governs who may reach a shared server, so
                 // it is meaningless when everything lives on this phone.

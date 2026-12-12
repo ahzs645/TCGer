@@ -83,6 +83,12 @@ final class APIService {
 
     func execute(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         do {
+            #if TCGER_SHARED_PREVIEW
+            // React Native owns the bearer session. A cookie from another
+            // account on this host must never override that identity.
+            var request = request
+            request.httpShouldHandleCookies = false
+            #endif
             let (data, response) = try await session.data(for: request)
             try Task.checkCancellation()
             guard let httpResponse = response as? HTTPURLResponse else {

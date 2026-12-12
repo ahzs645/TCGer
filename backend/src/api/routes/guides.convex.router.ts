@@ -1,3 +1,4 @@
+import { parallel, requestExternal } from '../../utils/service-runtime';
 import { Router } from 'express';
 import {
   guideCardSearchQuerySchema,
@@ -25,7 +26,7 @@ export const convexGuidesRouter = Router();
 convexGuidesRouter.use(requireAuth);
 
 async function fetchConvexJson<T>(req: AuthRequest, path: string): Promise<T> {
-  const response = await fetch(new URL(path, env.CONVEX_HTTP_ORIGIN), {
+  const response = await requestExternal(new URL(path, env.CONVEX_HTTP_ORIGIN), {
     headers: buildProxyHeaders(req)
   });
   if (!response.ok) {
@@ -150,9 +151,9 @@ convexGuidesRouter.get(
   asyncHandler(async (request, response) => {
     const req = request as AuthRequest;
     const filters = guideCardSearchQuerySchema.parse(req.query);
-    const [allGuides, ownedRows] = await Promise.all([
-      fetchConvexJson<CollectionGuideResponse[]>(req, '/guides'),
-      fetchConvexJson<Array<{ key: string; quantity: number }>>(req, '/guides/owned-card-keys')
+    const [allGuides, ownedRows] = await parallel([
+      () => fetchConvexJson<CollectionGuideResponse[]>(req, '/guides'),
+      () => fetchConvexJson<Array<{ key: string; quantity: number }>>(req, '/guides/owned-card-keys')
     ]);
     const guides = allGuides.filter(
       (guide) =>

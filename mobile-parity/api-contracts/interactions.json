@@ -14,7 +14,17 @@
         "frontend/src/lib/api/inventory-intake.ts",
         "frontend/src/lib/api/pricing.ts",
         "frontend/src/lib/api/session-fetch.ts",
-        "frontend/src/lib/api/card-geometry.ts"
+        "frontend/src/lib/api/card-geometry.ts",
+        "frontend/src/lib/api/transport.ts",
+        "packages/client-runtime/src/transport.ts",
+        "packages/client-runtime/src/api/collections.ts",
+        "packages/client-runtime/src/api/cards.ts",
+        "packages/client-runtime/src/api/backups.ts",
+        "packages/client-runtime/src/api/sealed.ts",
+        "packages/client-runtime/src/api/search-completeness.ts",
+        "packages/client-runtime/src/api/inventory-intake.ts",
+        "packages/client-runtime/src/api/pricing.ts",
+        "packages/client-runtime/src/api/card-geometry.ts"
       ],
       "test": "frontend/src/lib/api/server.api-contract.test.ts"
     },
@@ -27,7 +37,8 @@
         "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
         "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift",
         "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScannerGeometry.swift",
-        "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift"
+        "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift",
+        "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift"
       ],
       "test": "mobile-apps/ios/TCGer/TCGerTests/ServerAPIContractTests.swift"
     },
@@ -58,7 +69,10 @@
         "backend/src/api/routes/atomic-operations.guard.ts",
         "backend/src/api/routes/card-geometry.router.ts",
         "backend/src/modules/card-scan/card-geometry.service.ts",
-        "packages/api-types/src/card-geometry.ts"
+        "packages/api-types/src/card-geometry.ts",
+        "backend/src/utils/service-runtime.ts",
+        "backend/src/utils/async-handler.ts",
+        "backend/src/api/routes/index.ts"
       ],
       "test": "backend/src/api/routes/server.api-contract.test.ts",
       "limitation": "Domain services and auth-session lookup are stubbed; this verifies real routing, validation, middleware and HTTP envelopes, not Prisma persistence or live identity."

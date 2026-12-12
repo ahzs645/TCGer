@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import type { TrackedPriceItem } from '@tcg/api-types';
 import { env } from '../../config/env';
 import { fetchWithProviderPolicy } from '../providers/provider-request-queue';
@@ -185,9 +186,9 @@ export class TcgCsvPriceProvider implements PriceProvider {
     if (!match?.groupId) return null;
     const cacheKey = `${match.categoryId}:${match.groupId}`;
     const payload = await cached(groupPayloads, cacheKey, async () => {
-      const [products, prices] = await Promise.all([
-        fetchRows(`${match.categoryId}/${match.groupId}/products`),
-        fetchRows(`${match.categoryId}/${match.groupId}/prices`),
+      const [products, prices] = await parallel([
+        () => fetchRows(`${match.categoryId}/${match.groupId}/products`),
+        () => fetchRows(`${match.categoryId}/${match.groupId}/prices`),
       ]);
       return { products, prices };
     });

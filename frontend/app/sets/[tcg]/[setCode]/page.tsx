@@ -15,9 +15,11 @@ const SUPPORTED_GAMES = new Set<TcgCode>([
   "dragonball",
 ]);
 
-export function generateStaticParams() {
-  return getStaticSetParams();
-}
+// An empty array enables on-demand static generation. The server layout
+// needs the current request's session headers, so only export a generator
+// for the static demo build.
+export const generateStaticParams =
+  process.env.DEMO_EXPORT === "true" ? getStaticSetParams : undefined;
 
 interface SetDetailPageProps {
   params: Promise<{

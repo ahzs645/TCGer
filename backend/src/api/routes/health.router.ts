@@ -1,5 +1,7 @@
 import { Router } from 'express';
 
+import * as Effect from 'effect/Effect';
+import { operation, serve } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 
 export const healthRouter = Router();
@@ -41,22 +43,19 @@ healthRouter.get('/', (_req, res) => {
 
 healthRouter.get('/ready', async (_req, res) => {
   try {
-    const checks: Promise<unknown>[] = [];
-
-    if (env.BACKEND_MODE !== 'convex') {
-      checks.push(import('../../lib/prisma').then(({ prisma }) => prisma.$queryRaw`SELECT 1`));
-    }
-
-    checks.push(
-      fetch(new URL('/health', env.CONVEX_HTTP_ORIGIN)).then((response) => {
-        if (!response.ok) {
-          throw new Error(`Convex returned ${response.status}`);
-        }
-      }),
-    );
-
-    await Promise.all(checks);
-    res.json({ status: 'ready' });
+    const database = operation(async () => {
+      if (env.BACKEND_MODE === 'convex') return;
+      const { prisma } = await import('../../lib/prisma');
+      await prisma.$queryRaw`SELECT 1`;
+    });
+    const upstream = operation(async (signal) => {
+      const response = await fetch(new URL('/health', env.CONVEX_HTTP_ORIGIN), { signal });
+      if (!response.ok) throw new Error(`Convex returned ${response.status}`);
+    });
+    await serve(_req, res, Effect.all([database, upstream], { concurrency: 2 }).pipe(
+      Effect.timeout('8 seconds'),
+      Effect.tap(() => Effect.sync(() => res.json({ status: 'ready' }))),
+    ));
   } catch (_error) {
     res.status(503).json({
       status: 'not_ready',

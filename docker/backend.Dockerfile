@@ -9,6 +9,9 @@ RUN apt-get update \
 
 # Copy monorepo root + workspace package files for dependency resolution
 COPY package*.json ./
+COPY packages/client-runtime/package.json ./packages/client-runtime/
+COPY packages/client-ui/package.json ./packages/client-ui/
+COPY mobile-apps/react-native/package.json ./mobile-apps/react-native/
 COPY packages/api-types/package*.json ./packages/api-types/
 COPY backend/package*.json ./backend/
 COPY frontend/package.json ./frontend/
@@ -63,6 +66,7 @@ RUN apt-get update \
 # Copy monorepo structure for workspace resolution
 COPY --from=build /app/package*.json ./
 COPY --from=build /app/packages/api-types ./packages/api-types
+COPY --from=build /app/backend/node_modules ./backend/node_modules
 COPY --from=build /app/backend/dist ./backend/dist
 COPY --from=build /app/backend/package*.json ./backend/
 COPY --from=build /app/backend/prisma ./backend/prisma

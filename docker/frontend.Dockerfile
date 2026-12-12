@@ -5,6 +5,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Copy monorepo root + workspace package files for dependency resolution
 COPY package*.json ./
+COPY packages/client-runtime/package.json ./packages/client-runtime/
+COPY packages/client-ui/package.json ./packages/client-ui/
+COPY mobile-apps/react-native/package.json ./mobile-apps/react-native/
 COPY packages/api-types/package*.json ./packages/api-types/
 COPY packages/pack-core/package*.json ./packages/pack-core/
 COPY frontend/package*.json ./frontend/

@@ -4,7 +4,12 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "moduleResolution": "node",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@tcg/api-types": ["packages/api-types/dist/index.d.ts"],
+      "@tcg/api-types/*": ["packages/api-types/dist/*"],
+      "effect/*": ["backend/node_modules/effect/dist/*", "node_modules/effect/dist/*"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.test.ts"]

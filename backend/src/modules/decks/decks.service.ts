@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import { prisma } from '../../lib/prisma';
 import type { Prisma } from '@prisma/client';
 import type {
@@ -183,9 +184,9 @@ export async function getDeckOwnership(
   userId: string,
   deckId: string
 ): Promise<DeckOwnershipResult> {
-  const [deck, entries] = await Promise.all([
-    getDeck(userId, deckId),
-    prisma.collection.findMany({
+  const [deck, entries] = await parallel([
+    () => getDeck(userId, deckId),
+    () => prisma.collection.findMany({
       where: { userId },
       select: {
         quantity: true,

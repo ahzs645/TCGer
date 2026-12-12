@@ -1,3 +1,4 @@
+import { requestExternal } from '../../../utils/service-runtime';
 // ---------------------------------------------------------------------------
 // Discord webhook notification channel
 // ---------------------------------------------------------------------------
@@ -5,7 +6,7 @@
 export async function sendDiscord(webhookUrl: string, title: string, body: string): Promise<void> {
   if (!webhookUrl) return;
   try {
-    await fetch(webhookUrl, {
+    await requestExternal(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

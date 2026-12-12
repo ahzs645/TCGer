@@ -771,9 +771,9 @@ struct CollectionCard: Identifiable, Codable, Hashable, Sendable {
 
 struct CollectionCardCopy: Identifiable, Codable, Hashable, Sendable {
     let id: String
-    let condition: String?
-    let language: String?
-    let notes: String?
+    var condition: String?
+    var language: String?
+    var notes: String?
     let price: Double?
     var acquisitionPrice: Double?
     var acquisitionCurrency: String? = nil
@@ -1118,7 +1118,8 @@ struct WishlistCard: Identifiable, Codable, Hashable, Sendable {
     let setSymbolUrl: String?
     let setLogoUrl: String?
     let collectorNumber: String?
-    let notes: String?
+    var notes: String?
+    var desiredQuantity: Int? = nil
     // Mutable because ownership is derived from the collections at read time,
     // not a stored fact about the wishlist entry.
     var owned: Bool

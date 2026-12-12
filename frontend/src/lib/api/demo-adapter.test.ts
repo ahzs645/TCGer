@@ -654,3 +654,27 @@ test("demo inventory keeps unlabeled legacy costs in UNKNOWN and excludes them f
   assert.equal(after.inventoryCost, before.inventoryCost);
   assert.equal(unknown(after) - unknown(before), 100);
 });
+
+test("wishlist color and name persist through creation, patch and a new read", async () => {
+  useDemoStore.getState().init();
+  const created = await (
+    await handleDemoRequest("POST", "/wishlists", {
+      name: "First",
+      colorHex: "AA9977",
+    })
+  ).json();
+  assert.equal(created.colorHex, "AA9977");
+  const path = "/wishlists/" + encodeURIComponent(created.id);
+  assert.equal(
+    (await handleDemoRequest("PATCH", path, { name: "" })).status,
+    400,
+  );
+  assert.equal(
+    (await handleDemoRequest("PATCH", path, { name: "Renamed" })).status,
+    200,
+  );
+  assert.equal(
+    (await (await handleDemoRequest("GET", path)).json()).name,
+    "Renamed",
+  );
+});

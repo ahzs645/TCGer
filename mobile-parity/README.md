@@ -1,6 +1,6 @@
 # Three-platform feature parity execution
 
-TCGer keeps the web app in Next.js, the iOS app in SwiftUI, and the Android app in Jetpack Compose. This directory supplies the shared cross-platform contract plus black-box execution evidence across all three; it does not introduce a shared UI runtime.
+The release matrix covers the Next.js web app, the SwiftUI iOS app and the Jetpack Compose Android app. The [React Native preview](../docs/react-native-transition.md) shares screens with Next.js and reuses the generated selectors. Its Expo bundles, Node transport tests and separate Maestro flow cannot establish native release parity.
 
 The evaluated framework options and the reasons for this hybrid are recorded in
 [`FRAMEWORK_DECISION.md`](FRAMEWORK_DECISION.md).

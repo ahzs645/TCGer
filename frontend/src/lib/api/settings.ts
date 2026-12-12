@@ -1,114 +1,18 @@
-import { sessionFetch } from "./session-fetch";
-import type {
-  AppSettings,
-  AdminAppSettings,
-  UpdateSettingsInput,
-} from "@tcg/api-types";
-import { API_BASE_URL } from "./base-url";
+import { makeSettingsApi } from "@tcg/client-runtime/api/settings";
+import { sessionTransport as transport } from "./transport";
 
-export type {
-  AppSettings,
-  AdminAppSettings,
-  UpdateSettingsInput,
-} from "@tcg/api-types";
-
-export async function getSettings(token?: string | null): Promise<AppSettings> {
-  const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const response = await sessionFetch(`${API_BASE_URL}/settings`, {
-    headers,
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || "Failed to fetch settings");
-  }
-
-  return response.json();
-}
-
-export async function getAdminSettings(
-  token: string,
-): Promise<AdminAppSettings> {
-  const response = await sessionFetch(`${API_BASE_URL}/settings`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch admin settings");
-  }
-
-  return response.json();
-}
-
-export async function updateSettings(
-  data: UpdateSettingsInput,
-  token: string,
-): Promise<AppSettings> {
-  const response = await sessionFetch(`${API_BASE_URL}/settings`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || "Failed to update settings");
-  }
-
-  return response.json();
-}
-
-export type SourceKey = "scryfall" | "yugioh" | "pokemon" | "tcgdex";
-
-export interface SourceDefaults {
-  [key: string]: { url: string; label: string };
-}
-
-export interface TestSourceResult {
-  ok: boolean;
-  latencyMs: number;
-  error?: string;
-}
-
-export async function getSourceDefaults(
-  token: string,
-): Promise<SourceDefaults> {
-  const response = await sessionFetch(
-    `${API_BASE_URL}/settings/source-defaults`,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch source defaults");
-  }
-
-  return response.json();
-}
-
-export async function testSource(
-  source: SourceKey,
-  token: string,
-): Promise<TestSourceResult> {
-  const response = await sessionFetch(`${API_BASE_URL}/settings/test-source`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ source }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to test source");
-  }
-
-  return response.json();
-}
+export {
+  type AppSettings,
+  type AdminAppSettings,
+  type UpdateSettingsInput,
+  type SourceKey,
+  type SourceDefaults,
+  type TestSourceResult,
+} from "@tcg/client-runtime/api/settings";
+export const {
+  getSettings,
+  getAdminSettings,
+  updateSettings,
+  getSourceDefaults,
+  testSource,
+} = makeSettingsApi(transport);

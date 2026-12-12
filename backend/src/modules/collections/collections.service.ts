@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import { gameIdSchema, getGameDefinitionOrDefault } from "@tcg/api-types";
 import type { Collection as PrismaCollection, Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -734,8 +735,8 @@ function parseOptionalDate(value: string | null | undefined) {
 }
 
 export async function getUserBinders(userId: string) {
-  const [binders, looseCollections] = await Promise.all([
-    prisma.binder.findMany({
+  const [binders, looseCollections] = await parallel([
+    () => prisma.binder.findMany({
       where: { userId },
       include: {
         shareLinks: { orderBy: { createdAt: 'desc' } },
@@ -745,7 +746,7 @@ export async function getUserBinders(userId: string) {
       },
       orderBy: { updatedAt: 'desc' }
     }),
-    prisma.collection.findMany({
+    () => prisma.collection.findMany({
       where: { userId, binderId: null },
       include: collectionInclude,
       orderBy: { updatedAt: 'desc' }

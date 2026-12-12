@@ -19,7 +19,9 @@ The public browser demo uses sample/browser-local data. iOS phone-only data stay
 - `frontend/` - Next.js 16.4 web app (app router).
 - `services/` - Optional cache services (scryfall-bulk, ygo-cache, tcgdex-cache, pokemon-cache).
 - `docker/` - Compose files, nginx gateway, cache backup scripts.
-- `mobile-apps/` - iOS SwiftUI and Android Jetpack Compose clients.
+- `mobile-apps/` - iOS SwiftUI and Android Jetpack Compose clients plus the Expo React Native preview.
+- `packages/client-runtime/` - shared Effect services, session-aware HTTP and local collection logic.
+- `packages/client-ui/` - collection screens shared between React Native and Next.js via React Native Web.
 - `docs/` - Starlight documentation site source + OpenAPI spec.
 
 ## Adding games
@@ -253,6 +255,9 @@ Useful overrides:
 The generated artifacts are written to the named Docker volume `tcger_card_scan_data`.
 
 ## Mobile apps
+
+To try the [shared React Native workspace](docs/react-native-transition.md), run `npm run clients:check` after installing the monorepo dependencies. Use `npm run dev:mobile` for Expo or open **Collection workspace** on the web dashboard. The preview has its own application ID and storage.
+
 - iOS SwiftUI client with dashboard, collections, scanner, and API service layers lives in `mobile-apps/ios/TCGer` (in progress).
 - Android client is in `mobile-apps/android`, with local Room storage and server-backed collections, scanner, account, and backup workflows.
 

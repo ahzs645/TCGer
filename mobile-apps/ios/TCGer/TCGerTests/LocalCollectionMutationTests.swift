@@ -16,6 +16,43 @@ final class LocalCollectionMutationTests: XCTestCase {
         if FileManager.default.fileExists(atPath: root.path) { try FileManager.default.removeItem(at: root) }
     }
 
+    func testSharedWishlistQuantitySurvivesReloadWithoutDuplicatingThePrinting() throws {
+        let list = store.createWishlist(name: "Playset", description: nil, colorHex: nil)
+        let first = try store.addCardToWishlist(wishlistId: list.id, card: card(), requestedCopies: 3)
+        let second = try store.addCardToWishlist(wishlistId: list.id, card: card(), requestedCopies: 1, notes: "Deck")
+        XCTAssertEqual(first.id, second.id)
+        XCTAssertThrowsError(try store.addCardToWishlist(wishlistId: list.id, card: card(), requestedCopies: 99))
+        let reloaded = LocalStore(persistenceRepository: FileLocalStorePersistenceRepository(rootDirectory: root))
+        let saved = try XCTUnwrap(reloaded.getWishlists().first { $0.id == list.id })
+        XCTAssertEqual(saved.cards.count, 1)
+        XCTAssertEqual(saved.cards.first?.desiredQuantity, 4)
+        XCTAssertEqual(saved.cards.first?.notes, "Deck")
+    }
+
+    func testSharedEditAndMoveUsesOnePhysicalCopy() throws {
+        let start = store.createCollection(name: "Source", description: nil, colorHex: nil)
+        let target = store.createCollection(name: "Target", description: nil, colorHex: nil)
+        let first = try add(card(), to: start.id)
+        let copy = try XCTUnwrap(first.copies.first)
+        _ = try add(card(), to: start.id)
+        _ = try store.updateCardInBinder(binderId: start.id, collectionCardOrCopyId: copy.id,
+            quantity: nil, condition: nil, language: "ja", notes: "Signed copy", acquisitionPrice: nil,
+            acquiredAt: nil, variant: nil, isSigned: nil, isAltered: nil, gradingCompany: nil, gradingScore: nil,
+            certNumber: nil, storageLocation: nil, includeOwnedCopyDetails: false, includeAcquisitionDetails: false,
+            tagIds: nil, newTags: nil, newPrint: nil, targetBinderId: target.id, replaceCopyFields: true)
+        let reloaded = LocalStore(persistenceRepository: FileLocalStorePersistenceRepository(rootDirectory: root))
+        let lists = reloaded.getCollections()
+        let moved = try XCTUnwrap(lists.first { $0.id == target.id }?.cards.first?.copies.first)
+        let sibling = try XCTUnwrap(lists.first { $0.id == start.id }?.cards.first?.copies.first)
+        XCTAssertEqual(moved.id, copy.id)
+        XCTAssertEqual(moved.language, "ja")
+        XCTAssertEqual(moved.notes, "Signed copy")
+        XCTAssertNil(moved.condition)
+        XCTAssertNotEqual(sibling.id, copy.id)
+        XCTAssertEqual(sibling.condition, "NM")
+        XCTAssertNil(sibling.notes)
+    }
+
     func testWishlistExclusionsPersistAndManualAddRestoresCard() throws {
         let list = store.createWishlist(name: "Darkrai", description: nil, colorHex: nil)
         let removed = try store.addCardToWishlist(wishlistId: list.id, card: card())

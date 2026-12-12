@@ -1,3 +1,4 @@
+import { parallel, parallelMap, requestExternal } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 import type { TcgSet } from '@tcg/api-types';
 import type {
@@ -80,7 +81,7 @@ async function rateLimitedFetch(input: string, init?: RequestInit): Promise<Resp
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    return await requestExternal(input, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timeoutId);
   }
@@ -230,9 +231,9 @@ export class PokemonAdapter implements TcgAdapter {
   private static readonly MAX_PRINT_PAGES = 3;
 
   async searchCards(query: string): Promise<CardDTO[]> {
-    const [providerCards, catalog] = await Promise.all([
-      this.searchProviderCards(query),
-      safePokemonWorldChampionshipCatalog()
+    const [providerCards, catalog] = await parallel([
+      () => this.searchProviderCards(query),
+      () => safePokemonWorldChampionshipCatalog()
     ]);
     const championshipCards = searchPokemonWorldChampionshipCatalog(catalog, query, 20);
     const championshipFirst = /\b(world|worlds|wcd|replica|memorabilia|20\d{2})\b/i.test(query);
@@ -281,11 +282,11 @@ export class PokemonAdapter implements TcgAdapter {
       return [];
     }
 
-    const [providerCards, catalog] = await Promise.all([
-      isTCGdex
+    const [providerCards, catalog] = await parallel([
+      () => isTCGdex
         ? this.fetchTCGdexCardsByName(trimmed, options.limit)
         : this.fetchPokemonCardsByName(trimmed, options.limit),
-      safePokemonWorldChampionshipCatalog()
+      () => safePokemonWorldChampionshipCatalog()
     ]);
     const championshipCards = cardsByWorldChampionshipName(catalog, trimmed);
     const cards = this.deduplicateCards([...providerCards, ...championshipCards]);
@@ -421,7 +422,7 @@ export class PokemonAdapter implements TcgAdapter {
       }
 
       // Fetch full details for each card to get set name and rarity
-      const detailPromises = data.map(async (card) => {
+      return await parallelMap(data, async (card) => {
         try {
           const detailResponse = await rateLimitedFetch(`${TCGDEX_CARDS_ENDPOINT}/${card.id}`);
           if (detailResponse.ok) {
@@ -436,8 +437,6 @@ export class PokemonAdapter implements TcgAdapter {
         }
         return this.mapTCGdexCard(card);
       });
-
-      return await Promise.all(detailPromises);
     } catch (error) {
       console.error('PokemonAdapter.searchTCGdex error', error);
       return [];
@@ -994,24 +993,22 @@ export class PokemonAdapter implements TcgAdapter {
         break;
       }
 
-      const detailed = await Promise.all(
-        data.map(async (entry) => {
-          try {
-            const detail = await rateLimitedFetch(`${TCGDEX_CARDS_ENDPOINT}/${entry.id}`);
-            if (!detail.ok) {
-              return this.mapTCGdexCard(entry);
-            }
-            const detailPayload = await detail.json() as
-              | { data: TCGdexCardDetail }
-              | TCGdexCardDetail;
-            const detailCard = this.tcgdexDetailCard(detailPayload);
-            return detailCard ? this.mapTCGdexDetailCard(detailCard) : this.mapTCGdexCard(entry);
-          } catch (error) {
-            console.error(`Failed to fetch TCGdex print ${entry.id}`, error);
+      const detailed = await parallelMap(data, async (entry) => {
+        try {
+          const detail = await rateLimitedFetch(`${TCGDEX_CARDS_ENDPOINT}/${entry.id}`);
+          if (!detail.ok) {
             return this.mapTCGdexCard(entry);
           }
-        })
-      );
+          const detailPayload = await detail.json() as
+            | { data: TCGdexCardDetail }
+            | TCGdexCardDetail;
+          const detailCard = this.tcgdexDetailCard(detailPayload);
+          return detailCard ? this.mapTCGdexDetailCard(detailCard) : this.mapTCGdexCard(entry);
+        } catch (error) {
+          console.error(`Failed to fetch TCGdex print ${entry.id}`, error);
+          return this.mapTCGdexCard(entry);
+        }
+      });
 
       prints.push(...detailed);
 
@@ -1374,26 +1371,7 @@ export class PokemonAdapter implements TcgAdapter {
   }
 
   private async mapWithConcurrency<T, R>(items: T[], limit: number, mapper: (item: T, index: number) => Promise<R>): Promise<R[]> {
-    if (!items.length) {
-      return [];
-    }
-    const results: R[] = new Array(items.length);
-    let cursor = 0;
-
-    const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-      // eslint-disable-next-line no-constant-condition
-      while (true) {
-        const currentIndex = cursor;
-        cursor += 1;
-        if (currentIndex >= items.length) {
-          break;
-        }
-        results[currentIndex] = await mapper(items[currentIndex], currentIndex);
-      }
-    });
-
-    await Promise.all(workers);
-    return results;
+    return parallelMap(items, mapper, limit);
   }
 
   private async fetchPokemonVariantMetadata(card: PokemonCard): Promise<PokemonPrintMetadata | null> {
@@ -1472,7 +1450,7 @@ export class PokemonAdapter implements TcgAdapter {
 
   private async fetchTcgDexCardDetailByUrl(url: string): Promise<TCGdexCardDetail | null> {
     try {
-      const response = await fetch(url);
+      const response = await requestExternal(url);
       if (!response.ok) {
         return null;
       }

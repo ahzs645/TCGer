@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 import type { ParamsDictionary } from 'express-serve-static-core';
 import type { ParsedQs } from 'qs';
 
+import { operation, serve } from './service-runtime';
+
 export const asyncHandler =
   <
     Params = ParamsDictionary,
@@ -16,7 +18,7 @@ export const asyncHandler =
   ) =>
   async (req: Request<Params, ResBody, ReqBody, ReqQuery>, res: Response<ResBody>, next: NextFunction) => {
     try {
-      await handler(req, res);
+      await serve(req as unknown as Request, res, operation(() => handler(req, res)));
     } catch (error) {
       next(error);
     }

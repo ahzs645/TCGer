@@ -23,7 +23,7 @@ const nextConfig = {
     NEXT_PUBLIC_DEMO_EXPORT: isDemoExport ? 'true' : 'false'
   },
   outputFileTracingRoot: path.join(__dirname, '..'),
-  transpilePackages: ['@tcg/pack-core'],
+  transpilePackages: ['@tcg/pack-core', '@tcg/client-runtime', '@tcg/client-ui'],
   // @huggingface/transformers (client-side embedding scanner) conditionally
   // requires Node-only packages. Exclude them from the browser bundle so the
   // ONNX Runtime Web (WASM/WebGPU) path is used instead.
@@ -31,6 +31,7 @@ const nextConfig = {
     config.resolve = config.resolve || {};
     config.resolve.alias = {
       ...config.resolve.alias,
+      'react-native$': 'react-native-web',
       sharp$: false,
       'onnxruntime-node$': false,
       // Resolve the submodule straight to its source, so a fresh clone needs only
@@ -44,6 +45,7 @@ const nextConfig = {
   // aliases above.
   turbopack: {
     resolveAlias: {
+      'react-native': 'react-native-web',
       sharp: './src/lib/empty-module.js',
       'onnxruntime-node': './src/lib/empty-module.js',
       '@tcg/pack-core/experience': '../packages/pack-core/src/experience/index.ts',

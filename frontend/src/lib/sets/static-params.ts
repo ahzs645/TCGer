@@ -13,11 +13,9 @@ interface StaticSetParam {
  * (`output: export` requires generateStaticParams on dynamic routes).
  * Always includes the demo fixture sets; additionally includes every set from
  * the catalog packs in public/catalog when those build artifacts are present.
- * Returns [] outside DEMO_EXPORT so normal builds keep the routes dynamic.
+ * The route registers this generator only for the static demo export.
  */
 export async function getStaticSetParams(): Promise<StaticSetParam[]> {
-  if (process.env.DEMO_EXPORT !== "true") return [];
-
   const params = new Map<string, StaticSetParam>();
   for (const card of DEMO_CARDS) {
     const setCode = splitDemoPrintingCode(card.setCode).setCode;

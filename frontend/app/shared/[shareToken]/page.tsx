@@ -10,11 +10,11 @@ import { getPublicCollection } from "@/lib/api/public-collections";
 
 const STATIC_EXPORT_SHARE_TOKEN = "__static-export-placeholder__";
 
-export function generateStaticParams() {
-  return process.env.DEMO_EXPORT === "true"
-    ? [{ shareToken: STATIC_EXPORT_SHARE_TOKEN }]
-    : [];
-}
+// Empty params would cache a route that needs session headers at runtime.
+export const generateStaticParams =
+  process.env.DEMO_EXPORT === "true"
+    ? () => [{ shareToken: STATIC_EXPORT_SHARE_TOKEN }]
+    : undefined;
 
 export const metadata: Metadata = {
   title: "Shared Binder",

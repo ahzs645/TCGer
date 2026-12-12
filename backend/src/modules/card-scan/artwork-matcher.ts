@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 /**
  * Artwork-first card matching using color grid fingerprints.
  *
@@ -343,9 +344,9 @@ export async function buildArtworkDatabase(
   for (const entry of entries) {
     try {
       const imageBuffer = await readFile(entry.imagePath);
-      const [fp, hsv] = await Promise.all([
-        computeArtworkFingerprint(imageBuffer, tcg, gridSize),
-        computeHsvHistogram(imageBuffer),
+      const [fp, hsv] = await parallel([
+        () => computeArtworkFingerprint(imageBuffer, tcg, gridSize),
+        () => computeHsvHistogram(imageBuffer),
       ]);
       results.push({
         externalId: entry.externalId,

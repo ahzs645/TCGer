@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "TCGer Preview",
+    "slug": "tcger-preview",
+    "version": "0.1.0",
+    "scheme": "tcger-preview",
+    "icon": "../ios/TCGer/TCGer/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ahmadjalil.tcger.preview",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.ahmadjalil.tcger.preview",
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Scan cards and binder pages. Connected recognition can send photos to your TCGer server.",
+          "photosPermission": "Choose card photos, binder pages or pack artwork. Connected recognition can send photos to your TCGer server.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-local-authentication",
+      "./apple/withTCGer.js"
+    ]
+  }
+}

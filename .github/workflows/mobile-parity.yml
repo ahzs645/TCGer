@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - "mobile-apps/react-native/**"
       - "mobile-apps/android/**"
       - "!mobile-apps/android/**/*.md"
       - "mobile-apps/ios/**"
@@ -27,6 +28,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "mobile-apps/react-native/**"
       - "mobile-apps/android/**"
       - "!mobile-apps/android/**/*.md"
       - "mobile-apps/ios/**"
@@ -132,6 +134,8 @@ jobs:
         run: |
           npm exec --workspace=@tcg/backend -- jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
           npm --prefix frontend run test:geometry
+      - name: Check shared clients and React Native contract fixtures
+        run: npm run clients:check
       - name: Verify web consumers and Express routes
         run: npm run api-contracts:js
       - name: Verify Convex HTTP actions and persistence

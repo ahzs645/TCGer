@@ -17,7 +17,21 @@
           "frontend/app/page.tsx",
           "frontend/src/components/dashboard/dashboard-content.tsx",
           "frontend/src/lib/dashboard-stats.ts",
-          "frontend/src/stores/game-filter.ts"
+          "frontend/src/stores/game-filter.ts",
+          "packages/client-runtime/src/dashboard-stats.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/home.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "packages/client-ui/src/distribution.tsx",
+          "frontend/src/components/auth/setup-guard.tsx"
         ],
         "tests": [
           {
@@ -29,6 +43,11 @@
             "runner": "node-test",
             "id": "home.dashboard",
             "path": "frontend/src/lib/dashboard-stats.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "home.dashboard",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -39,7 +58,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/DashboardView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/DashboardView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -78,7 +100,19 @@
           "frontend/src/lib/inventory-events.ts",
           "frontend/src/stores/tags.ts",
           "frontend/src/stores/game-filter.ts",
-          "frontend/src/stores/demo-store.ts"
+          "frontend/src/stores/demo-store.ts",
+          "packages/client-runtime/src/api/collections.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/collection.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts"
         ],
         "tests": [
           {
@@ -90,6 +124,11 @@
             "runner": "node-test",
             "id": "collections.browse",
             "path": "frontend/src/stores/private-session.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "collections.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -114,7 +153,11 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/maestro/apple-library.yaml"
         ],
         "tests": [
           {
@@ -174,7 +217,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/Components/CollectionCardRow.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/Components/CardSearchResults.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/CollectionDetailView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/CardSearchView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardSearchView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -227,13 +273,30 @@
           "convex-backend/convex/http.ts",
           "convex-backend/convex/bridge.ts",
           "mobile-parity/api-contracts/interactions.json",
-          "frontend/src/lib/api/server.api-contract.test.ts"
+          "frontend/src/lib/api/server.api-contract.test.ts",
+          "packages/client-runtime/src/api/collections.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/collection.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts"
         ],
         "tests": [
           {
             "runner": "playwright",
             "id": "collections.create",
             "path": "frontend/tests/parity/feature-parity.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "collections.create",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -257,7 +320,11 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/maestro/apple-library.yaml"
         ],
         "tests": [
           {
@@ -328,7 +395,24 @@
           "frontend/app/demo/cards/page.tsx",
           "frontend/src/components/cards/card-preview.tsx",
           "frontend/src/lib/api/catalog-corrections.ts",
-          "frontend/src/lib/api/banlists.ts"
+          "frontend/src/lib/api/banlists.ts",
+          "packages/client-runtime/src/api/cards.ts",
+          "packages/client-runtime/src/api/search-completeness.ts",
+          "packages/client-runtime/src/api/catalog-corrections.ts",
+          "packages/client-runtime/src/api/banlists.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "frontend/src/lib/data/demo-cards.ts",
+          "packages/client-runtime/src/demo-cards.ts"
         ],
         "tests": [
           {
@@ -340,6 +424,11 @@
             "runner": "playwright",
             "id": "cards.search",
             "path": "frontend/tests/parity/reliability.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "cards.search",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -365,7 +454,10 @@
           "backend/src/modules/cards/cards.service.ts",
           "backend/src/modules/adapters/magic-adapter.ts",
           "backend/src/api/middleware/error-handler.ts",
-          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -417,7 +509,8 @@
           "frontend/src/components/cards/card-search-panel.tsx",
           "frontend/src/components/cards/card-preview.tsx",
           "frontend/src/components/game-features/package-capabilities.tsx",
-          "frontend/src/lib/api/pricing.ts"
+          "frontend/src/lib/api/pricing.ts",
+          "packages/client-runtime/src/api/pricing.ts"
         ],
         "status": "partial",
         "implementation": {
@@ -435,7 +528,10 @@
           "mobile-apps/ios/TCGer/TCGer/Services/JustTCGPricing.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/Components/CardSearchResults.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/CardSearchView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -485,13 +581,32 @@
           "frontend/app/wishlists/page.tsx",
           "frontend/src/components/wishlists/wishlist-content.tsx",
           "frontend/src/lib/wishlists/sync.ts",
-          "frontend/src/lib/api/wishlists.ts"
+          "frontend/src/lib/api/wishlists.ts",
+          "packages/client-runtime/src/api/wishlists.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/collection.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "frontend/src/lib/api/demo-adapter.ts",
+          "frontend/src/stores/demo-store.ts"
         ],
         "tests": [
           {
             "runner": "playwright",
             "id": "wishlists.browse",
             "path": "frontend/tests/parity/feature-parity.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "wishlists.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -503,7 +618,13 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/WishlistsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Wishlists.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Wishlists.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/LocalCollectionMutationTests.swift"
         ],
         "status": "implemented",
         "implementation": {
@@ -532,13 +653,31 @@
       "web": {
         "sources": [
           "frontend/src/components/wishlists/wishlist-content.tsx",
-          "frontend/src/stores/wishlists.ts"
+          "frontend/src/stores/wishlists.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/collection.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "frontend/src/lib/api/demo-adapter.ts",
+          "frontend/src/stores/demo-store.ts"
         ],
         "tests": [
           {
             "runner": "playwright",
             "id": "wishlists.create",
             "path": "frontend/tests/parity/feature-parity.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "wishlists.create",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -559,7 +698,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/Components/AddWishlistRuleSheet.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/Components/WishlistPickerSheet.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/SetDetailView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/WishlistDetailView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/WishlistDetailView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -621,7 +763,20 @@
           "frontend/src/lib/api/user-preferences.ts",
           "frontend/src/lib/api/user.ts",
           "backend/src/api/routes/convex-http.proxy.ts",
-          "backend/src/api/routes/convex-http.proxy.test.ts"
+          "backend/src/api/routes/convex-http.proxy.test.ts",
+          "packages/client-runtime/src/api/settings.ts",
+          "packages/client-runtime/src/api/user-preferences.ts",
+          "packages/client-runtime/src/api/user.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts"
         ],
         "tests": [
           {
@@ -638,6 +793,11 @@
             "runner": "node-test",
             "id": "settings.browse",
             "path": "frontend/src/lib/auth-lifecycle.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "settings.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -659,7 +819,10 @@
           "backend/src/api/routes/convex-http.proxy.test.ts",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+Auth.swift",
-          "mobile-apps/ios/TCGer/TCGerTests/NativeAuthTransportTests.swift"
+          "mobile-apps/ios/TCGer/TCGerTests/NativeAuthTransportTests.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -721,7 +884,21 @@
       "web": {
         "sources": [
           "frontend/app/sets/page.tsx",
-          "frontend/src/components/sets/set-browser.tsx"
+          "frontend/src/components/sets/set-browser.tsx",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts",
+          "frontend/app/sets/[tcg]/[setCode]/page.tsx",
+          "frontend/app/demo/sets/[tcg]/[setCode]/page.tsx",
+          "frontend/src/lib/sets/static-params.ts"
+        ],
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "sets.browse",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
         ],
         "status": "implemented",
         "implementation": {
@@ -731,7 +908,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/SetBrowserView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/SetBrowserView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -776,7 +956,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PokedexView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PokedexView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -810,7 +993,15 @@
       "web": {
         "sources": [
           "frontend/app/decks/page.tsx",
-          "frontend/src/lib/api/decks.ts"
+          "frontend/src/lib/api/decks.ts",
+          "packages/client-runtime/src/api/decks.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -824,7 +1015,11 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/DecksView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/DecksView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -866,7 +1061,12 @@
         "sources": [
           "frontend/app/guides/page.tsx",
           "frontend/src/components/guides/collection-guides-content.tsx",
-          "frontend/src/lib/api/guides.ts"
+          "frontend/src/lib/api/guides.ts",
+          "packages/client-runtime/src/api/guides.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -877,7 +1077,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CollectionGuidesView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Guides.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Guides.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -912,7 +1115,12 @@
       "web": {
         "sources": [
           "frontend/app/sealed/page.tsx",
-          "frontend/src/lib/api/sealed.ts"
+          "frontend/src/lib/api/sealed.ts",
+          "packages/client-runtime/src/api/sealed.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -923,7 +1131,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/SealedInventoryView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Sealed.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Sealed.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -974,7 +1185,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1019,7 +1233,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1054,7 +1271,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1097,7 +1317,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1135,7 +1358,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -1178,7 +1404,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1215,7 +1444,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1253,7 +1485,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1291,7 +1526,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1328,7 +1566,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/PackOpeningInterface.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1365,7 +1606,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js"
+          "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1403,7 +1647,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js"
+          "mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle/pack-opening.js",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1439,7 +1686,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1474,7 +1724,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningResultsViews.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1519,7 +1772,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningReviewSheet.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1552,7 +1808,8 @@
         "sources": [
           "frontend/src/components/packs/pack-opening-review-sheet.tsx",
           "frontend/src/lib/api/sealed.ts",
-          "frontend/src/components/scan/scanner-workbench.tsx"
+          "frontend/src/components/scan/scanner-workbench.tsx",
+          "packages/client-runtime/src/api/sealed.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1570,7 +1827,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PackOpeningReviewSheet.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1628,7 +1888,10 @@
           "mobile-apps/ios/TCGer/TCGer/Services/PackOfflineDownloadManager.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/PackSelectionSheet.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/PackOpeningAssetCache.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/ImageCache.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/ImageCache.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -1663,7 +1926,13 @@
       "web": {
         "sources": [
           "frontend/app/online-codes/page.tsx",
-          "frontend/src/components/online-codes/online-codes-content.tsx"
+          "frontend/src/components/online-codes/online-codes-content.tsx",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts",
+          "frontend/src/lib/api/online-codes.ts",
+          "packages/client-runtime/src/api/online-codes.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1674,7 +1943,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/OnlineCodesView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+OnlineCodes.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+OnlineCodes.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1709,7 +1981,15 @@
       "web": {
         "sources": [
           "frontend/app/prices/page.tsx",
-          "frontend/src/lib/api/pricing.ts"
+          "frontend/src/lib/api/pricing.ts",
+          "packages/client-runtime/src/api/pricing.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1720,7 +2000,11 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/PricesView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Finance.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Finance.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -1755,7 +2039,12 @@
       "web": {
         "sources": [
           "frontend/app/analytics/page.tsx",
-          "frontend/src/lib/api/analytics.ts"
+          "frontend/src/lib/api/analytics.ts",
+          "packages/client-runtime/src/api/analytics.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1766,7 +2055,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/AnalyticsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Portfolio.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Portfolio.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1801,7 +2093,12 @@
       "web": {
         "sources": [
           "frontend/app/trades/page.tsx",
-          "frontend/src/lib/api/trading.ts"
+          "frontend/src/lib/api/trading.ts",
+          "packages/client-runtime/src/api/trading.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1815,7 +2112,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/TradesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/TradesView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1859,7 +2159,12 @@
           "frontend/app/demo/activity/page.tsx",
           "frontend/app/activity/page.tsx",
           "frontend/src/components/activity/activity-page.tsx",
-          "frontend/src/lib/api/notifications.ts"
+          "frontend/src/lib/api/notifications.ts",
+          "packages/client-runtime/src/api/notifications.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "tests": [
           {
@@ -1880,7 +2185,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ActivityView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ActivityView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1924,7 +2232,11 @@
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/components/scan/video-scan-lab.tsx",
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "frontend/src/lib/scan/recognize-crop.ts"
+          "frontend/src/lib/scan/recognize-crop.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "status": "partial",
         "implementation": {
@@ -1938,7 +2250,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCamera.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -1965,7 +2280,11 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/scan/card-scan-panel.tsx"
+          "frontend/src/components/scan/card-scan-panel.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -1975,7 +2294,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2001,7 +2323,12 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -2012,7 +2339,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2048,7 +2378,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2090,7 +2423,10 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCameraThrottle.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCamera.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCamera.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -2148,7 +2484,9 @@
           "frontend/app/scan/page.tsx",
           "frontend/src/components/scan/card-scan-panel.tsx",
           "frontend/src/lib/scan/use-capture-processing.ts",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/card-geometry.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "tests": [
           {
@@ -2201,7 +2539,10 @@
           "mobile-parity/api-contracts/interactions.json",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardCropper.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -2292,7 +2633,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BinderPageScanner.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/BinderPageReviewView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/BinderPageReviewView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2340,7 +2684,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2376,7 +2723,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2412,7 +2762,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2439,7 +2792,10 @@
         "sources": [
           "frontend/app/scan/page.tsx",
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/components/scan/video-scan-lab.tsx"
+          "frontend/src/components/scan/video-scan-lab.tsx",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "partial",
         "implementation": {
@@ -2451,7 +2807,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2479,7 +2838,10 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/video-scan-lab.tsx",
-          "frontend/src/components/scan/use-video-scan-processor.ts"
+          "frontend/src/components/scan/use-video-scan-processor.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2490,7 +2852,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2518,7 +2883,10 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2535,7 +2903,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2575,7 +2946,10 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
-          "mobile-parity/SCANNER_PACK_MATRIX.md"
+          "mobile-parity/SCANNER_PACK_MATRIX.md",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2592,7 +2966,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2665,7 +3042,10 @@
           "mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/QueryColorNormalization.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ANN/ANNIndex.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ANN/CardIndexMetadataStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ANN/CardIndexMetadataStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2706,7 +3086,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2748,7 +3131,10 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/QueryColorNormalization.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/CardEmbeddingEncoder.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGameAcceptancePolicy.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGameAcceptancePolicy.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -2809,7 +3195,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2850,7 +3239,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2893,7 +3285,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2947,7 +3342,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPriceMode.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2976,7 +3374,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/shared-scan-session.tsx",
-          "frontend/src/lib/api/scan-sessions.ts"
+          "frontend/src/lib/api/scan-sessions.ts",
+          "packages/client-runtime/src/api/scan-sessions.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -2986,7 +3385,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3016,7 +3418,8 @@
           "frontend/src/components/scan/shared-scan-session.tsx",
           "frontend/src/lib/api/scan-sessions.ts",
           "convex-backend/convex/scanSessions.ts",
-          "convex-backend/convex/scanSessionsHttp.ts"
+          "convex-backend/convex/scanSessionsHttp.ts",
+          "packages/client-runtime/src/api/scan-sessions.ts"
         ],
         "tests": [
           {
@@ -3033,7 +3436,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3067,7 +3473,12 @@
           "frontend/src/components/scan/intake-recovery.tsx",
           "frontend/src/lib/api/demo-inventory.ts",
           "frontend/src/lib/api/demo-adapter.ts",
-          "frontend/src/lib/intake/durable-intake.test.ts"
+          "frontend/src/lib/intake/durable-intake.test.ts",
+          "packages/client-runtime/src/api/inventory-intake.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "tests": [
           {
@@ -3092,7 +3503,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/InventoryRecoveryView.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerStagingStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerStagingStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -3136,7 +3550,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3164,7 +3581,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/shared-scan-session.tsx",
-          "frontend/src/lib/api/scan-sessions.ts"
+          "frontend/src/lib/api/scan-sessions.ts",
+          "packages/client-runtime/src/api/scan-sessions.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3181,7 +3599,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScanSessions.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScanSessions.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3249,7 +3670,10 @@
           "backend/src/api/routes/collections.router.ts",
           "convex-backend/convex/binderPageRecovery.test.ts",
           "packages/api-types/src/collections.ts",
-          "packages/api-types/src/health.ts"
+          "packages/api-types/src/health.ts",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -3284,7 +3708,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3301,7 +3726,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3350,7 +3778,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/SettingsView.swift"
+          "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3390,7 +3821,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3425,7 +3859,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3441,7 +3876,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3492,7 +3930,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3539,7 +3980,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3577,7 +4021,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3606,7 +4053,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3617,7 +4065,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerDevModeStore.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3645,7 +4096,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "partial",
         "implementation": {
@@ -3657,7 +4109,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerDevModeStore.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3696,7 +4151,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3736,7 +4194,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerReplay.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3783,7 +4244,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerReferenceBrowserView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerReferenceBrowserView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3829,7 +4293,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerAssetDiagnostics.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3857,7 +4324,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3867,7 +4335,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift"
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3895,7 +4366,8 @@
       "web": {
         "sources": [
           "frontend/src/components/scan/card-scan-panel.tsx",
-          "frontend/src/lib/api/scan.ts"
+          "frontend/src/lib/api/scan.ts",
+          "packages/client-runtime/src/api/scan.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3912,7 +4384,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -3964,7 +4439,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4004,7 +4482,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4044,7 +4525,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4084,7 +4568,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4124,7 +4611,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4163,7 +4653,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4203,7 +4696,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4242,7 +4738,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4282,7 +4781,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4322,7 +4824,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPerfOptions.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4353,7 +4858,8 @@
           "frontend/src/lib/api/backups.ts",
           "packages/api-types/src/portable-backup.ts",
           "frontend/src/components/account/backup-panel.tsx",
-          "frontend/src/lib/storage/legacy-collection-rows.ts"
+          "frontend/src/lib/storage/legacy-collection-rows.ts",
+          "packages/client-runtime/src/api/backups.ts"
         ],
         "tests": [
           {
@@ -4389,7 +4895,10 @@
           "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
           "tools/mobile-parity/ios-fixtures.mjs",
           "mobile-parity/fixtures/portable-backup-v2.json",
-          "mobile-parity/fixtures/portable-backup-merge-v2.json"
+          "mobile-parity/fixtures/portable-backup-merge-v2.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -4444,13 +4953,23 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/cards/card-search-panel.tsx"
+          "frontend/src/components/cards/card-search-panel.tsx",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "tests": [
           {
             "runner": "playwright",
             "id": "cards.filteredSearch",
             "path": "frontend/tests/parity/portable-workflows.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "cards.filteredSearch",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -4461,7 +4980,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Views/CardSearchView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/CardSearchView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -4520,7 +5042,10 @@
           "backend/src/api/routes/collections.router.ts",
           "convex-backend/convex/binderPageRecovery.test.ts",
           "packages/api-types/src/collections.ts",
-          "packages/api-types/src/health.ts"
+          "packages/api-types/src/health.ts",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -4552,7 +5077,10 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/collections/sandbox/detail-panel.tsx"
+          "frontend/src/components/collections/sandbox/detail-panel.tsx",
+          "packages/client-ui/src/copies.tsx",
+          "packages/client-ui/src/collection.tsx",
+          "packages/client-runtime/src/remote.ts"
         ],
         "tests": [
           {
@@ -4576,7 +5104,12 @@
           "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
           "tools/mobile-parity/ios-fixtures.mjs",
           "mobile-parity/fixtures/portable-backup-v2.json",
-          "mobile-parity/fixtures/portable-backup-merge-v2.json"
+          "mobile-parity/fixtures/portable-backup-merge-v2.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/LocalCollectionMutationTests.swift"
         ],
         "tests": [
           {
@@ -4625,7 +5158,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Models/SmartFolderModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/SmartFolderModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4657,7 +5193,13 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/components/account/account-settings-dialog.tsx"
+          "frontend/src/components/account/account-settings-dialog.tsx",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/api/user.ts",
+          "frontend/src/components/collection-workspace.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -4669,7 +5211,16 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ProfileView.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+Auth.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+User.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+User.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/src/security.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/apple/LibraryBridge.m",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/workflows.tsx",
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift"
         ],
         "status": "implemented",
         "implementation": {
@@ -4696,7 +5247,8 @@
         "sources": [
           "frontend/src/components/scan/scanner-workbench.tsx",
           "frontend/src/lib/api/binder-pages.ts",
-          "frontend/src/lib/intake/durable-intake.ts"
+          "frontend/src/lib/intake/durable-intake.ts",
+          "packages/client-runtime/src/api/binder-pages.ts"
         ],
         "tests": [
           {
@@ -4723,7 +5275,10 @@
           "backend/src/api/routes/collections.router.ts",
           "convex-backend/convex/binderPageRecovery.test.ts",
           "packages/api-types/src/collections.ts",
-          "packages/api-types/src/health.ts"
+          "packages/api-types/src/health.ts",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -4756,13 +5311,22 @@
       "web": {
         "sources": [
           "frontend/src/components/grading/grading-workspace.tsx",
-          "frontend/app/prices/grading/page.tsx"
+          "frontend/app/prices/grading/page.tsx",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/remote.ts"
         ],
         "tests": [
           {
             "runner": "playwright",
             "id": "pricing.gradingWorkspace",
             "path": "frontend/tests/parity/grading-workspace.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "pricing.gradingWorkspace",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
@@ -4778,7 +5342,11 @@
           "mobile-apps/ios/TCGer/TCGerTests/RepositoryTestFixtures.swift",
           "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
           "tools/mobile-parity/ios-fixtures.mjs",
-          "mobile-parity/fixtures/grading-calculations.json"
+          "mobile-parity/fixtures/grading-calculations.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "tests": [
           {
@@ -4819,12 +5387,24 @@
       "policy": "track",
       "web": {
         "sources": [
-          "frontend/src/lib/api/collections.ts"
+          "frontend/src/lib/api/collections.ts",
+          "packages/client-runtime/src/api/collections.ts",
+          "frontend/src/lib/api/public-collections.ts",
+          "packages/client-runtime/src/api/public-collections.ts",
+          "frontend/app/shared/[shareToken]/page.tsx",
+          "frontend/app/demo/shared/[shareToken]/page.tsx"
+        ],
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "collections.manage",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
         ],
         "status": "implemented",
         "implementation": {
           "path": "frontend/src/lib/api/collections.ts",
-          "line": 3
+          "line": 2
         }
       },
       "ios": {
@@ -4833,7 +5413,12 @@
           "mobile-apps/ios/TCGer/TCGer/Services/APIService.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/LocalCollectionMutationTests.swift"
         ],
         "tests": [
           {
@@ -4867,7 +5452,14 @@
         "sources": [
           "frontend/src/lib/api/health.ts",
           "frontend/src/lib/api/health-features.ts",
-          "frontend/src/lib/api/health-features.test.ts"
+          "frontend/src/lib/api/health-features.test.ts",
+          "packages/client-runtime/src/api/health-features.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4880,7 +5472,10 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -4941,7 +5536,14 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift",
           "mobile-apps/ios/TCGer/TCGerWidgets/SharedDataReader.swift",
-          "mobile-apps/ios/TCGer/TCGerTests/WidgetSessionTests.swift"
+          "mobile-apps/ios/TCGer/TCGerTests/WidgetSessionTests.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/src/security.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/apple/LibraryBridge.m",
+          "packages/client-ui/src/index.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -4968,7 +5570,13 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/storage-editor.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/health.ts",
+          "packages/client-ui/src/storage.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -4985,7 +5593,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5031,7 +5642,12 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/storage-editor.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/storage.tsx",
+          "packages/client-ui/src/explorer.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -5048,7 +5664,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5094,7 +5713,12 @@
       "web": {
         "sources": [
           "frontend/src/components/decks/deck-checkout-panel.tsx",
-          "frontend/src/lib/api/decks.ts"
+          "frontend/src/lib/api/decks.ts",
+          "packages/client-runtime/src/api/decks.ts",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/remote.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5111,7 +5735,11 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/DeckCheckoutView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -5150,7 +5778,12 @@
       "web": {
         "sources": [
           "frontend/src/components/decks/deck-checkout-panel.tsx",
-          "frontend/src/lib/api/decks.ts"
+          "frontend/src/lib/api/decks.ts",
+          "packages/client-runtime/src/api/decks.ts",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/remote.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5167,7 +5800,11 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/DeckCheckoutView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "status": "implemented",
         "implementation": {
@@ -5206,7 +5843,8 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/intake-tools.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts"
         ],
         "tests": [
           {
@@ -5230,7 +5868,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5276,7 +5917,8 @@
           "frontend/src/lib/pricing/acquisition-currency.ts",
           "frontend/src/components/prices/cost-returns-content.tsx",
           "frontend/src/lib/format-money.ts",
-          "frontend/src/lib/api/demo-adapter.test.ts"
+          "frontend/src/lib/api/demo-adapter.test.ts",
+          "packages/client-runtime/src/api/collection-operations.ts"
         ],
         "tests": [
           {
@@ -5307,7 +5949,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/Components/CardAcquisitionSection.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/TransactionsView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/TransactionsView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5353,7 +5998,8 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/intake-tools.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5370,7 +6016,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5409,12 +6058,13 @@
       "web": {
         "sources": [
           "frontend/src/lib/api/pricing.ts",
-          "frontend/src/components/cards/card-preview.tsx"
+          "frontend/src/components/cards/card-preview.tsx",
+          "packages/client-runtime/src/api/pricing.ts"
         ],
         "status": "partial",
         "implementation": {
           "path": "frontend/src/lib/api/pricing.ts",
-          "line": 2
+          "line": 1
         },
         "limitation": "Tracked quote APIs retain source/provenance and package snapshots; a dedicated native-style original-quote, FX and match-confidence inspection view is absent.",
         "modes": [
@@ -5426,7 +6076,10 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Finance.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+Finance.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5479,7 +6132,8 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/storage-audit-dialog.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5498,7 +6152,10 @@
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/StorageAuditView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Models/StorageAuditModels.swift"
+          "mobile-apps/ios/TCGer/TCGer/Models/StorageAuditModels.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5539,7 +6196,20 @@
       "web": {
         "sources": [
           "frontend/src/components/collections/collection-history-dialog.tsx",
-          "frontend/src/lib/api/collection-operations.ts"
+          "frontend/src/lib/api/collection-operations.ts",
+          "packages/client-runtime/src/api/collection-operations.ts",
+          "packages/client-runtime/src/tools.ts",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-ui/src/explorer.tsx",
+          "packages/client-ui/src/index.tsx",
+          "frontend/src/components/collection-workspace.tsx"
+        ],
+        "tests": [
+          {
+            "runner": "playwright",
+            "id": "collections.historyUndo",
+            "path": "frontend/tests/parity/workspace.spec.ts"
+          }
         ],
         "status": "partial",
         "implementation": {
@@ -5555,7 +6225,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/LibraryOperationsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/APIService+LibraryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5630,7 +6303,10 @@
           "docs/scanner-system/examples/star-garden/game-package.json",
           "docs/scanner-system/examples/star-garden/cards.json",
           "docs/scanner-system/examples/star-garden/prices.json",
-          "docs/scanner-system/examples/star-garden/packs.json"
+          "docs/scanner-system/examples/star-garden/packs.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5714,7 +6390,10 @@
           "mobile-apps/ios/TCGer/TCGerTests/RepositoryFixtures.generated.json",
           "tools/mobile-parity/ios-fixtures.mjs",
           "docs/scanner-system/examples/codex-critters/codex-critters.game-package.json",
-          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json"
+          "docs/scanner-system/examples/codex-critters/codex-critters.catalog.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5788,7 +6467,10 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/ScannerAssetStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/ScannerAssetStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "tests": [
           {
@@ -5858,7 +6540,10 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -5918,7 +6603,10 @@
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Services/GamePackageStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/GameStoreView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift"
+          "mobile-apps/ios/TCGer/TCGer/Views/GamePackageCapabilitiesView.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts"
         ],
         "status": "implemented",
         "implementation": {
@@ -6017,7 +6705,15 @@
           "mobile-apps/ios/TCGer/TCGer/Views/WishlistsView.swift",
           "mobile-apps/ios/TCGer/TCGer.entitlements",
           "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift",
-          "mobile-parity/fixtures/app-links-v1.json"
+          "mobile-parity/fixtures/app-links-v1.json",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/src/security.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/apple/LibraryBridge.m",
+          "packages/client-ui/src/index.tsx",
+          "mobile-apps/react-native/maestro/apple-library.yaml"
         ],
         "tests": [
           {
@@ -6076,7 +6772,16 @@
           "mobile-apps/ios/TCGer/TCGer/Utils/BiometricAuthManager.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/RootView.swift",
           "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/DeviceAppLockStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/DeviceAppLockStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/react-native/src/security.ts",
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/react-native/apple/LibraryBridge.m",
+          "packages/client-ui/src/index.tsx",
+          "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/WidgetSessionTests.swift"
         ],
         "tests": [
           {
@@ -6159,7 +6864,9 @@
           "tools/release/readiness.mjs",
           "mobile-parity/fixtures/release-device-evidence.example.json",
           "docs/release-readiness.md",
-          "frontend/src/lib/release-identities.json"
+          "frontend/src/lib/release-identities.json",
+          "mobile-apps/react-native/test/apple-project.cjs",
+          "mobile-apps/react-native/apple/withTCGer.js"
         ],
         "tests": [
           {
@@ -6214,7 +6921,20 @@
         "sources": [
           "frontend/src/lib/api/collections.ts",
           "frontend/src/components/collections/sandbox/detail-panel.tsx",
-          "frontend/src/components/collections/copy-inventory-actions.tsx"
+          "frontend/src/components/collections/copy-inventory-actions.tsx",
+          "packages/client-runtime/src/api/collections.ts",
+          "frontend/src/components/collection-workspace.tsx",
+          "frontend/app/workspace/page.tsx",
+          "frontend/app/demo/workspace/page.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-ui/src/ui.tsx",
+          "packages/client-runtime/src/remote.ts",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/contracts.ts",
+          "packages/client-runtime/src/transport.ts",
+          "frontend/src/lib/api/transport.ts",
+          "packages/client-ui/src/copies.tsx",
+          "packages/client-ui/src/collection.tsx"
         ],
         "tests": [
           {
@@ -6226,12 +6946,17 @@
             "runner": "node-test",
             "id": "collections.copies",
             "path": "frontend/src/lib/api/copy-identity.test.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "collections.copies",
+            "path": "frontend/tests/parity/workspace.spec.ts"
           }
         ],
         "status": "implemented",
         "implementation": {
           "path": "frontend/src/lib/api/collections.ts",
-          "line": 2
+          "line": 1
         },
         "modes": [
           "server"
@@ -6247,7 +6972,12 @@
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalSampleCatalog.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalWishlistProjection.swift",
-          "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/InventoryOperations.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "mobile-apps/ios/TCGer/TCGer/Models/TCGModels.swift",
+          "mobile-apps/ios/TCGer/TCGerTests/LocalCollectionMutationTests.swift"
         ],
         "tests": [
           {
@@ -6304,7 +7034,12 @@
           "frontend/src/components/collections/copy-inventory-actions.tsx",
           "frontend/src/lib/api/pricing.ts",
           "frontend/src/lib/sales/durable-sale.ts",
-          "frontend/src/components/transactions/transactions-content.tsx"
+          "frontend/src/components/transactions/transactions-content.tsx",
+          "packages/client-runtime/src/api/pricing.ts",
+          "packages/client-ui/src/workflows.tsx",
+          "packages/client-ui/src/index.tsx",
+          "packages/client-runtime/src/library.ts",
+          "packages/client-runtime/src/remote.ts"
         ],
         "tests": [
           {
@@ -6337,7 +7072,11 @@
           "mobile-apps/ios/TCGer/TCGer/Views/Components/MarkAsSoldSheet.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/LocalStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Views/InventoryRecoveryView.swift",
-          "mobile-apps/ios/TCGer/TCGerTests/InventoryOperationTests.swift"
+          "mobile-apps/ios/TCGer/TCGerTests/InventoryOperationTests.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "tests": [
           {
@@ -6412,7 +7151,11 @@
       },
       "ios": {
         "sources": [
-          "mobile-apps/ios/TCGer/TCGer/Services/PackSimulationStore.swift"
+          "mobile-apps/ios/TCGer/TCGer/Services/PackSimulationStore.swift",
+          "mobile-apps/react-native/apple/LibraryBridge.swift",
+          "mobile-apps/react-native/apple/withTCGer.js",
+          "packages/client-runtime/src/device.ts",
+          "packages/client-ui/src/workflows.tsx"
         ],
         "status": "implemented",
         "implementation": {

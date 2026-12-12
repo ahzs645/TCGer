@@ -152,8 +152,8 @@ export function SetupGuard({
           requiresAuth = true;
         } else if (isCollections && !settings.publicCollections) {
           requiresAuth = true;
-        } else if (isCards) {
-          // Cards/search always requires auth
+        } else if (isCards || pathname === "/workspace") {
+          // Search and the shared workspace use private library data.
           requiresAuth = true;
         } else if (settings.requireAuth) {
           // If global requireAuth is true, everything needs auth

@@ -644,6 +644,7 @@ final class EnvironmentStore: ObservableObject {
         $biometricLockEnabled
             .dropFirst()
             .sink { [weak self] value in
+                if value { self?.clearWidgetSnapshots() }
                 self?.storage.set(value, forKey: Keys.biometricLockEnabled)
             }
             .store(in: &cancellables)
@@ -1173,7 +1174,9 @@ final class EnvironmentStore: ObservableObject {
         autoSyncEnabled = preferences.autoSyncEnabled
         appColorScheme = preferences.appColorScheme
         accentColorChoice = preferences.accentColorChoice
+        #if !TCGER_SHARED_PREVIEW
         biometricLockEnabled = preferences.biometricLockEnabled
+        #endif
         smartFolders = preferences.smartFolders
         tabOrder = AppTab.normalizedOrder(from: preferences.tabOrder.map(\.rawValue))
         hiddenTabs = Set(preferences.hiddenTabs.filter { !$0.isPinned })
@@ -1282,6 +1285,10 @@ final class EnvironmentStore: ObservableObject {
 
     func resetWidgetSession() {
         widgetSessionID = UUID()
+        clearWidgetSnapshots()
+    }
+
+    func clearWidgetSnapshots() {
         if let shared = widgetDefaults {
             for key in shared.dictionaryRepresentation().keys where key.hasPrefix("widget.") {
                 shared.removeObject(forKey: key)
@@ -1291,7 +1298,7 @@ final class EnvironmentStore: ObservableObject {
     }
 
     func updateWidgetData(collections: [Collection], sessionID: UUID) {
-        guard sessionID == widgetSessionID, isAuthenticated else { return }
+        guard sessionID == widgetSessionID, isAuthenticated, !biometricLockEnabled else { return }
         guard let shared = widgetDefaults else { return }
 
         let totalBinders = collections.filter { !$0.isUnsortedBinder }.count
@@ -1347,7 +1354,7 @@ final class EnvironmentStore: ObservableObject {
     }
 
     func updateWishlistWidgetData(wishlists: [Wishlist], sessionID: UUID) {
-        guard sessionID == widgetSessionID, isAuthenticated else { return }
+        guard sessionID == widgetSessionID, isAuthenticated, !biometricLockEnabled else { return }
         guard let shared = widgetDefaults else { return }
 
         let widgetWishlists: [[String: Any]] = wishlists.map { wishlist in

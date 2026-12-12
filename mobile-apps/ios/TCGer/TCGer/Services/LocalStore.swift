@@ -1724,7 +1724,8 @@ final class LocalStore {
         tagIds: [String]?,
         newTags: [APIService.TagPayload]?,
         newPrint: Card?,
-        targetBinderId: String?
+        targetBinderId: String?,
+        replaceCopyFields: Bool = false
     ) throws -> CollectionCard {
         guard let sourceBinderIndex = collections.firstIndex(where: { $0.id == binderId }) else {
             throw APIService.APIError.serverError(status: 404, message: "Binder not found")
@@ -1741,6 +1742,17 @@ final class LocalStore {
         var sourceCard = sourceCards[sourceCardIndex]
         let targetCopyId = sourceCard.copies.contains(where: { $0.id == collectionCardOrCopyId }) ? collectionCardOrCopyId : nil
 
+        // A shared editor can submit a move and metadata changes together.
+        // Keep the address a physical copy ID and persist once, even on a move.
+        if replaceCopyFields {
+            guard let targetCopyId,
+                  let index = sourceCard.copies.firstIndex(where: { $0.id == targetCopyId }) else {
+                throw APIService.APIError.serverError(status: 404, message: "Physical copy not found")
+            }
+            sourceCard.copies[index].condition = condition
+            sourceCard.copies[index].language = language
+            sourceCard.copies[index].notes = notes
+        }
         if let destinationId = targetBinderId, destinationId != binderId {
             guard let destinationIndex = collections.firstIndex(where: { $0.id == destinationId }) else {
                 throw APIService.APIError.serverError(status: 404, message: "Destination binder not found")
@@ -2835,7 +2847,12 @@ final class LocalStore {
         persist()
     }
 
-    func addCardToWishlist(wishlistId: String, card: Card) throws -> WishlistCard {
+    func addCardToWishlist(
+        wishlistId: String, card: Card, requestedCopies: Int? = nil, notes: String? = nil
+    ) throws -> WishlistCard {
+        if let requestedCopies, !(1...99).contains(requestedCopies) {
+            throw APIService.APIError.serverError(status: 400, message: "Choose 1 to 99 copies.")
+        }
         guard let idx = wishlists.firstIndex(where: { $0.id == wishlistId }) else {
             throw APIService.APIError.serverError(status: 404, message: "Wishlist not found")
         }
@@ -2844,7 +2861,20 @@ final class LocalStore {
         wl.excludedCardKeys = (wl.excludedCardKeys ?? []).filter { $0 != "\(card.tcg):\(card.id)" }
         let maps = ownershipMaps()
 
-        if var existing = wl.cards.first(where: { $0.externalId == card.id && $0.tcg == card.tcg }) {
+        if let position = wl.cards.firstIndex(where: { $0.externalId == card.id && $0.tcg == card.tcg }) {
+            var existing = wl.cards[position]
+            if let requestedCopies {
+                let total = (existing.desiredQuantity ?? 1) + requestedCopies
+                guard total <= 99 else {
+                    throw APIService.APIError.serverError(status: 400, message: "At most 99 copies per printing.")
+                }
+                existing.desiredQuantity = total
+                existing.notes = notes ?? existing.notes
+                var cards = wl.cards
+                cards[position] = existing
+                wishlists[idx] = LocalStore.rebuildWishlist(wl, cards: cards, rules: wl.rules, updatedAt: now)
+                try persistOrThrow()
+            }
             let quantity = LocalWishlistProjection.ownedQuantity(for: existing, matchAnyPrinting: wl.matchesAnyPrinting, maps: maps)
             existing.owned = quantity > 0
             existing.ownedQuantity = quantity
@@ -2852,6 +2882,10 @@ final class LocalStore {
         }
 
         var wc = LocalStore.makeWishlistCard(from: card, at: now)
+        wc.desiredQuantity = requestedCopies
+        wc.notes = notes
+        wc.baseExternalId = card.baseExternalId
+        wc.printingKey = card.printingKey
         var cards = wl.cards
         cards.append(wc)
         wishlists[idx] = LocalStore.rebuildWishlist(wl, cards: cards, rules: wl.rules, updatedAt: now)

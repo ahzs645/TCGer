@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 // ---------------------------------------------------------------------------
 // RSS/News Feed Aggregator
 // ---------------------------------------------------------------------------
@@ -46,7 +47,7 @@ export async function refreshNews(): Promise<void> {
   for (const [tcg, feeds] of Object.entries(DEFAULT_FEEDS)) {
     for (const feedUrl of feeds) {
       try {
-        const res = await fetch(feedUrl);
+        const res = await requestExternal(feedUrl);
         if (!res.ok) continue;
         const xml = await res.text();
 

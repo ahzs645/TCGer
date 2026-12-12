@@ -1,5 +1,7 @@
 import type { Request, Response as ExpressResponse } from 'express';
 
+import * as Effect from 'effect/Effect';
+import { proxy, serve, requestExternal } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 import type { AuthRequest } from '../middleware/auth';
 
@@ -121,7 +123,7 @@ export async function fetchConvexAuth(
   method = req.method,
 ) {
   const targetUrl = new URL(targetPath, env.CONVEX_HTTP_ORIGIN);
-  return await fetch(targetUrl, {
+  return await requestExternal(targetUrl, {
     method,
     headers: buildAuthProxyHeaders(req),
     redirect: 'manual',
@@ -147,21 +149,14 @@ export async function proxyToConvexHttp(
   targetPath = req.originalUrl,
 ) {
   const targetUrl = new URL(targetPath, env.CONVEX_HTTP_ORIGIN);
-  const proxyResponse = await fetch(targetUrl, {
+  await serve(req, res, proxy(targetUrl, {
     method: req.method,
     headers: buildProxyHeaders(req),
     ...buildProxyBody(req),
-  });
-
-  relayProxyResponse(proxyResponse, res);
-
-  if (proxyResponse.status === 204) {
-    res.send();
-    return;
-  }
-
-  const payload = Buffer.from(await proxyResponse.arrayBuffer());
-  res.send(payload);
+  }).pipe(Effect.map(({ upstream, body, response }) => {
+    relayProxyResponse(upstream, response);
+    response.send(body);
+  })));
 }
 
 export async function proxyToConvexAuth(

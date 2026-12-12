@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 import type { TcgSet } from '@tcg/api-types';
 import {
@@ -40,7 +41,7 @@ async function rateLimitedFetch(input: string, init?: RequestInit): Promise<Resp
   const headers = new Headers(init?.headers);
   headers.set('User-Agent', 'TCGer/0.1 (https://tcger.ahmadjalil.com)');
   headers.set('Accept', 'application/json');
-  return fetch(input, { ...init, headers });
+  return requestExternal(input, { ...init, headers });
 }
 
 interface ScryfallSearchResponse {

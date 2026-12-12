@@ -1,3 +1,4 @@
+import { parallel, parallelMap } from '../../utils/service-runtime';
 /**
  * Card scan service — accepts an uploaded image, generates a pHash,
  * and matches it against the configured card hash store.
@@ -254,20 +255,20 @@ export async function scanCardImage(
     for (const variant of pass.variants) {
       attemptedVariants.push(variant.name);
       const hashStartedAt = performance.now();
-      const [hash, featureHashesByTcg] = await Promise.all([
-        computeRGBHash(variant.image).then((value) => {
+      const [hash, featureHashesByTcg] = await parallel([
+        () => computeRGBHash(variant.image).then((value) => {
           const duration = performance.now() - hashStartedAt;
           timings.hashMs += duration;
           return { value, duration };
         }),
-        (() => {
+        () => {
           const featureHashStartedAt = performance.now();
           return computeFeatureHashesByTcg(variant.image, hashEntries, tcgFilter).then((value) => {
             const duration = performance.now() - featureHashStartedAt;
             timings.featureHashMs += duration;
             return { value, duration };
           });
-        })(),
+        },
       ]);
       const rankingStartedAt = performance.now();
       const rankedCandidates = rankMatches(
@@ -487,13 +488,13 @@ export function evaluateCatalogMatchSafety(candidates: ScanMatch[]): CatalogMatc
 export async function getCardHashes(tcg?: string, page = 1, pageSize = 500) {
   const skip = (page - 1) * pageSize;
 
-  const [entries, total] = await Promise.all([
-    getCardHashPage({
+  const [entries, total] = await parallel([
+    () => getCardHashPage({
       ...(tcg ? { tcg } : {}),
       skip,
       take: pageSize,
     }),
-    countCardHashes(tcg ? { tcg } : {}),
+    () => countCardHashes(tcg ? { tcg } : {}),
   ]);
 
   return {
@@ -686,11 +687,7 @@ async function computeFeatureHashesByTcg(
     }
   }
 
-  const entries = await Promise.all(
-    Array.from(tcgs).map(
-      async (tcg) => [tcg, await computeCardFeatureHashes(tcg, imageBuffer)] as const,
-    ),
-  );
+  const entries = await parallelMap(Array.from(tcgs), async (tcg) => [tcg, await computeCardFeatureHashes(tcg, imageBuffer)] as const);
 
   return Object.fromEntries(entries) as Partial<Record<SupportedTcg, CardFeatureHashes>>;
 }

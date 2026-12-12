@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import { promises as fs } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
@@ -162,7 +163,7 @@ class TradingCardEmbeddingRuntime {
     limit = MAX_CANDIDATES,
     allowedExternalIds?: ReadonlySet<string>,
   ): Promise<VariantMatchResult> {
-    const [session, index] = await Promise.all([this.loadSession(), this.loadIndex()]);
+    const [session, index] = await parallel([() => this.loadSession(), () => this.loadIndex()]);
 
     const tensorData = await this.prepareInputTensor(imageBuffer);
     const inferenceStartedAt = performance.now();
@@ -250,9 +251,9 @@ class TradingCardEmbeddingRuntime {
     if (!this.indexPromise) {
       const { indexPath, metaPath } = resolveEmbeddingPaths();
       this.indexPromise = (async () => {
-        const [metaRaw, indexBuffer] = await Promise.all([
-          fs.readFile(metaPath, 'utf8'),
-          fs.readFile(indexPath),
+        const [metaRaw, indexBuffer] = await parallel([
+          () => fs.readFile(metaPath, 'utf8'),
+          () => fs.readFile(indexPath),
         ]);
 
         const meta = JSON.parse(metaRaw) as EmbeddingIndexMeta;
@@ -439,7 +440,7 @@ export async function scanCardImageWithEmbedding(
     imageBuffer,
     runtimeScan.artifacts.correctedSourceImage,
   );
-  const [cardLookup] = await Promise.all([runtime.getCardLookup()]);
+  const [cardLookup] = await parallel([() => runtime.getCardLookup()]);
   const setCodeHint = options?.setCodeHint?.trim().toLowerCase();
   const scopedCards = Array.from(
     new Map(Array.from(cardLookup.values()).map((entry) => [entry.externalId, entry])).values(),

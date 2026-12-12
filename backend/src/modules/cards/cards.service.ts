@@ -1,3 +1,4 @@
+import { collectProviders, runWithTimeout } from '../../utils/service-runtime';
 import { z } from 'zod';
 import {
   discoverCardsQuerySchema,
@@ -35,22 +36,9 @@ const PROVIDER_TIMEOUT_MS = Number.parseInt(
 );
 
 function withProviderTimeout<T>(game: string, operation: string, promise: Promise<T>): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_resolve, reject) => {
-      const timeoutId = setTimeout(() => {
-        reject(
-          Object.assign(new Error(`${game} ${operation} timed out`), {
-            status: 504
-          })
-        );
-      }, PROVIDER_TIMEOUT_MS);
-      promise.then(
-        () => clearTimeout(timeoutId),
-        () => clearTimeout(timeoutId)
-      );
-    })
-  ]);
+  return runWithTimeout(promise, PROVIDER_TIMEOUT_MS, () =>
+    Object.assign(new Error(`${game} ${operation} timed out`), { status: 504 })
+  );
 }
 
 export async function searchCards(input: CardSearchInput) {
@@ -74,9 +62,9 @@ async function searchProviders(
   operation: string,
   search: (adapter: TcgAdapter) => Promise<CardDTO[]>
 ) {
-  const results = await Promise.allSettled(adapters.map((adapter) =>
+  const results = await collectProviders(adapters, (adapter) =>
     withProviderTimeout(adapter.game, operation, search(adapter))
-  ));
+  );
   const cards: CardDTO[] = [];
   const failedProviders: string[] = [];
   results.forEach((result, index) => {
@@ -285,12 +273,10 @@ export async function getSetsWithStatus(tcg?: string): Promise<SetCatalogResult>
   }
 
   const adapters = adapterRegistry.list();
-  const results = await Promise.allSettled(
-    adapters.map((adapter) =>
-      adapter.fetchSets
-        ? withProviderTimeout(adapter.game, 'sets fetch', adapter.fetchSets())
-        : Promise.resolve([])
-    )
+  const results = await collectProviders(adapters, (adapter) =>
+    adapter.fetchSets
+      ? withProviderTimeout(adapter.game, 'sets fetch', adapter.fetchSets())
+      : Promise.resolve([])
   );
   const failedProviders = results.flatMap((result, index) => {
     if (result.status === 'rejected') return [adapters[index]!.game];

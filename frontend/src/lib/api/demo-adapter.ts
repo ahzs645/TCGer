@@ -70,6 +70,7 @@ import {
   createTransactionSchema,
   updateTransactionSchema,
   updateBinderSchema,
+  updateWishlistSchema,
   updateSettingsSchema,
   collectionImportRequestSchema,
   trackedPricesRequestSchema,
@@ -2410,7 +2411,7 @@ async function handleCollections(
 
   // PATCH /collections/:id/cards/:cardId
   if (segments[1] === "cards" && segments.length === 3 && method === "PATCH") {
-    const cardId = segments[2];
+    const cardId = decodeURIComponent(segments[2]);
     const patch = body as UpdateCardInput;
     const sourceBinder = store().binders.find(
       (entry) => entry.id === collectionId,
@@ -2569,12 +2570,17 @@ async function handleWishlists(
       description?: string;
       colorHex?: string;
     };
-    const id = await store().addWishlist(data.name, data.description);
+    const id = await store().addWishlist(
+      data.name,
+      data.description,
+      data.colorHex,
+    );
     const w = store().wishlists.find((wl: DemoWishlist) => wl.id === id)!;
     return json(toWishlist(w));
   }
 
-  const wishlistId = segments[0];
+  const wishlistId = decodeURIComponent(segments[0]);
+  if (segments[2]) segments[2] = decodeURIComponent(segments[2]);
 
   // GET /wishlists/:id
   if (segments.length === 1 && method === "GET") {
@@ -2587,6 +2593,12 @@ async function handleWishlists(
 
   // PATCH /wishlists/:id
   if (segments.length === 1 && method === "PATCH") {
+    if (!store().wishlists.some((list) => list.id === wishlistId))
+      return notFound("Wishlist not found");
+    const input = updateWishlistSchema.safeParse(body);
+    if (!input.success)
+      return json({ message: input.error.issues[0]?.message }, 400);
+    await store().updateWishlist(wishlistId, input.data);
     const w = store().wishlists.find(
       (wl: DemoWishlist) => wl.id === wishlistId,
     );

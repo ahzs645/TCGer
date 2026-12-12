@@ -1,3 +1,4 @@
+import { requestExternal } from '../../../utils/service-runtime';
 import type { ImportDeckInput } from '@tcg/api-types';
 import { parseTextDeckList } from './text-parser';
 
@@ -19,7 +20,7 @@ export async function parseImportSource(input: ImportDeckInput): Promise<{ cards
       const deckId = extractIdFromUrl(input.data, 'moxfield.com');
       if (!deckId) return { cards: parseTextDeckList(input.data) };
       try {
-        const res = await fetch(`https://api2.moxfield.com/v3/decks/all/${deckId}`);
+        const res = await requestExternal(`https://api2.moxfield.com/v3/decks/all/${deckId}`);
         if (!res.ok) throw new Error('Moxfield API error');
         const data = await res.json() as any;
         const cards: ImportedCard[] = [];
@@ -41,7 +42,7 @@ export async function parseImportSource(input: ImportDeckInput): Promise<{ cards
       const deckId = extractIdFromUrl(input.data, 'archidekt.com');
       if (!deckId) return { cards: parseTextDeckList(input.data) };
       try {
-        const res = await fetch(`https://archidekt.com/api/decks/${deckId}/`);
+        const res = await requestExternal(`https://archidekt.com/api/decks/${deckId}/`);
         if (!res.ok) throw new Error('Archidekt API error');
         const data = await res.json() as any;
         const cards: ImportedCard[] = (data.cards || []).map((c: any) => ({

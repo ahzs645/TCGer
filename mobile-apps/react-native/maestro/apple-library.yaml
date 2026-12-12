@@ -1,0 +1,48 @@
+appId: com.ahmadjalil.tcger.preview
+name: Edit the same local library in React Native and SwiftUI
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Open local library"
+    timeout: 60000
+- tapOn: "Open local library"
+- tapOn:
+    id: "nav.collections"
+- tapOn:
+    id: "action.collections.create"
+- tapOn:
+    id: "input.collections.name"
+- inputText: "Workspace binder"
+- hideKeyboard
+- tapOn:
+    id: "action.collections.confirmCreate"
+- assertVisible: "Workspace binder"
+- tapOn:
+    id: "nav.more"
+- scrollUntilVisible:
+    element: "Binder pages"
+    direction: DOWN
+- tapOn: "Binder pages"
+- assertVisible: "Return to workspace"
+- assertVisible: ".*Workspace binder.*"
+- tapOn:
+    id: "action.collections.create"
+- tapOn:
+    id: "action.collections.newBinder"
+- tapOn:
+    id: "input.collections.name"
+- inputText: "SwiftUI binder"
+- tapOn:
+    id: "action.keyboard.dismiss"
+- tapOn:
+    id: "action.collections.confirmCreate"
+- assertVisible: ".*SwiftUI binder.*"
+- tapOn: "Return to workspace"
+- tapOn:
+    id: "nav.collections"
+- assertVisible: "SwiftUI binder"
+- assertVisible: "Workspace binder"
+- openLink: "tcger-preview://wishlists"
+- assertVisible:
+    id: "feature.wishlists.browse"

@@ -11,6 +11,9 @@ build
 .convex
 **/.convex
 **/.gradle
+mobile-apps/react-native/.expo
+mobile-apps/react-native/android
+mobile-apps/react-native/ios
 **/test-results
 **/playwright-report
 coverage

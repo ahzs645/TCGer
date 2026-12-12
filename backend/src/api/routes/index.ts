@@ -1,3 +1,4 @@
+import { parallel } from '../../utils/service-runtime';
 import type { Router as ExpressRouter, Express } from 'express';
 
 import { json as parseJson } from 'express';
@@ -63,18 +64,18 @@ async function registerLegacyRoutes(app: Express) {
     { automationsRouter },
     { shipmentsRouter },
     { publicRouter }
-  ] = await Promise.all([
-    import('./notifications.router'),
-    import('./decks.router'),
-    import('./alerts.router'),
-    import('./finance.router'),
-    import('./shops.router'),
-    import('./sealed.router'),
-    import('./trading.router'),
-    import('./analytics.router'),
-    import('./automations.router'),
-    import('./shipments.router'),
-    import('./public.router')
+  ] = await parallel([
+    () => import('./notifications.router'),
+    () => import('./decks.router'),
+    () => import('./alerts.router'),
+    () => import('./finance.router'),
+    () => import('./shops.router'),
+    () => import('./sealed.router'),
+    () => import('./trading.router'),
+    () => import('./analytics.router'),
+    () => import('./automations.router'),
+    () => import('./shipments.router'),
+    () => import('./public.router')
   ]);
 
   app.use('/notifications', notificationsRouter);
@@ -91,10 +92,10 @@ async function registerLegacyRoutes(app: Express) {
 }
 
 export async function registerRoutes(app: Express): Promise<void> {
-  const [{ scanRouter }, collectionsRouter, wishlistsRouter] = await Promise.all([
-    import('./scan.router'),
-    loadCollectionsRouter(),
-    loadWishlistsRouter()
+  const [{ scanRouter }, collectionsRouter, wishlistsRouter] = await parallel([
+    () => import('./scan.router'),
+    () => loadCollectionsRouter(),
+    () => loadWishlistsRouter()
   ]);
 
   app.use('/', docsRouter);

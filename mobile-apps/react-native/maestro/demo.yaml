@@ -1,0 +1,36 @@
+appId: com.ahmadjalil.tcger.preview
+name: React Native preview with a temporary collection
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Try demo"
+    timeout: 60000
+- tapOn: "Try demo"
+- assertVisible:
+    id: "feature.home.dashboard"
+- tapOn:
+    id: "nav.collections"
+- tapOn:
+    id: "action.collections.create"
+- tapOn:
+    id: "input.collections.name"
+- inputText: "Demo binder"
+- hideKeyboard
+- tapOn:
+    id: "action.collections.confirmCreate"
+- assertVisible: "Demo binder"
+- tapOn:
+    id: "nav.search"
+- assertVisible:
+    id: "feature.cards.search"
+- tapOn:
+    id: "nav.wishlists"
+- assertVisible:
+    id: "feature.wishlists.browse"
+- tapOn:
+    id: "nav.more"
+- tapOn:
+    id: "nav.settings"
+- assertVisible:
+    id: "feature.settings.browse"

@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 export interface ProviderRequestPolicy {
   minIntervalMs?: number;
   maxRetries?: number;
@@ -66,7 +67,7 @@ export async function fetchWithProviderPolicy(
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(input, { ...init, signal: controller.signal });
+      const response = await requestExternal(input, { ...init, signal: controller.signal });
       const retryable =
         response.status === 429 || response.status === 408 || response.status >= 500;
       if (!retryable || attempt >= maxRetries) return response;

@@ -1,3 +1,4 @@
+import { requestExternal } from '../../utils/service-runtime';
 import type { Request, Response, NextFunction } from 'express';
 
 import { env } from '../../config/env';
@@ -44,7 +45,7 @@ export async function getSessionUserFromRequest(req: Request): Promise<SessionUs
     return getSingleUserSessionUser();
   }
 
-  const response = await fetch(new URL('/api/auth/get-session', env.CONVEX_HTTP_ORIGIN), {
+  const response = await requestExternal(new URL('/api/auth/get-session', env.CONVEX_HTTP_ORIGIN), {
     method: 'GET',
     headers: buildSessionHeaders(req)
   });

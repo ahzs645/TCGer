@@ -1,3 +1,4 @@
+import { parallel, parallelMap, requestExternal } from '../../utils/service-runtime';
 /**
  * Hash Database Builder
  *
@@ -169,7 +170,7 @@ export async function buildHashDatabase(
       pendingCards.push(card);
     }
 
-    const results = await Promise.all(pendingCards.map((card) => buildHashRecord(tcg, card)));
+    const results = await parallelMap(pendingCards, (card) => buildHashRecord(tcg, card));
 
     for (const result of results) {
       if (result.status === 'error') {
@@ -222,7 +223,7 @@ async function buildHashRecord(
       await sleep(delayMs);
     }
 
-    const imageResponse = await fetch(card.imageUrl);
+    const imageResponse = await requestExternal(card.imageUrl);
     if (!imageResponse.ok) {
       logger.warn({ card: card.name, status: imageResponse.status }, 'Failed to download image');
       return { status: 'error' };
@@ -262,11 +263,11 @@ async function buildHashRecord(
  * Get current hash database stats.
  */
 export async function getHashDatabaseStats() {
-  const [magic, pokemon, yugioh, total] = await Promise.all([
-    countCardHashes({ tcg: 'magic' }),
-    countCardHashes({ tcg: 'pokemon' }),
-    countCardHashes({ tcg: 'yugioh' }),
-    countCardHashes(),
+  const [magic, pokemon, yugioh, total] = await parallel([
+    () => countCardHashes({ tcg: 'magic' }),
+    () => countCardHashes({ tcg: 'pokemon' }),
+    () => countCardHashes({ tcg: 'yugioh' }),
+    () => countCardHashes(),
   ]);
 
   const catalog = {
@@ -314,7 +315,7 @@ async function fetchMagicCards(setCode?: string, limit?: number): Promise<CardIm
       await sleep(requestDelayMs);
     }
 
-    const response = await fetch(url);
+    const response = await requestExternal(url);
     if (!response.ok) break;
 
     const data = (await response.json()) as {
@@ -388,7 +389,7 @@ async function fetchPokemonCards(setCode?: string, limit?: number): Promise<Card
       await sleep(requestDelayMs);
     }
 
-    const response = await fetch(`${apiRoot}/cards?${params}`, { headers });
+    const response = await requestExternal(`${apiRoot}/cards?${params}`, { headers });
     if (!response.ok) break;
 
     if (isTcgdex) {
@@ -473,7 +474,7 @@ async function fetchYugiohCards(limit?: number): Promise<CardImageEntry[]> {
       await sleep(requestDelayMs);
     }
 
-    const response = await fetch(`${apiRoot}/cardinfo.php?num=${pageSize}&offset=${offset}`);
+    const response = await requestExternal(`${apiRoot}/cardinfo.php?num=${pageSize}&offset=${offset}`);
     if (!response.ok) break;
 
     const data = (await response.json()) as {

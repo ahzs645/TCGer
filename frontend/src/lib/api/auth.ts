@@ -1,3 +1,4 @@
+import { request } from "@tcg/client-runtime/transport";
 import { API_BASE_URL } from "./base-url";
 import { authLifecycleFetch } from "@/lib/auth-lifecycle";
 
@@ -15,7 +16,7 @@ export interface SetupCheckResponse {
 }
 
 export async function checkSetupRequired(): Promise<SetupCheckResponse> {
-  const response = await fetch(`${API_BASE_URL}/setup/setup-required`);
+  const response = await request(`${API_BASE_URL}/setup/setup-required`);
 
   if (!response.ok) {
     throw new Error("Failed to check setup status");
