@@ -51,8 +51,8 @@ lists per-game name patterns for catalog rows that are not scan targets —
 substitute cards, World Championship bio cards, emblems, punchcards,
 checklists, blank cards. A flat white crop embeds within 0.93 of a substitute
 card render, above every strong-accept point, so these rows would turn
-degenerate input into confident wrong accepts. The browser index builder drops
-them (rows and vectors) at publish time; iOS (`ScannerGalleryExclusions`) and
+degenerate input into confident wrong accepts. The three publishers now remove the matching metadata and vector rows
+together before assigning new row indices. iOS (`ScannerGalleryExclusions`) and
 Android (`ScannerGalleryExclusions`) mirror the patterns in their metadata
 eligibility so already-installed packs are protected. A new game with such
 rows adds its patterns to that file and the two client tables.
@@ -68,8 +68,10 @@ contract, not per-game data.
 |---|---|---|
 | iOS | `ios/scan-assets/{game}/manifest.json` → `acceptancePolicy` (format 3) | `ScannerAssetManifest.acceptancePolicy` → `ScannerRuntimeAssets` → `BoardCardEmbeddingScannerStrategy.acceptancePolicy(for:)` |
 | Android | `android/scan-assets/{game}/manifest.json` → `acceptancePolicy` (format 2) | `ScannerAssetManifest.acceptancePolicy` → `ArcFaceRuntimeContract.acceptancePolicy` → `ArcFaceCardRecognizer` |
-| Browser | index artifact `thresholds` (+ `acceptancePolicy` for diagnostics) | `matchEmbeddingTopK` reads `index.thresholds` |
-| Publishers | `tools/r2/publish-ios-scan-pack.mjs`, `publish-android-scan-pack.mjs`, `build-browser-scan-index.mjs` | `loadAcceptancePolicy(game, overridePath)` in `tools/r2/lib.mjs` |
+| Browser | index artifact `thresholds` and per-game profiles | `matchEmbeddingTopK` reads `index.thresholds`. Connected workspace automatic capture also enforces the profile minimum, margin, gallery exclusions and hub rejection in `workspaceChoice`. |
+| Publishers | `tools/r2/publish-ios-scan-pack.mjs`, `publish-android-scan-pack.mjs`, `publish-scan-index.mjs` and `build-browser-scan-index.mjs` | `loadAcceptancePolicy(game, overridePath)` in `tools/r2/lib.mjs` |
+
+See the [release comparison procedure](workspace-model-review.md#compare-release-candidates) for matching the web and native manifests before publication.
 
 The Android manifest keeps its legacy top-level `strongAcceptanceScore` /
 `ambiguityMargin`; the publisher fills them from the policy so old clients
@@ -89,7 +91,7 @@ keep working, and new clients prefer the policy object.
 
 ## Shipped profiles
 
-All profiles use hub rejection at 0.90 / 3 distinct names / top 5.
+All shipped profiles use hub rejection at 0.90 / 2 distinct names / top 5.
 
 | Game | strong | margin | floor | titleGate | rescues | footer scope | Evidence |
 |---|---:|---:|---:|---|---|---|---|

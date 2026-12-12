@@ -73,6 +73,7 @@ object ParityFeatureIDs {
     const val SCANNER_RESULTS_SESSION_REVIEW = "scanner.results.sessionReview"
     const val SCANNER_RESULTS_ADD_TO_BINDER = "scanner.results.addToBinder"
     const val SCANNER_RESULTS_CROP_CORRECTION = "scanner.results.cropCorrection"
+    const val SCANNER_RESULTS_COLLECTOR_OCR = "scanner.results.collectorOcr"
     const val SCANNER_SHARED_WEB_SESSION = "scanner.sharedWebSession"
     const val SCANNER_BINDER_SAVE_PAGE_PHOTOS = "scanner.binder.savePagePhotos"
     const val SCANNER_DEBUG_SERVER_CAPTURE = "scanner.debug.serverCapture"
@@ -293,6 +294,7 @@ object ParityFeatureIDs {
         SCANNER_RESULTS_SESSION_REVIEW to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt"),
         SCANNER_RESULTS_ADD_TO_BINDER to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_RESULTS_CROP_CORRECTION to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt"),
+        SCANNER_RESULTS_COLLECTOR_OCR to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "The shared scanner reads the footer with bundled ML Kit and requires confirmation. Physical capture accuracy remains unverified.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/OnDeviceCardTextRecognizer.kt"),
         SCANNER_SHARED_WEB_SESSION to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt"),
         SCANNER_BINDER_SAVE_PAGE_PHOTOS to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/BinderPagePhotoStore.kt"),
         SCANNER_DEBUG_SERVER_CAPTURE to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"),

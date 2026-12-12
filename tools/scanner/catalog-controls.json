@@ -1,0 +1,290 @@
+[
+  {
+    "game": "pokemon",
+    "name": "Hoppip",
+    "expected": "sv02-001",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sv/sv02/001/high.webp",
+    "sha256": "7f21a2202906d246432a2e1f6fda1ca84093c0d9dfdc86c7320a89c2cb0f4894"
+  },
+  {
+    "game": "pokemon",
+    "name": "Steenee",
+    "expected": "swsh6-14",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/swsh/swsh6/14/high.webp",
+    "sha256": "af9524a0bbc604b9fa54a3e5e717e5b2879dda8f6785d8f8c5300479c3634681"
+  },
+  {
+    "game": "pokemon",
+    "name": "Golduck",
+    "expected": "sm1-29",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sm/sm1/29/high.webp",
+    "sha256": "3e1f5e0df6ad06bad4d79a99fc1c0b9897c0637c648be8ccda0b3ae649804908"
+  },
+  {
+    "game": "pokemon",
+    "name": "Crobat V",
+    "expected": "swsh4.5-44",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/swsh/swsh4.5/44/high.webp",
+    "sha256": "90a95ae1c27cd27219bd46c914a19dc0948d5424cc23798b2abb83a2ad403369"
+  },
+  {
+    "game": "pokemon",
+    "name": "Aegislash",
+    "expected": "svp-060",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sv/svp/060/high.webp",
+    "sha256": "cafe384127bf2e77feec3cd91675f4567a063c792a4c43a9750bb34c25854ca1"
+  },
+  {
+    "game": "pokemon",
+    "name": "Cheerleader's Cheer",
+    "expected": "col1-76",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/col/col1/76/high.webp",
+    "sha256": "74505dbf35fade13c15d686757cf6b317116b3bf180ab8c33d25f1c468823a25"
+  },
+  {
+    "game": "pokemon",
+    "name": "Galarian Slowbro",
+    "expected": "swsh5-92",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/swsh/swsh5/92/high.webp",
+    "sha256": "4684dcd5daa89e79ff362c3b9702065dc65b4d982eda4e7be0db28e86274a150"
+  },
+  {
+    "game": "pokemon",
+    "name": "Clobbopus",
+    "expected": "sv08-112",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sv/sv08/112/high.webp",
+    "sha256": "3ea2fcf7a0174a450d39a8ffd09acbe8c4ad723037b4fa48a6d4f079e21e95cd"
+  },
+  {
+    "game": "pokemon",
+    "name": "Steven's Beldum",
+    "expected": "sv10-143",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sv/sv10/143/high.webp",
+    "sha256": "a6929afed3efc95c5d5532f27895727d7655b7b937c3b504b37044912397f8f1"
+  },
+  {
+    "game": "pokemon",
+    "name": "Pheromosa & Buzzwole GX",
+    "expected": "sm10-192",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/sm/sm10/192/high.webp",
+    "sha256": "816659bdb47ffdf98beb3d215594e6f5c4653db23120c3ea0936a6d4c26dfa29"
+  },
+  {
+    "game": "pokemon",
+    "name": "Arceus V",
+    "expected": "swshp-SWSH204",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/swsh/swshp/SWSH204/high.webp",
+    "sha256": "e68432b5880f80cda043a78db9a368817f2eacac5f8a5e456a5b7c4ad1230573"
+  },
+  {
+    "game": "pokemon",
+    "name": "Pikachu",
+    "expected": "np-12",
+    "printings": 1,
+    "url": "https://assets.tcgdex.net/en/pop/np/12/high.webp",
+    "sha256": "f25cc3726b481e5a33d19a0272845165e88af63852510ef30cce1bcf221b05a3"
+  },
+  {
+    "game": "magic",
+    "name": "Frie, Displaced in Time",
+    "expected": "04adaa48-c71c-497e-bc6a-03c844581844",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/0/4/04adaa48-c71c-497e-bc6a-03c844581844.jpg?1783905653",
+    "sha256": "a5db6465d55eb44143769ed84679fcf81f5968162cc5441a2cbac13aa302a62b"
+  },
+  {
+    "game": "magic",
+    "name": "Cryptolith Rite",
+    "expected": "2910adcd-882a-46af-8236-ca1a9e2c19ab",
+    "printings": 3,
+    "url": "https://cards.scryfall.io/normal/front/2/9/2910adcd-882a-46af-8236-ca1a9e2c19ab.jpg?1783937734",
+    "sha256": "947f02deafc396fff03bde1d9dc0678e79b6f538354460ab2931cc4f6741494c"
+  },
+  {
+    "game": "magic",
+    "name": "Collected Company",
+    "expected": "7ba6a508-3286-4938-b0a5-94b794ab6456",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/7/b/7ba6a508-3286-4938-b0a5-94b794ab6456.jpg?1783929081",
+    "sha256": "231c67060e151fb1bf64835c036f7f7b28cc1a8e9b6c0246a4bc90565c1bd3bf"
+  },
+  {
+    "game": "magic",
+    "name": "Dispatch",
+    "expected": "496634f9-1271-4be7-bad5-364bb87a6962",
+    "printings": 2,
+    "url": "https://cards.scryfall.io/normal/front/4/9/496634f9-1271-4be7-bad5-364bb87a6962.jpg?1783941327",
+    "sha256": "1da634ea3697dcd74a01f28ac7c83a6d1be25a96031bbd3a151497d6caaf79c1"
+  },
+  {
+    "game": "magic",
+    "name": "Swallowed by Leviathan",
+    "expected": "2270642d-fe2a-4265-aff0-a24a43ebe0a1",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/2/2/2270642d-fe2a-4265-aff0-a24a43ebe0a1.jpg?1783906627",
+    "sha256": "c4e00428e9687f442ba7a98a7fe7ad8880ffa9f4ab3ba31f5f3782095a507f0c"
+  },
+  {
+    "game": "magic",
+    "name": "Taiga",
+    "expected": "01006833-6007-4c16-9ebb-20d31c60a57a",
+    "printings": 3,
+    "url": "https://cards.scryfall.io/normal/front/0/1/01006833-6007-4c16-9ebb-20d31c60a57a.jpg?1783948528",
+    "sha256": "e5cf0a80c62d552d3f090be84dc628012c1c0aefcc49c724c5d75dc5680e8c74"
+  },
+  {
+    "game": "magic",
+    "name": "Oath of Mages",
+    "expected": "ed8708d2-2c73-4da5-b6ff-41c083b59caa",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/e/d/ed8708d2-2c73-4da5-b6ff-41c083b59caa.jpg?1783946510",
+    "sha256": "78f8a69b1a1aba6d26fc5960123159b6c2cf75430124b528afc62dad166faaf5"
+  },
+  {
+    "game": "magic",
+    "name": "Unchained Berserker",
+    "expected": "db5879c5-4b0a-42fa-a44f-580e0221a32b",
+    "printings": 2,
+    "url": "https://cards.scryfall.io/normal/front/d/b/db5879c5-4b0a-42fa-a44f-580e0221a32b.jpg?1783932968",
+    "sha256": "e81e17819aa1cc781c56ec549eb4f2622a133ff33a5c9cb9d33160ea8a53c312"
+  },
+  {
+    "game": "magic",
+    "name": "Eager Cadet",
+    "expected": "d8b718ad-1ca3-4587-994d-6a9df47db1e0",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/d/8/d8b718ad-1ca3-4587-994d-6a9df47db1e0.jpg?1783945591",
+    "sha256": "34d467dedbab73247e07cbe43823452854a2297ac3092dd47d8c30074144afec"
+  },
+  {
+    "game": "magic",
+    "name": "Disemvowel",
+    "expected": "151f67eb-a55d-4149-8f93-39ab7379b887",
+    "printings": 2,
+    "url": "https://cards.scryfall.io/normal/front/1/5/151f67eb-a55d-4149-8f93-39ab7379b887.jpg?1783920416",
+    "sha256": "81c5a88387f1aaea98d9ef638611b933a742688243a4b90bd39f3a0873f03eee"
+  },
+  {
+    "game": "magic",
+    "name": "Ancient Copper Dragon",
+    "expected": "0c9ac08c-11ce-4e8a-8ea8-c18cfc745ac7",
+    "printings": 1,
+    "url": "https://cards.scryfall.io/normal/front/0/c/0c9ac08c-11ce-4e8a-8ea8-c18cfc745ac7.jpg?1783922650",
+    "sha256": "9994185fca46be2f6470ec4ea3a52bdb563960c7dbc2d456d938cf96b3265696"
+  },
+  {
+    "game": "magic",
+    "name": "Black Lotus",
+    "expected": "a56075c1-019b-4cff-be0b-10037e8f2afb",
+    "printings": 2,
+    "url": "https://cards.scryfall.io/normal/front/a/5/a56075c1-019b-4cff-be0b-10037e8f2afb.jpg?1783947165",
+    "sha256": "6dfc4d521460e0324ca231cace41b2be2ca49df6f4a6dd70037a0c33347f4cf4"
+  },
+  {
+    "game": "yugioh",
+    "name": "8-Claws Scorpion",
+    "expected": "14261867",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/14261867.jpg",
+    "sha256": "27736e6c8d87a6a7fc2733c0b9a10a5642e9f24c37414beb59203e9a20b670ea"
+  },
+  {
+    "game": "yugioh",
+    "name": "Chaos Witch",
+    "expected": "30327674",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/30327674.jpg",
+    "sha256": "a75a698988e636559c6eceb4293a4cdb4397766cfd8bd844e67c557b765d0824"
+  },
+  {
+    "game": "yugioh",
+    "name": "Earthbound Greater Linewalker",
+    "expected": "45836982",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/45836982.jpg",
+    "sha256": "422d72d244491a6f95eb0ba4282667c64cd45543ae16560be98f19b6f6b4b8af"
+  },
+  {
+    "game": "yugioh",
+    "name": "Gravekeeper's Oracle",
+    "expected": "25524823",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/25524823.jpg",
+    "sha256": "d5e8e9d3571c6b2f5c94903817c06ebd220a27d869c6acb00432d7c18e0a8a7b"
+  },
+  {
+    "game": "yugioh",
+    "name": "Magicolloidal Sol",
+    "expected": "67694706",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/67694706.jpg",
+    "sha256": "06177764f92a823ac18904f11c47c4157c9e9f14e2f75ac31ea8872b082b5207"
+  },
+  {
+    "game": "yugioh",
+    "name": "Performapal Sky Magician",
+    "expected": "73734821",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/73734821.jpg",
+    "sha256": "813172cb9a6796f2efd7779e64c6d1c3cebe2f4c773437c343561797a8421e65"
+  },
+  {
+    "game": "yugioh",
+    "name": "Sky Scourge Invicil",
+    "expected": "74841885",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/74841885.jpg",
+    "sha256": "4a283b07912e41671fc6b98c78ad8c59004d12718a2f76f1315ec5839a30c202"
+  },
+  {
+    "game": "yugioh",
+    "name": "Twilight Twin Dragons",
+    "expected": "60431417",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/60431417.jpg",
+    "sha256": "3c83c4c482a609d716a8e63c6e5043d2c8b6bf4e7a0355a5ba31cf9443756c8c"
+  },
+  {
+    "game": "yugioh",
+    "name": "Armaill",
+    "expected": "53153481",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/53153481.jpg",
+    "sha256": "24427ca797a13be6371c98406686a6eec04eb052ac35787ed18a8d132430be21"
+  },
+  {
+    "game": "yugioh",
+    "name": "Cyborg Doctor",
+    "expected": "51020079",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/51020079.jpg",
+    "sha256": "507e18ea32f0232076e393ab8d508c2c9f12f95c753b144f78b0898c5881430e"
+  },
+  {
+    "game": "yugioh",
+    "name": "Felis, Lightsworn Archer",
+    "expected": "73176465",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/73176465.jpg",
+    "sha256": "9768d3c561d6ff35e41c0a1f7c55727d409e12918fcd940c25a34c75f6fc8dd8"
+  },
+  {
+    "game": "yugioh",
+    "name": "Imprisoned Queen Archfiend",
+    "expected": "52248570",
+    "printings": 1,
+    "url": "https://images.ygoprodeck.com/images/cards/52248570.jpg",
+    "sha256": "a5f6a60276c2d98398110cf492c3afc0a12955212fad3c2f11548b556920fc34"
+  }
+]

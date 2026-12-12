@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import { nativeGallery, releaseContract } from "./scanner-release.mjs";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -31,7 +33,7 @@ function usage() {
     --metadata /path/CardsIndexMetadata.json \\
     [--onnx-eval /path/android-onnx-eval.json] \\
     [--operating-point-status provisional-explicit-mode-only] \\
-    [--dry-run] [--wrangler]`);
+    [--dry-run [--manifest-out PATH]] [--wrangler]`);
 }
 
 function sha256(contents) {
@@ -62,13 +64,13 @@ async function readJson(path, description) {
   }
 }
 
-async function buildPlan(options) {
-  const [modelContents, vectorContents, metadataContents] = await Promise.all([
+export async function buildPlan(options) {
+  const [modelContents, sourceVectors, sourceMetadata] = await Promise.all([
     readFile(options.model),
     readFile(options.vectors),
     readFile(options.metadata),
   ]);
-  const metadata = JSON.parse(metadataContents.toString("utf8"));
+  const {metadata, vectorContents, metadataContents} = await nativeGallery(options.game, JSON.parse(sourceMetadata.toString("utf8")), sourceVectors);
   if (!Array.isArray(metadata) || metadata.length === 0) {
     throw new Error("Scanner metadata must be a non-empty array");
   }
@@ -106,15 +108,18 @@ async function buildPlan(options) {
 
   const acceptancePolicy = await loadAcceptancePolicy(options.game, options.acceptancePolicy ?? null);
   // The legacy top-level operating point stays in sync with the declared
-  // policy unless a sweep overrides it explicitly.
+  // policy, including when a sweep supplies a custom profile.
   const strongAcceptanceScore = options.strongAcceptanceScore ?? acceptancePolicy.strongAcceptanceScore;
   const ambiguityMargin = options.ambiguityMargin ?? acceptancePolicy.ambiguityMargin;
+  if (strongAcceptanceScore !== acceptancePolicy.strongAcceptanceScore || ambiguityMargin !== acceptancePolicy.ambiguityMargin)
+    throw new Error("Supply a matching acceptance policy for custom Android thresholds");
   const model = asset(options.prefix, basename(options.model), modelContents);
   const vectors = asset(options.prefix, basename(options.vectors), vectorContents);
   const metadataAsset = asset(options.prefix, basename(options.metadata), metadataContents);
   const assets = [model, vectors, metadataAsset];
   const manifest = {
     formatVersion: 2,
+    release: await releaseContract(options.game, acceptancePolicy, metadata, vectorContents.subarray(8)),
     game: options.game,
     version: options.version,
     generatedAt: new Date().toISOString(),
@@ -213,7 +218,7 @@ async function main() {
   const valueNames = new Set([
     "game", "version", "model", "vectors", "metadata", "onnx-eval",
     "prefix", "bucket", "strong-acceptance-score", "ambiguity-margin", "operating-point-status",
-    "acceptance-policy",
+    "manifest-out", "acceptance-policy",
   ]);
   for (const key of values.keys()) if (!valueNames.has(key)) throw new Error(`Unknown option: --${key}`);
   for (const key of flags) if (!new Set(["dry-run", "wrangler", "help", "h"]).has(key)) throw new Error(`Unknown flag: --${key}`);
@@ -253,6 +258,10 @@ async function main() {
     onnxEval: values.get("onnx-eval") ? resolve(values.get("onnx-eval")) : null,
     acceptancePolicy: values.get("acceptance-policy") ? resolve(values.get("acceptance-policy")) : null,
   });
+  if (values.has("manifest-out")) {
+    if (!dryRun) throw new Error("--manifest-out requires --dry-run");
+    await writeFile(resolve(values.get("manifest-out")), plan.manifestAsset.contents);
+  }
   console.log(JSON.stringify({
     dryRun,
     publisher: useWrangler ? "wrangler" : "s3",
@@ -289,7 +298,7 @@ async function main() {
   await uploadWithS3(client, bucket, plan.manifestAsset);
 }
 
-main().catch((error) => {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 });

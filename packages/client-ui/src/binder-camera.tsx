@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, Text, View, Pressable } from "react-native";
 import { Outline } from "./outline";
 import type { BinderPage } from "@tcg/api-types";
 import type { Photo, Quad } from "@tcg/client-runtime/operations";
 import {
+  pageGrid,
   pageInput,
   savedPocket,
   clamp,
@@ -19,17 +20,31 @@ export function OutlineEditor({
   active,
   change,
   select,
+  pageSize,
 }: {
   photo: Photo;
   pockets: Pocket[];
   active: number;
   change: (quad: Quad) => void;
   select: (i: number) => void;
+  pageSize?: number;
 }) {
   const [corner, set] = useState("0");
+  const [area, layout] = useState({ width: 0, height: 0 });
   const pocket = pockets[active];
   if (!pocket) return null;
   const q = pocket.quad;
+  let overlay = pockets;
+  if (pageSize) {
+    try {
+      overlay = [
+        ...pockets,
+        ...pageGrid(pageSize, q).map((quad, i) => ({ index: i + 1, quad })),
+      ];
+    } catch {
+      // Keep the handles usable while the user is correcting a crossed edge.
+    }
+  }
   function move(x: number, y: number) {
     change(
       q.map((p, i) =>
@@ -53,12 +68,48 @@ export function OutlineEditor({
           style={{ width: "100%", height: "100%" }}
         />
         <Outline
-          pockets={pockets}
+          pockets={overlay}
           active={active}
           select={select}
           corner={+corner}
         />
+        {pageSize && (
+          <Pressable
+            accessibilityLabel="Place selected page corner"
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+            onLayout={(event) => {
+              const { width, height } = event.nativeEvent.layout;
+              layout({ width, height });
+            }}
+            onPress={({ nativeEvent }) => {
+              if (!area.width || !area.height) return;
+              // React Native Web passes the DOM click from the transparent
+              // overlay. A phone reports coordinates relative to the touch.
+              const event = nativeEvent as typeof nativeEvent & {
+                offsetX?: number;
+                offsetY?: number;
+              };
+              const x = event.offsetX ?? event.locationX;
+              const y = event.offsetY ?? event.locationY;
+              if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+              move(
+                x / area.width - q[+corner].x,
+                y / area.height - q[+corner].y,
+              );
+              set(String((+corner + 1) % 4));
+            }}
+          />
+        )}
       </View>
+      {pageSize && overlay === pockets && (
+        <Text style={s.meta}>Keep the corners clockwise and spread apart.</Text>
+      )}
       {pockets.length > 1 && (
         <Choice
           values={Object.fromEntries(

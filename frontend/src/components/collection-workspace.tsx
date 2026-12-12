@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Display } from "@tcg/client-runtime";
 import { publishInventoryChange } from "@/lib/inventory-events";
+import { browserScanner } from "@/lib/scan/browser-scanner";
 import { serverLibrary } from "@tcg/client-runtime/remote";
 import { sessionTransport } from "@/lib/api/transport";
 import {
@@ -79,10 +80,13 @@ export function CollectionWorkspace({
         ? {
             generation,
             session: capturePrivateSession(token),
-            service: serverLibrary(sessionTransport, token),
+            service: {
+              ...serverLibrary(sessionTransport, token),
+              scanner: demo ? undefined : browserScanner,
+            },
           }
         : null,
-    [generation, token],
+    [demo, generation, token],
   );
   const syncSnapshot = useCallback(
     (display: Display) => {

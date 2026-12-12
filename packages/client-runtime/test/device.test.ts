@@ -298,9 +298,10 @@ test("deck checkout and check-in preserve the server's refile allocation", async
 });
 test("photo scan sends the selected engine and set hint without opting into debug capture", async () => {
   const transport = nativeTransport(base, "key", async (url, init) => {
-    assert.equal(url, base + "/cards/scan?tcg=pokemon&setCodeHint=SV");
+    assert.equal(url, base + "/cards/scan?tcg=pokemon");
     const form = init?.body as FormData;
     assert.equal(form.get("scanEngine"), "embedding");
+    assert.equal(form.get("setCodeHint"), "SV");
     assert.equal(form.has("saveDebugCapture"), false);
     return Response.json({ candidates: [] });
   });

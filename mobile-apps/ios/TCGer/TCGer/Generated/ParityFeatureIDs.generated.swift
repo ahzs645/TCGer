@@ -76,6 +76,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
     case scannerResultsSessionReview = "scanner.results.sessionReview"
     case scannerResultsAddToBinder = "scanner.results.addToBinder"
     case scannerResultsCropCorrection = "scanner.results.cropCorrection"
+    case scannerResultsCollectorOcr = "scanner.results.collectorOcr"
     case scannerSharedWebSession = "scanner.sharedWebSession"
     case scannerBinderSavePagePhotos = "scanner.binder.savePagePhotos"
     case scannerDebugServerCapture = "scanner.debug.serverCapture"
@@ -317,6 +318,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .scannerResultsSessionReview: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"),
         .scannerResultsAddToBinder: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerResultsCropCorrection: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift"),
+        .scannerResultsCollectorOcr: ParityFeatureSupport(status: .partial, limitation: "The shared scanner reads the footer with Vision and requires confirmation. Physical capture accuracy remains unverified.", modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift"),
         .scannerSharedWebSession: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"),
         .scannerBinderSavePagePhotos: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"),
         .scannerDebugServerCapture: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),

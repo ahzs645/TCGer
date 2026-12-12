@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"scanner.results.collectorOcr","platform":"android","status":"partial","limitation":"The shared scanner reads the footer with bundled ML Kit and requires confirmation. Physical capture accuracy remains unverified."}
 package com.ahmadjalil.tcger.data.scanner
 
 import android.graphics.BitmapFactory
@@ -18,6 +19,16 @@ class OnDeviceCardTextRecognizer {
         val bitmap = decode(imageBytes)
         return try {
             recognize(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    suspend fun readFooter(imageBytes: ByteArray): String {
+        val bitmap = decode(imageBytes)
+        return try {
+            val footer = cropAndScale(bitmap, topFraction = 0.85f, heightFraction = 0.15f, scale = 2f)
+            try { recognize(footer) } finally { if (footer !== bitmap) footer.recycle() }
         } finally {
             bitmap.recycle()
         }

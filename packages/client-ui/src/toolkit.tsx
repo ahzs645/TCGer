@@ -20,6 +20,7 @@ export interface WorkspaceIO {
   photos: (many: boolean) => Promise<Photo[]>;
   decode: (uri: string) => Promise<Photo>;
   encode: (photo: Photo) => Promise<string>;
+  rotate: (photo: Photo, degrees: number) => Promise<Photo>;
   crop: (source: Photo, quad: Quad) => Promise<Photo>;
   cache: (
     key: string,
@@ -126,6 +127,24 @@ export function Binder({
     </View>
   );
 }
+export function useServerEmbedding(remote: Client["remote"]) {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    setEnabled(false);
+    if (!remote) return;
+    const request = new AbortController();
+    remote.features(request.signal).then(
+      (features) => {
+        if (!request.signal.aborted)
+          setEnabled(features.scanEmbedding === true);
+      },
+      () => {},
+    );
+    return () => request.abort();
+  }, [remote]);
+  return enabled;
+}
+
 export function useSaved<T>(context: Context, key: string, initial: T) {
   const [value, change] = useState<T>(initial);
   const [ready, setReady] = useState(false);

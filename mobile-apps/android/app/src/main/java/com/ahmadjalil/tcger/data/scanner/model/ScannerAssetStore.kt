@@ -99,20 +99,17 @@ class ScannerAssetStore internal constructor(
         fetcher = ScannerAssetFetcher(::fetchScannerAsset),
     )
 
-    @Volatile private var packageSources: Map<String, Pair<String, com.ahmadjalil.tcger.data.gamepackage.GamePackageAsset>> = emptyMap()
+    @Volatile private var packageSources: Map<String, Pair<String, ScannerAssetManifestFile>> = emptyMap()
     val availableDownloadGames: List<String> get() = (supportedDownloadGames + packageSources.keys).distinct()
-    fun setGamePackages(packages: List<com.ahmadjalil.tcger.data.gamepackage.InstalledGamePackage>) {
-        packageSources = packages.filter { it.manifest.scanner?.android != null }
-            .groupBy { it.manifest.game.id }.filterValues { it.size == 1 }.mapValues { (_, entries) ->
-                val source = entries.single(); val asset = source.manifest.scanner!!.android!!.manifest
-                val url = java.net.URI(source.sourceUrl).resolve(asset.url).toString()
-                require(url.startsWith("https://"))
-                url to asset
-            }
+
+    internal fun setPackageSources(sources: Map<String, Pair<String, ScannerAssetManifestFile>>) {
+        require(sources.values.all { it.first.startsWith("https://") })
+        packageSources = sources
     }
+
     private fun manifestUrl(game: String) = packageSources[game]?.first ?: "${remoteBaseURL.trimEnd('/')}/$game/manifest.json"
     private fun verifyPackageManifest(game: String, file: File) {
-        packageSources[game]?.second?.let { asset -> verifyFile(file, ScannerAssetManifestFile("manifest.json", asset.bytes, asset.sha256), "manifest") }
+        packageSources[game]?.second?.let { asset -> verifyFile(file, asset, "manifest") }
     }
 
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }

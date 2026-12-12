@@ -1,3 +1,4 @@
+import { filterCardBack } from "./card-backs";
 import { createLibraryState } from "./library-state";
 import { SessionChangedError, SessionExpiredError } from "./transport";
 import type {
@@ -130,7 +131,32 @@ export type AccountCommand =
   | { type: "delete"; password: string };
 export type CheckoutCommand =
   { type: "checkout"; note?: string } | { type: "checkin" };
+export interface DeviceScanner {
+  recognize(
+    uri: string,
+    game: string,
+    setCode: string,
+    options?: {
+      signal: AbortSignal;
+      file?: File;
+      binder?: boolean;
+      automatic?: boolean;
+    },
+  ): Promise<NativeActions["recognize"]>;
+  diagnostics(
+    install: string | null,
+    verify: boolean,
+    options?: { signal: AbortSignal; progress?: (message: string) => void },
+  ): Promise<NativeActions["diagnostics"]>;
+  footer?(
+    photo: import("./operations").Photo,
+    game: string,
+    signal: AbortSignal,
+  ): Promise<string>;
+  remove?(game: string): Promise<void>;
+}
 export interface LibraryService {
+  readonly scanner?: DeviceScanner;
   readonly localCommit?: (
     command: InventoryCommand,
   ) => Task<
@@ -220,6 +246,65 @@ export function openClient(
     localCommit:
       service.localCommit &&
       ((command: InventoryCommand) => run((lib) => lib.localCommit!(command))),
+    scanner: (service.apple || service.scanner) && {
+      recognize: (
+        input: import("./scanner").ScanRequest & { uri: string },
+        signal?: AbortSignal,
+        file?: File,
+      ) =>
+        run(
+          (lib) =>
+            lib.apple
+              ? lib.apple.invoke("recognize", input)
+              : attempt((cancel) =>
+                  lib.scanner!.recognize(input.uri, input.game, input.setCode, {
+                    file,
+                    signal: cancel,
+                    binder: input.binder,
+                    automatic: input.automatic,
+                  }),
+                ),
+          signal,
+        ).then(filterCardBack),
+      footer:
+        (service.apple || service.scanner?.footer) &&
+        ((
+          photo: import("./operations").Photo,
+          game: string,
+          signal: AbortSignal,
+        ) =>
+          run(
+            (lib) =>
+              lib.apple
+                ? lib.apple.invoke("scanFooter", { uri: photo.uri, game })
+                : attempt((cancel) =>
+                    lib.scanner!.footer!(photo, game, cancel),
+                  ),
+            signal,
+          )),
+      remove:
+        service.scanner?.remove &&
+        ((game: string) =>
+          run((lib) => attempt(() => lib.scanner!.remove!(game)))),
+      diagnostics: (
+        input: { game?: string; refresh?: boolean; kind?: string },
+        signal?: AbortSignal,
+        progress?: (message: string) => void,
+      ) =>
+        run(
+          (lib) =>
+            lib.apple
+              ? lib.apple.invoke("diagnostics", input)
+              : attempt((cancel) =>
+                  lib.scanner!.diagnostics(
+                    input.refresh ? (input.game ?? null) : null,
+                    input.kind === "verify",
+                    { signal: cancel, progress },
+                  ),
+                ),
+          signal,
+        ),
+    },
     apple: service.apple && {
       invoke: <K extends keyof NativeActions>(
         name: K,

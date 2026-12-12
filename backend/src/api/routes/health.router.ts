@@ -32,6 +32,11 @@ export function getHealthResponse() {
       tradeSettlement: !supportsLegacyFeatures,
       linkedAcquisitions: !supportsLegacyFeatures,
       binderPageRevisionGuards: true,
+      scanEmbedding: [
+        env.CARD_SCAN_EMBEDDING_MODEL_PATH,
+        env.CARD_SCAN_EMBEDDING_INDEX_PATH,
+        env.CARD_SCAN_EMBEDDING_META_PATH,
+      ].every((value) => !!value?.trim()),
       emailDelivery: false,
     },
   };

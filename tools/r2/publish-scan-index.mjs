@@ -1,3 +1,6 @@
+import { fileURLToPath } from "node:url";
+import { prepareBrowserGallery } from "./scanner-release.mjs";
+import { packGallery } from "../../frontend/src/lib/scan/packed-gallery.mjs";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -29,7 +32,7 @@ const ONNX_TYPE = "application/octet-stream";
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-scan-index -- [--dry-run] [--wrangler]
+  npm run assets:r2:publish-scan-index -- [--dry-run [--manifest-out PATH]] [--wrangler]
 
 Options:
   --source-dir  Generated artifact directory (default: frontend/public/scan-index).
@@ -134,7 +137,7 @@ function validateManifestEntry(entry, description) {
   return entry;
 }
 
-async function buildPublicationPlan({
+export async function buildPublicationPlan({
   sourceDir,
   prefix,
   generatedAt = new Date(),
@@ -232,6 +235,24 @@ async function buildPublicationPlan({
       delete publishedArtifact.gateUrl;
     }
 
+    let workspace = {};
+    if (artifact.encoder === "arcface") {
+      if (artifact.tcg !== entry.tcg || artifact.total !== artifact.entries.length)
+        throw new Error("ArcFace index game or row count mismatch");
+      const vectors = await prepareBrowserGallery(publishedArtifact);
+      const bytes = Buffer.from(packGallery(publishedArtifact, vectors));
+      const compact = immutableAsset(prefix, ".bin", ONNX_TYPE, gzipSync(bytes, { level: 6 }),
+        { identityContents: bytes, contentEncoding: "gzip" });
+      assets.set(compact.key, compact);
+      workspace = {
+        compact: { file: compact.url, bytes: compact.decodedBytes },
+        release: publishedArtifact.release,
+        acceptancePolicy: publishedArtifact.acceptancePolicy,
+        printingTotal: publishedArtifact.printingTotal,
+        total: publishedArtifact.total,
+        modelSha256: publishedArtifact.modelUrl.slice("objects/".length, -5),
+      };
+    }
     const decodedIndex = jsonBuffer(publishedArtifact);
     const indexAsset = immutableAsset(
       prefix,
@@ -243,6 +264,7 @@ async function buildPublicationPlan({
     assets.set(indexAsset.key, indexAsset);
     const published = {
       ...entry,
+      ...workspace,
       file: indexAsset.url,
       // Fetch transparently decodes Content-Encoding before diagnostics and
       // JSON parsing, so this is the decoded representation byte count.
@@ -357,7 +379,7 @@ async function main() {
     return;
   }
   for (const key of values.keys()) {
-    if (!new Set(["source-dir", "prefix", "bucket"]).has(key)) {
+    if (!new Set(["manifest-out", "source-dir", "prefix", "bucket"]).has(key)) {
       throw new Error(`Unknown option: --${key}`);
     }
   }
@@ -376,6 +398,10 @@ async function main() {
   const prefix = cleanPrefix(values.get("prefix"), "scan-index");
   const bucket = bucketName(values.get("bucket"), dryRun || useWrangler);
   const plan = await buildPublicationPlan({ sourceDir, prefix });
+  if (values.has("manifest-out")) {
+    if (!dryRun) throw new Error("--manifest-out requires --dry-run");
+    await writeFile(resolve(values.get("manifest-out")), plan.manifestAsset.contents);
+  }
 
   console.log(
     JSON.stringify(
@@ -443,7 +469,7 @@ async function main() {
   );
 }
 
-main().catch((error) => {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 });

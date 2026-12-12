@@ -62,6 +62,7 @@ export const screens = {
   scannerResultsSessionReview: "feature.scanner.results.sessionReview",
   scannerResultsAddToBinder: "feature.scanner.results.addToBinder",
   scannerResultsCropCorrection: "feature.scanner.results.cropCorrection",
+  scannerResultsCollectorOcr: "feature.scanner.results.collectorOcr",
   scannerSharedWebSession: "feature.scanner.sharedWebSession",
   scannerBinderSavePagePhotos: "feature.scanner.binder.savePagePhotos",
   scannerDebugServerCapture: "feature.scanner.debug.serverCapture",

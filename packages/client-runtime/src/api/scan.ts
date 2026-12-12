@@ -32,6 +32,7 @@ export interface CardScanHashPageResponse {
   totalPages: number;
 }
 export interface CardScanMatch {
+  collectorNumber?: string | null;
   externalId: string;
   tcg: TcgCode;
   name: string;
@@ -54,6 +55,7 @@ export interface CardScanMatch {
   requiresPrintingChoice?: boolean;
 }
 export interface CardScanPrinting {
+  collectorNumber?: string | null;
   externalId: string;
   exactPrintingId: string;
   setCode: string | null;
@@ -242,6 +244,32 @@ export interface CardScanStats {
   storeMode: string;
 }
 
+export const serverScanGames = ["pokemon", "magic", "yugioh"];
+export function supportsServerScan(
+  game?: string,
+  engine?: "phash" | "embedding",
+) {
+  if (!game || game === "all") return true;
+  return engine === "embedding"
+    ? game === "pokemon"
+    : serverScanGames.includes(game);
+}
+
+function waitForAdmission(seconds: number, signal?: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", cancel);
+      resolve();
+    }, seconds * 1000);
+    function cancel() {
+      clearTimeout(timer);
+      reject(new Error("Scan cancelled."));
+    }
+    if (signal?.aborted) cancel();
+    else signal?.addEventListener("abort", cancel, { once: true });
+  });
+}
+
 export function makeScanApi({ baseUrl, request: requestHttp }: ApiTransport) {
   async function handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
@@ -263,6 +291,7 @@ export function makeScanApi({ baseUrl, request: requestHttp }: ApiTransport) {
     captureSource?: string;
     captureNotes?: string;
     signal?: AbortSignal;
+    onRateLimit?: (seconds: number) => void;
   }): Promise<CardScanResponse> {
     const {
       file,
@@ -273,39 +302,61 @@ export function makeScanApi({ baseUrl, request: requestHttp }: ApiTransport) {
       captureSource,
       captureNotes,
     } = params;
-    const formData = new FormData();
-    formData.append("image", file);
-    if (params.scanEngine) formData.append("scanEngine", params.scanEngine);
-    if (saveDebugCapture) {
-      formData.append("saveDebugCapture", "1");
-    }
-    if (captureSource) {
-      formData.append("captureSource", captureSource);
-    }
-    if (captureNotes?.trim()) {
-      formData.append("captureNotes", captureNotes.trim());
-    }
+    if (!supportsServerScan(tcg, params.scanEngine))
+      throw new Error(
+        "The selected server scanner does not support this game.",
+      );
+    const suffix =
+      tcg && tcg !== "all" ? "?tcg=" + encodeURIComponent(tcg) : "";
+    for (let retries = 0; ; retries++) {
+      if (params.signal?.aborted) throw new Error("Scan cancelled.");
+      const formData = new FormData();
+      formData.append("image", file);
+      if (params.scanEngine) formData.append("scanEngine", params.scanEngine);
+      if (saveDebugCapture) {
+        formData.append("saveDebugCapture", "1");
+      }
+      if (captureSource) {
+        formData.append("captureSource", captureSource);
+      }
+      if (captureNotes?.trim()) {
+        formData.append("captureNotes", captureNotes.trim());
+      }
 
-    const searchParams = new URLSearchParams();
-    if (tcg && tcg !== "all") {
-      searchParams.set("tcg", tcg);
-    }
-    if (setCodeHint?.trim()) {
-      searchParams.set("setCodeHint", setCodeHint.trim());
-    }
+      if (setCodeHint?.trim()) {
+        formData.append("setCodeHint", setCodeHint.trim());
+      }
 
-    const suffix = searchParams.size ? `?${searchParams.toString()}` : "";
-    const response = await requestHttp(`${baseUrl}/cards/scan${suffix}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-      credentials: "include",
-      signal: params.signal,
-    });
+      const response = await requestHttp(`${baseUrl}/cards/scan${suffix}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+        credentials: "include",
+        signal: params.signal,
+      });
 
-    return handleResponse<CardScanResponse>(response);
+      // Retry only known pre-admission rejections. A transport failure may
+      // already have created a debug capture and is unsafe to replay.
+      if (response.status !== 429 || !params.onRateLimit || retries >= 2)
+        return handleResponse<CardScanResponse>(response);
+      const payload = await response.json().catch(() => null);
+      const retry = response.headers.get("Retry-After")?.trim() ?? "";
+      const seconds = /^\d+$/.test(retry)
+        ? Number(retry)
+        : Math.ceil((Date.parse(retry) - Date.now()) / 1000);
+      if (
+        !["RATE_LIMITED", "SCAN_BUSY"].includes(payload?.error) ||
+        !Number.isFinite(seconds) ||
+        seconds < 0 ||
+        seconds > 120
+      )
+        throw new Error(payload?.message || "Server busy. Try again later.");
+      params.onRateLimit(Math.max(1, seconds));
+      await waitForAdmission(Math.max(1, seconds), params.signal);
+      params.onRateLimit(0);
+    }
   }
 
   async function getCardScanHashesPageApi(params: {

@@ -86,7 +86,31 @@ export interface FileStore {
 export function scopedStore(store: FileStore, scope: string) {
   const prefix = JSON.stringify(["tcger.tools.v1", scope]);
   let queue = Promise.resolve();
+  const listeners = new Map<string, Set<() => void>>();
+  function enqueue(name: string, value: () => Promise<string>) {
+    const write = queue.then(async () => {
+      await store.write(prefix + name, await value());
+      listeners.get(name)?.forEach((notify) => notify());
+    });
+    queue = write.catch(() => {});
+    return write;
+  }
   return {
+    subscribe(name: string, notify: () => void) {
+      const group = listeners.get(name) ?? new Set<() => void>();
+      listeners.set(name, group);
+      group.add(notify);
+      return () => {
+        group.delete(notify);
+      };
+    },
+    // Serialize the entire edit so a receipt cannot overwrite a concurrent scan.
+    update<T>(name: string, fallback: T, change: (current: T) => T) {
+      return enqueue(name, async () => {
+        const raw = await store.read(prefix + name);
+        return JSON.stringify(change(raw == null ? fallback : JSON.parse(raw)));
+      });
+    },
     async get<T>(name: string, fallback: T): Promise<T> {
       await queue;
       const value = await store.read(prefix + name);
@@ -94,9 +118,7 @@ export function scopedStore(store: FileStore, scope: string) {
     },
     put(name: string, value: unknown) {
       const json = JSON.stringify(value);
-      const write = queue.then(() => store.write(prefix + name, json));
-      queue = write.catch(() => {});
-      return write;
+      return enqueue(name, async () => json);
     },
   };
 }
@@ -117,6 +139,25 @@ export async function submitOnce(
     throw new Error(
       "Unexpected operation ID. Check inventory before retrying.",
     );
+  // A retry may run from a different screen, with a different tray selection.
+  if (command.type === "intake" && command.input.source === "scanner") {
+    const rows = "rows" in receipt ? receipt.rows : [];
+    const confirmed = new Map(
+      rows.map((row) => [row.rowId, row.entryIds.length]),
+    );
+    if (
+      rows.length !== command.input.rows.length ||
+      command.input.rows.some(
+        (row) => confirmed.get(row.rowId) !== row.quantity,
+      )
+    )
+      throw new Error(
+        "Incomplete scanner receipt. Retry this saved operation.",
+      );
+    await store.update<{ rowId: string }[]>("tray", [], (entries) =>
+      entries.filter((entry) => !confirmed.has(entry.rowId)),
+    );
+  }
   await store.put("receipt", receipt);
   await store.put("pending", null);
   return receipt;

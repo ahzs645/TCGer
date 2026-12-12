@@ -12,7 +12,12 @@ import type { ScannerPrintingMode } from "./scanner-options";
 export function embeddingModelKey(
   index: Pick<
     EmbeddingIndex,
-    "model" | "dtype" | "encoder" | "dimension" | "modelUrl" | "queryNormalization"
+    | "model"
+    | "dtype"
+    | "encoder"
+    | "dimension"
+    | "modelUrl"
+    | "queryNormalization"
   >,
 ): string {
   // Indexes share one query embedding only when the encoder AND the colour
@@ -54,6 +59,7 @@ export const DEFAULT_EMBEDDING_MATCH_THRESHOLDS = {
 
 export interface EmbeddingMatchOptions {
   topK?: number;
+  setCodeHint?: string;
   tcgFilter?: TcgCode | "all";
   proposalLabel?: string;
   /** Min top-1 similarity to mark a raw embedding candidate as confident. */
@@ -153,6 +159,9 @@ export function matchEmbeddingTopK(
     allowedExternalIds,
   } = options;
 
+  const set = options.setCodeHint?.trim().toLowerCase();
+  const inSet = (entry: { setCode?: string | null }) =>
+    entry.setCode?.toLowerCase() === set;
   const { dimension, vectors, invNorms, entries, tcg } = index;
   if (query.length !== dimension) return [];
   if (tcgFilter && tcgFilter !== "all" && tcgFilter !== tcg) return [];
@@ -163,6 +172,12 @@ export function matchEmbeddingTopK(
   let worst = -Infinity;
 
   for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i]!;
+    if (
+      set &&
+      !(entry.printings?.length ? entry.printings.some(inSet) : inSet(entry))
+    )
+      continue;
     if (
       allowedExternalIds &&
       !embeddingEntryMatchesExternalIds(entries[i]!, allowedExternalIds)
@@ -214,6 +229,7 @@ export function matchEmbeddingTopK(
     const distance = distanceFromSimilarity(sim);
     const candidate: BrowserVideoScanCandidate = {
       externalId: entry.externalId,
+      collectorNumber: entry.collectorNumber,
       tcg,
       name: entry.name,
       setCode: entry.setCode,
@@ -232,7 +248,7 @@ export function matchEmbeddingTopK(
       recognitionFamilyId: entry.recognitionFamilyId,
       exactPrintingId: entry.exactPrintingId,
       releaseDate: entry.releaseDate,
-      printings: entry.printings,
+      printings: set ? entry.printings?.filter(inSet) : entry.printings,
     };
     return candidate;
   });

@@ -105,6 +105,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // Explicit workspace installs own the verified copy in IndexedDB.
+  if (req.cache === "no-store" && (isScanIndexAsset(url) || isModelAsset(url))) return;
 
   if (
     isScanIndexAsset(url) &&

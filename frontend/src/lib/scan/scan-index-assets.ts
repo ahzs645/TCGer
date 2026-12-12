@@ -1,8 +1,21 @@
-const PRODUCTION_SCAN_INDEX_ROOT =
+export const PRODUCTION_SCAN_INDEX_ROOT =
   "https://assets.tcger.ahmadjalil.com/scan-index";
 
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
+}
+
+// The Docker gateway reserves /api/ for Express. Its default CDN URL also
+// appears on self-hosted builds, where the publisher does not grant CORS.
+export function workspaceIndexRoot(
+  origin: string,
+  configured = process.env.NEXT_PUBLIC_SCAN_INDEX_BASE_URL?.trim(),
+) {
+  const root = configured && trimTrailingSlash(configured);
+  if (root && root !== PRODUCTION_SCAN_INDEX_ROOT) return root;
+  return origin === "https://tcger.ahmadjalil.com"
+    ? PRODUCTION_SCAN_INDEX_ROOT
+    : "/workspace/scan-index";
 }
 
 export const SCAN_INDEX_ROOT =

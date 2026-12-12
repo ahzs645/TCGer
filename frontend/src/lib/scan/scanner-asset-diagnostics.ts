@@ -46,6 +46,7 @@ function isBase64Payload(value: string): boolean {
 export function validateEmbeddingArtifact(
   artifact: EmbeddingArtifactShape,
   expected: { tcg: string; dimension: number; total: number },
+  packed?: Int8Array,
 ): string[] {
   const errors: string[] = [];
   if (artifact.kind !== "embedding-index")
@@ -62,7 +63,9 @@ export function validateEmbeddingArtifact(
   ) {
     errors.push(`entries length is not ${expected.total}`);
   }
-  if (typeof artifact.vectors !== "string") {
+  if (packed) {
+    if (packed.length !== expected.total * expected.dimension) errors.push("Invalid packed vector length");
+  } else if (typeof artifact.vectors !== "string") {
     errors.push("vectors payload is missing");
   } else {
     // Avoid a whole-string regular expression here: production Magic vectors
@@ -108,7 +111,7 @@ function objectRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-async function contentAddressCheck(
+export async function contentAddressCheck(
   bytes: Uint8Array,
   url: string,
 ): Promise<string | null> {
@@ -116,7 +119,11 @@ async function contentAddressCheck(
   if (!expected) return null;
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    Uint8Array.from(bytes).buffer,
+    bytes.buffer instanceof ArrayBuffer &&
+      bytes.byteOffset === 0 &&
+      bytes.byteLength === bytes.buffer.byteLength
+      ? bytes.buffer
+      : Uint8Array.from(bytes).buffer,
   );
   const actual = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),

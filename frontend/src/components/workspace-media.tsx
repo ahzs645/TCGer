@@ -154,6 +154,17 @@ export const browserMedia: WorkspaceIO = {
   async encode(source) {
     return source.uri;
   },
+  async rotate(source, degrees) {
+    const input = await readCaptureCanvas(source.file);
+    const target = document.createElement("canvas");
+    target.width = degrees % 180 ? input.height : input.width;
+    target.height = degrees % 180 ? input.width : input.height;
+    const ctx = target.getContext("2d")!;
+    ctx.translate(target.width / 2, target.height / 2);
+    ctx.rotate(degrees * Math.PI / 180);
+    ctx.drawImage(input, -input.width / 2, -input.height / 2);
+    return photo(target);
+  },
   async crop(source, quad) {
     const canvas = await readCaptureCanvas(source.file);
     return photo(

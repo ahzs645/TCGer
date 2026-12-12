@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"scanner.results.collectorOcr","platform":"web","status":"partial","limitation":"Offline English OCR can highlight a single candidate in the connected workspace. It requires installed language data and manual confirmation."}
 /**
  * Collector-number OCR tiebreaker (the twin-killer).
  *
@@ -36,7 +37,7 @@ interface FooterRegion {
 /** Where the collector number lives. Pokémon era varies (bottom-left modern,
  *  bottom-right classic), so OCR each corner separately — a tight crop reads far
  *  better than the full strip (which mixes in copyright/set-logo text). */
-const FOOTER_REGIONS: Record<string, FooterRegion[]> = {
+export const FOOTER_REGIONS: Record<string, FooterRegion[]> = {
   pokemon: [
     { top: 0.89, bottom: 0.98, left: 0.0, right: 0.5 }, // bottom-left (modern)
     { top: 0.89, bottom: 0.98, left: 0.5, right: 1.0 }, // bottom-right (classic)
@@ -103,9 +104,10 @@ export async function ensureOcrWorker(): Promise<void> {
 // ---------- footer reading ----------
 
 /** Crop + upscale a single footer region of a rectified card crop. */
-function cropFooterRegion(
+export function cropFooterRegion(
   cardCanvas: HTMLCanvasElement,
   region: FooterRegion,
+  scale = UPSCALE,
 ): HTMLCanvasElement {
   const w = cardCanvas.width;
   const h = cardCanvas.height;
@@ -115,8 +117,8 @@ function cropFooterRegion(
   const sh = Math.min(h - sy, Math.round(h * (region.bottom - region.top)));
 
   const out = createCanvas(
-    Math.max(1, sw * UPSCALE),
-    Math.max(1, sh * UPSCALE),
+    Math.max(1, Math.round(sw * scale)),
+    Math.max(1, Math.round(sh * scale)),
   );
   const ctx = getContext2d(out);
   ctx.imageSmoothingEnabled = true;

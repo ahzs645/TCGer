@@ -22,6 +22,7 @@ const featureKeys: Record<keyof ServerFeatures, true> = {
   atomicIntake: true,
   tradeSettlement: true,
   binderPageRevisionGuards: true,
+  scanEmbedding: true,
   emailDelivery: true,
 };
 

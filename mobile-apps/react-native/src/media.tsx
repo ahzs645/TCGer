@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Share } from "react-native";
+import { Platform, Share } from "react-native";
+import { requireOptionalNativeModule } from "expo";
+import type { DeviceScanner } from "@tcg/client-runtime/library";
 import { randomUUID } from "expo-crypto";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
@@ -9,6 +11,25 @@ import type { CameraProps, WorkspaceIO } from "@tcg/client-ui/toolkit";
 import type { Photo } from "@tcg/client-runtime/operations";
 import { Button } from "@tcg/client-ui/ui";
 import { db, importFile, exportFile } from "./device";
+
+const nativeScanner =
+  requireOptionalNativeModule<
+    DeviceScanner & {
+      scanFooter(uri: string): Promise<string>;
+      crop(uri: string, points: number[]): Promise<string>;
+    }
+  >("TCGerScanner") ?? undefined;
+
+// The standalone model installer uses atomic file moves from Android 8.
+// Keep browser files, cancellation and progress callbacks out of Expo's bridge.
+export const androidScanner: DeviceScanner | undefined =
+  Platform.OS === "android" && Platform.Version >= 26 && nativeScanner
+    ? {
+        footer: (source) => nativeScanner.scanFooter(source.uri),
+        recognize: (uri, game, set) => nativeScanner.recognize(uri, game, set),
+        diagnostics: (game, verify) => nativeScanner.diagnostics(game, verify),
+      }
+    : undefined;
 
 async function photo(
   uri: string,
@@ -112,7 +133,19 @@ export const mobileMedia: WorkspaceIO = {
   decode: (uri) => photo(uri),
   encode: async (p) =>
     "data:image/jpeg;base64," + (await new LocalFile(p.uri).base64()),
+  rotate: (source, degrees) => photo(source.uri, [{rotate:degrees}]),
   async crop(source, quad) {
+    if (nativeScanner) {
+      const uri = await nativeScanner.crop(
+        source.uri,
+        quad.flatMap(({ x, y }) => [x, y]),
+      );
+      try {
+        return await photo(uri);
+      } finally {
+        new LocalFile(uri).delete();
+      }
+    }
     const xs = quad.map((p) => p.x * source.width),
       ys = quad.map((p) => p.y * source.height);
     const originX = Math.floor(Math.min(...xs)),

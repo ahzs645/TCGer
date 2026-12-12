@@ -21,6 +21,22 @@ class PackedCardEmbeddingIndexTest {
     }
 
     @Test
+    fun `pack membership includes Magic helper cards while matching excludes them`() {
+        val metadata = """[
+          {"annIndex":0,"cardId":"helper","name":"Double-Faced Substitute Card","game":"magic"},
+          {"annIndex":1,"cardId":"paper","name":"Lightning Bolt","game":"magic"}
+        ]""".encodeToByteArray()
+        val index = PackedCardEmbeddingIndex.decode(
+            packed(rows = listOf(byteArrayOf(127, 0), byteArrayOf(90, 90))),
+            metadata,
+        )
+        assertEquals(2, index.cardCountForGame("mtg"))
+        assertEquals(0, index.cardCountForGame("pokemon"))
+        val matches = index.nearest(floatArrayOf(1f, 0f), limit = 2, physicalPokemonOnly = false, game = "magic")
+        assertEquals(listOf("paper"), matches.map { it.card.cardId })
+    }
+
+    @Test
     fun `physical search excludes pocket cards`() {
         val metadata = """[
           {"annIndex":0,"cardId":"physical","name":"Physical","game":"pokemon"},

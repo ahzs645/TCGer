@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Image, Text, View } from "react-native";
+import { AppState, Image, Platform, Text, View } from "react-native";
 import type { Card } from "@tcg/api-types";
 import type { Photo, Quad, ScanChoice } from "@tcg/client-runtime/operations";
 import {
   bounds,
+  recoverOrientation,
+  collectorSuggestion,
   grid,
+  pageGrid,
   identify,
   observe,
   outlines,
@@ -18,6 +21,7 @@ import {
   type Recording,
   type Settings,
 } from "@tcg/client-runtime/scanner";
+import { serverScanGames } from "@tcg/client-runtime/api/scan";
 import { Button, Field, Row, games, message, styles as s } from "./ui";
 import {
   Choice,
@@ -25,6 +29,7 @@ import {
   Load,
   Toggle,
   useSaved,
+  useServerEmbedding,
   type Context,
 } from "./toolkit";
 import { OutlineEditor, Pages } from "./binder-camera";
@@ -137,7 +142,7 @@ function Tray({
 }: {
   ctx: Context;
   entries: Entry[];
-  save: (next: Entry[]) => void;
+  save: (change: (entries: Entry[]) => Entry[]) => void;
   language: string;
 }) {
   const selected = entries.filter((e) => e.selected);
@@ -158,15 +163,19 @@ function Tray({
             }
             value={entry.selected}
             set={(on) =>
-              save(
-                entries.map((e) => (e === entry ? { ...e, selected: on } : e)),
+              save((current) =>
+                current.map((e) =>
+                  e.rowId === entry.rowId ? { ...e, selected: on } : e,
+                ),
               )
             }
           />
           <Button
             quiet
             title="Remove card"
-            onPress={() => save(entries.filter((e) => e !== entry))}
+            onPress={() =>
+              save((current) => current.filter((e) => e.rowId !== entry.rowId))
+            }
           />
         </View>
       ))}
@@ -175,9 +184,11 @@ function Tray({
           <Button
             quiet
             title="Select all"
-            onPress={() => save(entries.map((e) => ({ ...e, selected: true })))}
+            onPress={() =>
+              save((current) => current.map((e) => ({ ...e, selected: true })))
+            }
           />
-          <Confirm title="Clear tray" action={() => save([])} />
+          <Confirm title="Clear tray" action={() => save(() => [])} />
         </View>
       )}
       {ctx.data.preferences.showPricing && (
@@ -192,7 +203,6 @@ function Tray({
           language,
           quantity: 1,
         }))}
-        done={() => save(entries.filter((e) => !e.selected))}
       />
       {ctx.remote && (
         <SharedSession ctx={ctx} entries={selected} language={language} />
@@ -202,15 +212,65 @@ function Tray({
 }
 export function Scanner({ ctx }: { ctx: Context }) {
   const { io, client, remote } = ctx;
-  const [settings, save, ready] = useSaved<Settings>(ctx, "scan-settings", {
+  const embedding = useServerEmbedding(remote);
+  const [localGames, setLocalGames] = useState(serverScanGames);
+  useEffect(() => {
+    if (!client.scanner) return;
+    const request = new AbortController();
+    client.scanner.diagnostics({}, request.signal).then(
+      (models) => {
+        if (!request.signal.aborted) setLocalGames(Object.keys(models));
+      },
+      () => {},
+    );
+    return () => request.abort();
+  }, [client.scanner]);
+  const [saved, save, ready] = useSaved<Settings>(ctx, "scan-settings", {
     game: "pokemon",
     language: "en",
-    engine: client.apple ? "local" : "embedding",
+    engine: Platform.OS !== "web" && client.scanner ? "local" : "phash",
     autoOpen: true,
     setCode: "",
     interval: 1200,
   });
-  const [tray, store, loaded] = useSaved<Entry[]>(ctx, "tray", []);
+  const available =
+    saved.engine === "local" && client.scanner ? localGames : serverScanGames;
+  const game = available.includes(saved.game) ? saved.game : "pokemon";
+  const settings: Settings = {
+    ...saved,
+    game,
+    engine:
+      saved.engine === "embedding" && (!embedding || game !== "pokemon")
+        ? "phash"
+        : saved.engine,
+  };
+  const [tray, setTray] = useState<Entry[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let revision = 0;
+    setLoaded(false);
+    function refresh() {
+      const current = ++revision;
+      ctx.files.get<Entry[]>("tray", []).then(
+        (items) => {
+          if (revision === current) {
+            setTray(items);
+            setLoaded(true);
+          }
+        },
+        (cause) => ctx.report({ error: message(cause) }),
+      );
+    }
+    const unsubscribe = ctx.files.subscribe("tray", refresh);
+    refresh();
+    return () => {
+      revision++;
+      unsubscribe();
+    };
+  }, [ctx.files]);
+  function store(change: (entries: Entry[]) => Entry[]) {
+    return ctx.files.update<Entry[]>("tray", [], change);
+  }
   const [testing] = useSaved(ctx, "testing", false);
   const [camera, mount] = useState(false),
     [torch, light] = useState(false),
@@ -219,6 +279,7 @@ export function Scanner({ ctx }: { ctx: Context }) {
   const [binder, mode] = useState(false),
     [precision, detect] = useState(false),
     [dimensions, resize] = useState("3");
+  const [pageCorners, align] = useState<Quad>();
   const [photo, set] = useState<Photo>(),
     [pockets, review] = useState<Pocket[]>([]),
     [active, select] = useState(0),
@@ -237,10 +298,22 @@ export function Scanner({ ctx }: { ctx: Context }) {
   const controller = useRef<AbortController | null>(null),
     consensus = useRef<Consensus | undefined>(undefined);
   const pocket = pockets[active];
-  const options = { ...settings, record, attempts, upload, binder };
-  const supported = !!remote || !!client.apple;
+  const [retrySeconds, setRetrySeconds] = useState(0);
+  const options = {
+    ...settings,
+    record,
+    attempts,
+    upload,
+    binder,
+    automatic,
+    onRateLimit: setRetrySeconds,
+  };
+  const hasEngine = !!remote || !!client.scanner;
+  const supported = settings.engine === "local" ? !!client.scanner : !!remote;
+  const awaitingCapture = useRef(false);
   const Camera = io.camera;
   function stop() {
+    awaitingCapture.current = false;
     controller.current?.abort();
     auto(false);
     mount(false);
@@ -258,6 +331,7 @@ export function Scanner({ ctx }: { ctx: Context }) {
     };
   }, [camera]);
   function snap() {
+    awaitingCapture.current = true;
     request(true);
     trigger((v) => v + 1);
   }
@@ -268,7 +342,22 @@ export function Scanner({ ctx }: { ctx: Context }) {
   }, [camera, automatic, waiting, processing, ctx.busy, settings.interval]);
   function adjust(next: Partial<Settings>) {
     stop();
-    save({ ...settings, ...next });
+    const updated = { ...settings, ...next };
+    if (updated.engine === "embedding" && updated.game !== "pokemon")
+      updated.engine = "phash";
+    if (
+      updated.engine !== settings.engine ||
+      updated.game !== settings.game ||
+      updated.setCode !== settings.setCode
+    ) {
+      preview(undefined);
+      review((rows) =>
+        rows.map(({ quad, index, rotation }) => ({ quad, index, rotation })),
+      );
+      pending((items) => items.map(({ image }) => ({ image })));
+      status("");
+    }
+    save(updated);
   }
   function entry(card: Card, choice: ScanChoice): Entry {
     return {
@@ -280,6 +369,7 @@ export function Scanner({ ctx }: { ctx: Context }) {
     };
   }
   function restore(source: Photo, rows: Pocket[]) {
+    align(undefined);
     markSent([]);
     set(source);
     review(rows);
@@ -301,10 +391,26 @@ export function Scanner({ ctx }: { ctx: Context }) {
         auto(false);
       }
     } finally {
+      if (current.signal.aborted) status("");
+      setRetrySeconds(0);
       controller.current = null;
       wait(false);
       request(false);
     }
+  }
+  async function cropInput(source: Photo, quad: Quad, signal: AbortSignal) {
+    const corrected = JSON.stringify(quad) !== JSON.stringify(bounds);
+    return !corrected
+      ? source
+      : client.apple
+        ? await io.decode(
+            await client.apple.invoke(
+              "crop",
+              { uri: source.uri, quad },
+              signal,
+            ),
+          )
+        : await io.crop(source, quad);
   }
   async function analyze(
     source: Photo,
@@ -323,37 +429,62 @@ export function Scanner({ ctx }: { ctx: Context }) {
       try {
         const quad = safeQuad(p.quad);
         const corrected = JSON.stringify(quad) !== JSON.stringify(bounds);
-        const input = !corrected
-          ? source
-          : client.apple
-            ? await io.decode(
-                await client.apple.invoke(
-                  "crop",
-                  { uri: source.uri, quad },
-                  signal,
-                ),
-              )
-            : await io.crop(source, quad);
+        const upright = await cropInput(source, quad, signal);
+        let rotation = p.rotation ?? 0;
+        let input = rotation ? await io.rotate(upright, rotation) : upright;
         if (signal.aborted) return;
         if (retry !== undefined) preview(input);
         if (!supported) {
           status("Crop preview");
           return;
         }
-        const result = await identify(
+        let result = await identify(
           client,
           input,
           { ...options, corrected },
           signal,
         );
         if (signal.aborted) return;
+        if (
+          settings.engine === "local" &&
+          !automatic &&
+          !binder &&
+          retry === undefined &&
+          !record
+        ) {
+          const recovered = await recoverOrientation(
+            result,
+            async (degrees) => {
+              status("Checking orientation…");
+              const rotated = await io.rotate(upright, degrees);
+              return identify(
+                client,
+                rotated,
+                { ...options, corrected },
+                signal,
+              );
+            },
+            signal,
+          );
+          if (recovered.rotation) {
+            rotation = recovered.rotation;
+            result = recovered.choice;
+            input = await io.rotate(upright, rotation);
+            if (signal.aborted) return;
+            preview(input);
+          }
+        }
         const duration = Date.now() - start;
-        next[i] = { index: p.index, quad, choice: result };
+        next[i] = { index: p.index, quad, choice: result, rotation };
         if (record) {
           const image = await io.encode(input);
+          if (signal.aborted) return;
           const frame = {
             image,
             game: settings.game,
+            binder,
+            automatic,
+            setCode: settings.setCode,
             actual: result.cards[0]?.id,
             duration,
             quad,
@@ -373,14 +504,19 @@ export function Scanner({ ctx }: { ctx: Context }) {
         if (automatic) {
           const observation = observe(consensus.current, result);
           consensus.current = observation;
-          if (observation.accept)
-            store([...tray, entry(result.cards[0], result)]);
+          if (observation.accept) {
+            const staged = entry(result.cards[0], result);
+            await store((current) => [...current, staged]);
+            if (signal.aborted) return;
+          }
           status(
             (observation.accept
               ? "Added to tray"
-              : observation.frames
-                ? "Stable frames " + observation.frames
-                : "Looking for a card") +
+              : observation.held
+                ? "Remove the card to scan another"
+                : observation.frames
+                  ? "Stable frames " + observation.frames
+                  : "Looking for a card") +
               " · " +
               duration +
               " ms",
@@ -428,7 +564,7 @@ export function Scanner({ ctx }: { ctx: Context }) {
   function photos() {
     void run(async (signal) => {
       const items = await io.photos(true);
-      if (!items.length) return;
+      if (signal.aborted || !items.length) return;
       if (items.length === 1 || binder || !supported || precision || record) {
         pending(items.slice(1).map((image) => ({ image })));
         await process(items[0], signal);
@@ -458,13 +594,13 @@ export function Scanner({ ctx }: { ctx: Context }) {
   function slotKey(p: Pocket) {
     return JSON.stringify([p.index, p.selected?.tcg, p.selected?.id]);
   }
-  function add() {
+  async function add() {
     const chosen = pockets.flatMap((p) =>
       p.selected && p.choice && !sent.includes(slotKey(p))
         ? [entry(p.selected, p.choice)]
         : [],
     );
-    store([...tray, ...chosen]);
+    await store((current) => [...current, ...chosen]);
     if (!binder) review(pockets.map((p) => ({ ...p, selected: undefined })));
     if (binder)
       markSent([...sent, ...pockets.filter((p) => p.selected).map(slotKey)]);
@@ -475,22 +611,29 @@ export function Scanner({ ctx }: { ctx: Context }) {
   if (ctx.demo) return <TestInputs />;
   return (
     <>
-      {supported ? (
+      {hasEngine ? (
         <>
           <Choice
             values={{
-              ...(client.apple ? { local: "On device" } : {}),
+              ...(client.scanner ? { local: "On device" } : {}),
               ...(remote
-                ? { embedding: "Server embedding", phash: "Server hash" }
+                ? {
+                    phash: "Server hash",
+                    ...(embedding && game === "pokemon"
+                      ? { embedding: "Server embedding" }
+                      : {}),
+                  }
                 : {}),
             }}
             value={settings.engine}
             set={(engine) => adjust({ engine: engine as Engine })}
           />
           <Text style={s.meta}>
-            {settings.engine === "local"
-              ? "Recognition stays on this device."
-              : "Recognition sends each selected image or automatic frame to your server."}
+            {!supported
+              ? "Select an available engine to identify cards. Only crop previews are available with the saved engine."
+              : settings.engine === "local"
+                ? "Recognition stays on this device."
+                : "Recognition sends each selected image or automatic frame to your server."}
           </Text>
         </>
       ) : (
@@ -500,11 +643,13 @@ export function Scanner({ ctx }: { ctx: Context }) {
         </Text>
       )}
       <Choice
-        values={games}
+        values={Object.fromEntries(
+          available.map((key) => [key, games[key] ?? key]),
+        )}
         value={settings.game}
         set={(game) => adjust({ game })}
       />
-      {settings.engine === "local" && client.apple && (
+      {settings.engine === "local" && client.scanner && (
         <ScannerAssets ctx={ctx} game={settings.game} />
       )}
       <Field
@@ -529,6 +674,7 @@ export function Scanner({ ctx }: { ctx: Context }) {
         set={(on) => {
           stop();
           mode(on);
+          align(undefined);
           set(undefined);
           review([]);
           pending([]);
@@ -650,6 +796,8 @@ export function Scanner({ ctx }: { ctx: Context }) {
             }}
             onPhoto={(p) => {
               request(false);
+              if (!awaitingCapture.current) return;
+              awaitingCapture.current = false;
               void run((signal) => process(p, signal));
             }}
           />
@@ -659,6 +807,10 @@ export function Scanner({ ctx }: { ctx: Context }) {
               label="Automatic · require three matching frames"
               value={automatic}
               set={(v) => {
+                if (!v) {
+                  awaitingCapture.current = false;
+                  controller.current?.abort();
+                }
                 consensus.current = undefined;
                 auto(v);
               }}
@@ -675,6 +827,18 @@ export function Scanner({ ctx }: { ctx: Context }) {
         </>
       )}
       {!!progress && <Text style={s.notice}>{progress}</Text>}
+      {!!retrySeconds && (
+        <Text style={s.meta}>
+          Server busy. Retrying this image after {retrySeconds} seconds.
+        </Text>
+      )}
+      {processing && !camera && (
+        <Button
+          quiet
+          title="Cancel scan"
+          onPress={() => controller.current?.abort()}
+        />
+      )}
       {!!error && <Text style={s.meta}>{error}</Text>}
       {!!queue.length && (
         <Button
@@ -696,12 +860,61 @@ export function Scanner({ ctx }: { ctx: Context }) {
           select={select}
           change={(quad) => {
             stop();
-            update({ quad, choice: undefined, selected: undefined });
+            update({
+              quad,
+              choice: undefined,
+              selected: undefined,
+              rotation: 0,
+              suggestedId: undefined,
+            });
           }}
         />
       )}
-      {photo && pocket && !automatic && (
+      {photo && binder && pageCorners && !automatic && (
+        <View style={s.panel}>
+          <Text style={s.heading}>Align binder grid</Text>
+          <Text style={s.meta}>
+            Tap the four outer corners of the cards, starting at the top left
+            and moving clockwise. Leave out the rings and page margins.
+          </Text>
+          <OutlineEditor
+            photo={photo}
+            pockets={[{ index: 0, quad: pageCorners }]}
+            active={0}
+            change={align}
+            select={() => {}}
+            pageSize={+dimensions}
+          />
+          <Button
+            title="Scan aligned pockets"
+            disabled={busy}
+            onPress={() =>
+              void run(async (signal) => {
+                const rows = pageGrid(+dimensions, pageCorners).map(
+                  (quad, index) => ({ quad, index }),
+                );
+                restore(photo, rows);
+                if (supported) await analyze(photo, rows, signal);
+              })
+            }
+          />
+          <Button
+            quiet
+            title="Cancel alignment"
+            disabled={busy}
+            onPress={() => align(undefined)}
+          />
+        </View>
+      )}
+      {photo && pocket && !automatic && !pageCorners && (
         <>
+          {binder && !sent.length && !pockets.some((row) => row.selected) && (
+            <Button
+              title="Align binder grid"
+              disabled={busy}
+              onPress={() => align(bounds)}
+            />
+          )}
           <OutlineEditor
             photo={photo}
             pockets={pockets}
@@ -711,9 +924,43 @@ export function Scanner({ ctx }: { ctx: Context }) {
               preview(undefined);
             }}
             change={(quad) =>
-              update({ quad, choice: undefined, selected: undefined })
+              update({
+                quad,
+                choice: undefined,
+                selected: undefined,
+                rotation: 0,
+                suggestedId: undefined,
+              })
             }
           />
+          <Button
+            quiet
+            title="Rotate 90° and retry"
+            disabled={busy}
+            onPress={() =>
+              void run((signal) =>
+                analyze(
+                  photo,
+                  pockets.map((p, i) =>
+                    i === active
+                      ? {
+                          index: p.index,
+                          quad: p.quad,
+                          rotation: ((p.rotation ?? 0) + 90) % 360,
+                        }
+                      : p,
+                  ),
+                  signal,
+                  active,
+                ),
+              )
+            }
+          />
+          {!!pocket.rotation && (
+            <Text style={s.meta}>
+              Reviewed angle · {pocket.rotation}° clockwise
+            </Text>
+          )}
           <Button
             title="Retry corrected crop"
             disabled={busy}
@@ -737,13 +984,65 @@ export function Scanner({ ctx }: { ctx: Context }) {
               <Text style={s.label}>
                 Choose the exact printing ·{" "}
                 {Math.round(pocket.choice.confidence * 100)}%
+                {settings.engine === "local" && Platform.OS === "web"
+                  ? " similarity"
+                  : ""}
               </Text>
+              {pocket.choice.reviewRequired &&
+                pocket.choice.cards.length > 0 && (
+                  <Text style={s.meta}>
+                    Check the set and collector number before adding.
+                  </Text>
+                )}
+              {settings.engine === "local" &&
+                client.scanner?.footer &&
+                pocket.choice.cards.length > 1 && (
+                  <Button
+                    quiet
+                    title="Read collector number"
+                    disabled={busy}
+                    onPress={() =>
+                      void run(async (signal) => {
+                        const cards = pocket.choice!.cards;
+                        const game = cards[0].tcg;
+                        status("Reading the card footer on this device…");
+                        const source = await cropInput(
+                          photo,
+                          safeQuad(pocket.quad),
+                          signal,
+                        );
+                        const input = pocket.rotation
+                          ? await io.rotate(source, pocket.rotation)
+                          : source;
+                        const text = await client.scanner!.footer!(
+                          input,
+                          game,
+                          signal,
+                        );
+                        if (signal.aborted) return;
+                        const suggestedId = collectorSuggestion(cards, text);
+                        update({ suggestedId });
+                        status(
+                          suggestedId
+                            ? "Collector number matched one printing. Check it before adding."
+                            : "No unique collector number. Choose a printing manually.",
+                        );
+                      })
+                    }
+                  />
+                )}
               {pocket.choice.cards.map((c) => (
                 <Row
                   key={c.tcg + c.id}
                   title={(pocket.selected?.id === c.id ? "✓ " : "") + c.name}
                   image={c.imageUrl}
-                  detail={[c.setName, c.setCode, c.collectorNumber, c.id]
+                  detail={[
+                    pocket.suggestedId === c.id ? "Collector number match" : "",
+                    c.setName,
+                    c.setCode,
+                    c.collectorNumber,
+                    c.id,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                   onPress={() =>
@@ -770,17 +1069,21 @@ export function Scanner({ ctx }: { ctx: Context }) {
               busy ||
               !pockets.some((p) => p.selected && !sent.includes(slotKey(p)))
             }
-            onPress={add}
+            onPress={() => void run(add)}
           />
         </>
       )}
-      {binder && (
+      {binder && !pageCorners && (
         <Pages ctx={ctx} pockets={pockets} photo={photo} restore={restore} />
       )}
       <Tray
         ctx={ctx}
         entries={tray}
-        save={store}
+        save={(change) =>
+          void store(change).catch((cause) =>
+            ctx.report({ error: message(cause) }),
+          )
+        }
         language={settings.language}
       />
     </>

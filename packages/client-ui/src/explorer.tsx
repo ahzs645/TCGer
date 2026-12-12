@@ -27,6 +27,8 @@ import { DeckCheckout, Finance } from "./workflows";
 import { Storage } from "./storage";
 import { CardRow } from "./collection";
 import { Camera, Search } from "./icons";
+import { supportsServerScan } from "@tcg/client-runtime/api/scan";
+import { useServerEmbedding } from "./toolkit";
 import { Market } from "./market";
 type Remote = NonNullable<Client["remote"]>;
 export type PickPhoto = (source: "camera" | "library") => Promise<File | null>;
@@ -122,7 +124,11 @@ export function Explorer({
 }) {
   const [query, setQuery] = useState(initial?.query ?? "");
   const [game, setGame] = useState(initial?.game);
-  const [engine, choose] = useState<ScanOptions["scanEngine"]>();
+  const embedding =
+    useServerEmbedding(pick ? client.remote : undefined) && game === "pokemon";
+  const [preferred, choose] = useState<ScanOptions["scanEngine"]>();
+  const engine =
+    preferred === "embedding" && !embedding ? undefined : preferred;
   const [hint, scope] = useState("");
   const [photo, setPhoto] = useState<{
     file: File;
@@ -200,7 +206,13 @@ export function Explorer({
             : "Search this device’s saved cards or enter a new printing."}
         </Text>
       )}
-      {pick && client.remote && (
+      {pick && client.remote && !supportsServerScan(game) && (
+        <Text style={s.meta}>
+          Photo matching is available for Pokémon, Magic and Yu-Gi-Oh! You can
+          search this game by name.
+        </Text>
+      )}
+      {pick && client.remote && supportsServerScan(game) && (
         <View style={s.stack}>
           <Text style={s.meta}>
             Send a card photo to your server for matching. Review the printing
@@ -217,11 +229,13 @@ export function Explorer({
               selected={engine === "phash"}
               onPress={() => choose("phash")}
             />
-            <Chip
-              title="Embedding"
-              selected={engine === "embedding"}
-              onPress={() => choose("embedding")}
-            />
+            {embedding && (
+              <Chip
+                title="Embedding"
+                selected={engine === "embedding"}
+                onPress={() => choose("embedding")}
+              />
+            )}
           </View>
           <Field
             label="Set code hint (optional)"

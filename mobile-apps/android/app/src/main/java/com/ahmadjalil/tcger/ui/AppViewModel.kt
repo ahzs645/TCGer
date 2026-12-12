@@ -44,6 +44,7 @@ import com.ahmadjalil.tcger.data.scanner.ScannerEncoderVariant
 import com.ahmadjalil.tcger.data.scanner.model.ScannerAssetInstallStatus
 import com.ahmadjalil.tcger.data.scanner.model.ScannerAssetManifest
 import com.ahmadjalil.tcger.data.scanner.model.ScannerAssetStore
+import com.ahmadjalil.tcger.data.scanner.model.setGamePackages
 import com.ahmadjalil.tcger.ui.packopening.PackOpeningPull
 import com.ahmadjalil.tcger.ui.packopening.PackOpeningPullSession
 import com.ahmadjalil.tcger.ui.packopening.PackOpeningSaveCheckpoint

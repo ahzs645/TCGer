@@ -45,14 +45,18 @@ data class CardEmbeddingMetadata(
             !format.equals("pocket", ignoreCase = true) &&
             imageURL?.contains("/tcgp/", ignoreCase = true) != true
 
-    fun isEligibleForGame(requestedGame: String): Boolean {
+    // A published Magic index can include substitute cards, checklists and
+    // emblems. They belong to the pack, but must never win a recognition query.
+    internal fun belongsToGame(requestedGame: String): Boolean {
         val normalized = normalizeScannerGame(requestedGame)
-        val gameMatches = when (normalized) {
+        return when (normalized) {
             "pokemon" -> isPhysicalPokemonCard
             else -> game?.let(::normalizeScannerGame) == normalized
         }
-        return gameMatches && !ScannerGalleryExclusions.excludes(name, normalized)
     }
+
+    fun isEligibleForGame(requestedGame: String): Boolean =
+        belongsToGame(requestedGame) && !ScannerGalleryExclusions.excludes(name, requestedGame)
 
     fun exactPrintingRows(): List<CardEmbeddingMetadata> = if (printings.isEmpty()) {
         listOf(this)
@@ -153,7 +157,7 @@ class PackedCardEmbeddingIndex private constructor(
         } else 0
     }
 
-    fun cardCountForGame(game: String): Int = metadata.count { it.isEligibleForGame(game) }
+    fun cardCountForGame(game: String): Int = metadata.count { it.belongsToGame(game) }
 
     private data class ScoredRow(val index: Int, val similarity: Double)
 

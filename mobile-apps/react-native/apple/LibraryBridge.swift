@@ -6,6 +6,7 @@ import React
 import SwiftUI
 import UIKit
 import WidgetKit
+import Vision
 
 // The existing app and the Expo target compile the same LocalStore, scanner,
 // catalog, pack and widget code. Never copy the library through backup on edits.
@@ -491,6 +492,7 @@ private extension LibraryOwner {
             let images: [String]
         }
         let diagnostics: Evidence
+        var backSample: [Int]? = nil
     }
     func encodeTool<T: Encodable>(_ result: T) throws -> String {
         let encoder = JSONEncoder()
@@ -526,9 +528,38 @@ private extension LibraryOwner {
         try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
         return try encodeTool(url.absoluteString)
     }
+    private func scannerSample(_ image: CGImage) -> [Int]? {
+        let side = 96
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8,
+            bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue),
+            let data = context.data else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(side), height: CGFloat(side)))
+        let gray = UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: side * side)
+        var histogram = Array(repeating: 0, count: 256)
+        for value in gray { histogram[Int(value)] += 1 }
+        var low = 0, high = 255, left = gray.count / 100, right = gray.count / 100
+        while low < 255 && histogram[low] <= left { left -= histogram[low]; low += 1 }
+        while high > 0 && histogram[high] <= right { right -= histogram[high]; high -= 1 }
+        guard high - low >= 12 else { return nil }
+        // Match the shared scanner's inner 10 x 10 cells. Keep this sample
+        // separate from diagnostics so recorded results contain no thumbnail.
+        var cells = Array(repeating: 0, count: 100)
+        for y in 8..<88 {
+            let row = (y / 8 - 1) * 10
+            for x in 8..<88 {
+                cells[row + x / 8 - 1] += Int(gray[y * side + x])
+            }
+        }
+        return cells.map { ($0 + 32) / 64 }
+    }
+
     func recognize(_ input: ToolInput) async throws -> String {
         guard let game = TCGGame(rawValue: input.game ?? ""),
               let image = try capture(input).cgImage else { throw LibraryIssue.invalid }
+        guard let backSample = scannerSample(image) else {
+            return try encodeTool(ScanReport(cards: [], confidence: 0, reviewRequired: true,
+                diagnostics: .init(debug: ["reason": "blank"], attempts: [], timings: [:], images: [])))
+        }
         var context = CardScannerContext(mode: .game(game), enginePreference: .localOnly,
             serverConfiguration: .onDevice, authToken: nil, showPricing: false,
             saveDebugCapture: false, captureNotes: nil, setCode: input.setCode)
@@ -577,7 +608,7 @@ private extension LibraryOwner {
             debug["reason"] = error.localizedDescription
         }
         return try encodeTool(ScanReport(cards: cards, confidence: confidence, reviewRequired: reviewRequired, diagnostics: .init(
-            debug: debug, attempts: log?.attempts ?? [], timings: log?.stageTimings ?? [:], images: images)))
+            debug: debug, attempts: log?.attempts ?? [], timings: log?.stageTimings ?? [:], images: images), backSample: backSample))
     }
     func settings(_ input: ToolInput) throws -> String {
         typealias Options = ScannerPerfOptions
@@ -662,6 +693,18 @@ private extension LibraryOwner {
         switch name {
         case "packages", "install", "update", "capability", "offlineSearch":
             return try await gamePackages(name, input)
+        case "scanFooter":
+            guard let image = try capture(input).cgImage else { throw LibraryIssue.invalid }
+            let text = try await Task.detached(priority: .userInitiated) {
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                request.usesLanguageCorrection = false
+                request.regionOfInterest = CGRect(x: 0, y: 0, width: 1, height: 0.15)
+                try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+                return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+            }.value
+            try check()
+            return try encodeTool(text)
         case "crop": return try rectify(input)
         case "recognize": return try await recognize(input)
         case "scannerSettings": return try settings(input)

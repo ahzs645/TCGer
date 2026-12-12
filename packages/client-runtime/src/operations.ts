@@ -124,7 +124,10 @@ export function connectedOperations(api: Api, token: string, baseUrl: string) {
     scan: (
       file: File,
       tcg?: string,
-      options?: ScanOptions,
+      options?: ScanOptions & {
+        signal?: AbortSignal;
+        onRateLimit?: (seconds: number) => void;
+      },
       saveDebugCapture = false,
     ) =>
       api.scan.scanCardImageApi({
@@ -163,6 +166,7 @@ export type ServerOperation<A> = (
 
 export interface ScanChoice {
   reviewRequired?: boolean;
+  clearFrame?: boolean;
   cards: Card[];
   confidence: number;
   diagnostics: unknown;
@@ -185,7 +189,8 @@ export interface NativeActions {
   update: GameDownload[];
   capability: GameDownload[];
   offlineSearch: Card[];
-  recognize: ScanChoice;
+  recognize: ScanChoice & { backSample?: number[] };
+  scanFooter: string;
   scannerSettings: Record<string, boolean>;
   diagnostics: Record<string, unknown>;
   intake: import("@tcg/api-types").InventoryIntakeReceipt;

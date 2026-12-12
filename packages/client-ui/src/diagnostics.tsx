@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Image, Platform, Text, View } from "react-native";
 import { DEMO_CARDS } from "@tcg/client-runtime/demo-cards";
 import type {
   CardScanDebugCaptureSummary,
@@ -9,9 +9,14 @@ import type {
 import {
   identify,
   readRecording,
+  replayReport,
+  scoreReplay,
+  summarizeReplay,
+  type ReplayResult,
   type Engine,
   type Recording,
 } from "@tcg/client-runtime/scanner";
+import { supportsServerScan } from "@tcg/client-runtime/api/scan";
 import { Button, Field, Row, styles as s } from "./ui";
 import {
   Choice,
@@ -19,20 +24,34 @@ import {
   Load,
   Toggle,
   useSaved,
+  useServerEmbedding,
   type Context,
 } from "./toolkit";
 
 export function ScannerAssets({ ctx, game }: { ctx: Context; game?: string }) {
-  const apple = ctx.client.apple!;
+  const scanner = ctx.client.scanner!;
+  const request = useRef<AbortController | null>(null);
+  const [progress, update] = useState("");
+  useEffect(() => () => request.current?.abort(), [game]);
   return (
     <Load
       id="models"
       load={(signal) =>
-        apple.invoke("diagnostics", game ? {} : { kind: "verify" }, signal)
+        scanner.diagnostics(game ? {} : { kind: "verify" }, signal)
       }
     >
       {(models, retry) => (
         <>
+          {!!progress && (
+            <View style={s.panel}>
+              <Text style={s.meta}>{progress}</Text>
+              <Button
+                quiet
+                title="Cancel download"
+                onPress={() => request.current?.abort()}
+              />
+            </View>
+          )}
           {game && !models[game] && (
             <Text style={s.meta}>
               No downloadable recognition assets available for this game.
@@ -40,26 +59,50 @@ export function ScannerAssets({ ctx, game }: { ctx: Context; game?: string }) {
           )}
           {Object.entries(models)
             .filter(([name]) => !game || name === game)
-            .map(([name, details]) => (
-              <View key={name} style={s.panel}>
-                <Text style={s.heading}>{name} recognition</Text>
-                <Text selectable style={s.meta}>
-                  {JSON.stringify(details, null, 2)}
-                </Text>
-                <Confirm
-                  title={"Download and verify " + name + " model"}
-                  disabled={ctx.busy}
-                  action={() =>
-                    ctx.perform(async () => {
-                      await apple.invoke("diagnostics", {
-                        game: name,
-                        refresh: true,
-                      });
-                    }, retry)
-                  }
-                />
-              </View>
-            ))}
+            .map(([name, details]) => {
+              const local = scanner.remove
+                ? (details as { summary: string; installed: boolean })
+                : undefined;
+              return (
+                <View key={name} style={s.panel}>
+                  <Text style={s.heading}>{name} recognition</Text>
+                  <Text selectable style={s.meta}>
+                    {local?.summary ?? JSON.stringify(details, null, 2)}
+                  </Text>
+                  <Confirm
+                    title={"Download and verify " + name + " model"}
+                    disabled={ctx.busy}
+                    action={() =>
+                      ctx.perform(async () => {
+                        const controller = new AbortController();
+                        request.current = controller;
+                        try {
+                          await scanner.diagnostics(
+                            { game: name, refresh: true },
+                            controller.signal,
+                            update,
+                          );
+                        } catch (error) {
+                          if (!controller.signal.aborted) throw error;
+                        } finally {
+                          request.current = null;
+                          update("");
+                        }
+                      }, retry)
+                    }
+                  />
+                  {local?.installed && scanner.remove && (
+                    <Confirm
+                      title={"Remove " + name + " download"}
+                      disabled={ctx.busy}
+                      action={() =>
+                        ctx.perform(() => scanner.remove!(name), retry)
+                      }
+                    />
+                  )}
+                </View>
+              );
+            })}
         </>
       )}
     </Load>
@@ -210,16 +253,44 @@ function Capture({
     </View>
   );
 }
+function ReplaySummary({ scores }: { scores: ReplayResult[] }) {
+  const t = summarizeReplay(scores);
+  return (
+    <View style={s.panel}>
+      <Text style={s.heading}>Replay results</Text>
+      <Text style={s.text}>
+        {t.correct} correct · {t.wrong} wrong · {t.review} for review ·{" "}
+        {t.missed} missed
+      </Text>
+      <Text style={s.meta}>
+        {t.rejected} negatives rejected · {t.unlabeled} unlabeled
+      </Text>
+      <Text style={s.meta}>
+        Expected printing in first position {t.top1}/{t.positive} · first five
+        choices {t.top5}/{t.positive}
+      </Text>
+      <Text style={s.meta}>
+        Median {t.p50} ms · 95th percentile {t.p95} ms
+      </Text>
+    </View>
+  );
+}
 function Recordings({ ctx }: { ctx: Context }) {
   const [sessions, save, ready] = useSaved<Recording[]>(ctx, "recordings", []);
   const [id, select] = useState(""),
     [index, move] = useState(0),
-    [engine, choose] = useState<Engine | "dinov2">(
-      ctx.client.apple ? "local" : "embedding",
+    [preferred, choose] = useState<Engine | "dinov2">(
+      ctx.client.scanner ? "local" : "phash",
     ),
-    [scores, compare] = useState<string[]>([]);
+    [scores, compare] = useState<ReplayResult[]>([]);
   const session = sessions.find((s) => s.id === id),
     frame = session?.frames[index];
+  const hash =
+    ctx.remote && session?.frames.every((f) => supportsServerScan(f.game));
+  const embedding =
+    useServerEmbedding(ctx.remote) &&
+    session?.frames.every((f) => f.game === "pokemon");
+  const engine = preferred === "embedding" && !embedding ? "phash" : preferred;
   const images = (frame?.diagnostics as { images?: unknown })?.images;
   function selectSession(id: string) {
     select(id);
@@ -257,7 +328,8 @@ function Recordings({ ctx }: { ctx: Context }) {
           detail={
             session.frames.length +
             " frames · " +
-            session.frames.filter((f) => f.expected).length +
+            session.frames.filter((f) => f.expected?.trim() || f.negative)
+              .length +
             " labeled"
           }
           onPress={() => selectSession(session.id)}
@@ -280,18 +352,20 @@ function Recordings({ ctx }: { ctx: Context }) {
           <Text style={s.text}>
             {frame.game} · {frame.duration} ms · {frame.actual ?? "No match"}
           </Text>
-          <Field
-            label="Reference printing ID"
-            value={frame.expected ?? ""}
-            onChangeText={(expected) => {
+          <Toggle
+            label="Negative example · no matching card"
+            value={!!frame.negative}
+            set={(negative) => {
               compare([]);
               save(
                 sessions.map((s) =>
                   s === session
                     ? {
-                        ...session,
+                        ...s,
                         frames: s.frames.map((f, i) =>
-                          i === index ? { ...f, expected } : f,
+                          i === index
+                            ? { ...f, negative, expected: undefined }
+                            : f,
                         ),
                       }
                     : s,
@@ -299,6 +373,27 @@ function Recordings({ ctx }: { ctx: Context }) {
               );
             }}
           />
+          {!frame.negative && (
+            <Field
+              label="Reference printing ID"
+              value={frame.expected ?? ""}
+              onChangeText={(expected) => {
+                compare([]);
+                save(
+                  sessions.map((s) =>
+                    s === session
+                      ? {
+                          ...session,
+                          frames: s.frames.map((f, i) =>
+                            i === index ? { ...f, expected } : f,
+                          ),
+                        }
+                      : s,
+                  ),
+                );
+              }}
+            />
+          )}
           <Text selectable style={s.meta}>
             {JSON.stringify(
               frame.diagnostics,
@@ -321,17 +416,24 @@ function Recordings({ ctx }: { ctx: Context }) {
               ))}
           <Choice
             values={{
+              ...(ctx.client.scanner ? { local: "ArcFace" } : {}),
               ...(ctx.client.apple
-                ? { local: "ArcFace", dinov2: "DINOv2 · bundled test index" }
+                ? { dinov2: "DINOv2 · bundled test index" }
                 : {}),
-              ...(ctx.remote
-                ? { embedding: "Server embedding", phash: "Server hash" }
-                : {}),
+              ...(hash ? { phash: "Server hash" } : {}),
+              ...(embedding ? { embedding: "Server embedding" } : {}),
             }}
             value={engine}
-            set={(e) => choose(e as typeof engine)}
+            set={(e) => {
+              compare([]);
+              choose(e as typeof engine);
+            }}
           />
-          {(ctx.remote || ctx.client.apple) && (
+          {(
+            engine === "local" || engine === "dinov2"
+              ? ctx.client.scanner
+              : hash
+          ) ? (
             <Confirm
               title={
                 engine === "local" || engine === "dinov2"
@@ -342,8 +444,10 @@ function Recordings({ ctx }: { ctx: Context }) {
               action={() =>
                 ctx.perform(
                   async () => {
-                    const output: string[] = [];
+                    const output: ReplayResult[] = [];
+                    compare([]);
                     for (const [i, f] of session.frames.entries()) {
+                      const start = Date.now();
                       const result = await identify(
                         ctx.client,
                         await ctx.io.decode(f.image),
@@ -352,28 +456,16 @@ function Recordings({ ctx }: { ctx: Context }) {
                           model: engine === "dinov2" ? "dinov2" : undefined,
                           record: true,
                           game: f.game,
-                          setCode: "",
+                          setCode: f.setCode ?? "",
+                          binder: f.binder,
+                          automatic: f.automatic,
+                          corrected: !!f.binder,
                           interval: 0,
                           language: "en",
                           autoOpen: false,
                         },
                       );
-                      const actual = result.reviewRequired
-                        ? undefined
-                        : result.cards[0]?.id;
-                      const expected = f.expected || f.actual;
-                      output.push(
-                        "Frame " +
-                          (i + 1) +
-                          " · " +
-                          (expected
-                            ? expected === actual
-                              ? "Match"
-                              : "Expected " + expected
-                            : "Unlabeled") +
-                          " · " +
-                          (actual ?? "No match"),
-                      );
+                      output.push(scoreReplay(f, result, Date.now() - start));
                       compare([...output]);
                     }
                   },
@@ -381,10 +473,39 @@ function Recordings({ ctx }: { ctx: Context }) {
                 )
               }
             />
+          ) : (
+            <Text style={s.meta}>
+              Select an available engine that supports every game in this
+              recording.
+            </Text>
+          )}
+          {scores.length > 0 && <ReplaySummary scores={scores} />}
+          {scores.length === session.frames.length && (
+            <Button
+              title="Export timings and results without photos"
+              disabled={ctx.busy}
+              onPress={() =>
+                ctx.perform(
+                  () =>
+                    ctx.io.exportFile(
+                      JSON.stringify(
+                        replayReport(
+                          Platform.OS,
+                          engine,
+                          session.frames,
+                          scores,
+                        ),
+                      ),
+                    ),
+                  () => {},
+                )
+              }
+            />
           )}
           {scores.map((result, i) => (
             <Text style={s.text} key={i}>
-              {result}
+              Frame {i + 1} · {result.outcome} ·{" "}
+              {result.actual ?? "No automatic match"} · {result.duration} ms
             </Text>
           ))}
           <Confirm
@@ -426,9 +547,9 @@ export function Diagnostics({ ctx }: { ctx: Context }) {
             onPress={() => ctx.show("scanner")}
           />
           <TestInputs />
+          {ctx.client.scanner && <ScannerAssets ctx={ctx} />}
           {ctx.client.apple && (
             <>
-              <ScannerAssets ctx={ctx} />
               <Text style={s.heading}>iOS scanner settings</Text>
               <Text style={s.meta}>
                 Settings apply to the native recognition pipeline. Camera

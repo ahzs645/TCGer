@@ -36,7 +36,7 @@ function Commit({
 }: {
   ctx: Context;
   command: () => InventoryCommand;
-  done: () => void;
+  done: (saved: InventoryCommand) => void;
   title: string;
   disabled: boolean;
 }) {
@@ -51,25 +51,31 @@ function Commit({
       <Text style={s.meta}>Open your library to record physical copies.</Text>
     );
   function save() {
-    ctx.perform(async () => {
-      const request = pending ?? command();
-      if (request.type === "intake") intakeBody(request.input);
-      else inventorySaleSchema.parse(request.input);
-      try {
-        const result = await submitOnce(ctx.files, request, async (op) => {
-          if (ctx.remote) return ctx.remote.execute((api) => api.inventory(op));
-          if (ctx.client.apple)
-            return ctx.client.apple.invoke(op.type, op.input);
-          return ctx.client.localCommit!(op);
-        });
-        show(result);
-        set(null);
-        ctx.updated();
-      } catch (e) {
-        set(await ctx.files.get("pending", null));
-        throw e;
-      }
-    }, done);
+    let saved: InventoryCommand;
+    ctx.perform(
+      async () => {
+        const request = pending ?? command();
+        if (request.type === "intake") intakeBody(request.input);
+        else inventorySaleSchema.parse(request.input);
+        try {
+          const result = await submitOnce(ctx.files, request, async (op) => {
+            if (ctx.remote)
+              return ctx.remote.execute((api) => api.inventory(op));
+            if (ctx.client.apple)
+              return ctx.client.apple.invoke(op.type, op.input);
+            return ctx.client.localCommit!(op);
+          });
+          saved = request;
+          show(result);
+          set(null);
+          ctx.updated();
+        } catch (e) {
+          set(await ctx.files.get("pending", null));
+          throw e;
+        }
+      },
+      () => done(saved),
+    );
   }
   return (
     <View style={s.stack}>
@@ -123,7 +129,7 @@ export function InventoryReview({
   ctx: Context;
   rows: Intake["rows"];
   source: Intake["source"];
-  done: () => void;
+  done?: (confirmed: Set<string>) => void;
 }) {
   const [collectionId, choose] = useState(ctx.data.binders[0]?.id ?? "");
   const [link, toggle] = useState(false),
@@ -206,10 +212,14 @@ export function InventoryReview({
               : {}),
           },
         })}
-        done={() => {
+        done={(saved) => {
+          // The shared pending operation might belong to a different panel.
+          if (saved.type !== "intake" || saved.input.source !== source) return;
+          const confirmed = new Set(saved.input.rows.map((row) => row.rowId));
+          if (!rows.some((row) => confirmed.has(row.rowId))) return;
           toggle(false);
           select("");
-          done();
+          done?.(confirmed);
         }}
       />
     </View>
@@ -589,8 +599,10 @@ export function FinancePanel({ ctx }: { ctx: Context }) {
                 shippingCost: shipping ? moneyCents(shipping) / 100 : undefined,
               },
             })}
-            done={() => {
-              if (remove) exclude([...used, ...ids]);
+            done={(saved) => {
+              if (saved.type !== "sale") return;
+              if (saved.input.removeFromInventory)
+                exclude([...used, ...saved.input.copyIds]);
               reset();
             }}
           />

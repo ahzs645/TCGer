@@ -523,7 +523,11 @@ export function Packs({ ctx }: { ctx: Context }) {
               ctx={ctx}
               source="physical-opening"
               rows={physical}
-              done={() => stage([])}
+              done={(confirmed) =>
+                stage((staged) =>
+                  staged.filter((row) => !confirmed.has(row.rowId)),
+                )
+              }
             />
           </>
         )}

@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"scanner.results.collectorOcr","platform":"ios","status":"partial","limitation":"The shared scanner reads the footer with Vision and requires confirmation. Physical capture accuracy remains unverified."}
 import CoreGraphics
 import Foundation
 @preconcurrency import Vision

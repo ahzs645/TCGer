@@ -265,10 +265,9 @@ scanRouter.post(
       const saveDebugCapture = parseBooleanLike(body.saveDebugCapture);
       const captureSource = typeof body.captureSource === 'string' ? body.captureSource : undefined;
       const captureNotes = typeof body.captureNotes === 'string' ? body.captureNotes : undefined;
-      const setCodeHint =
-        typeof body.setCodeHint === 'string' && body.setCodeHint.trim()
-          ? body.setCodeHint.trim()
-          : undefined;
+      // Older clients sent this field in the URL instead of the upload form.
+      const hint = body.setCodeHint ?? req.query.setCodeHint;
+      const setCodeHint = typeof hint === 'string' ? hint.trim() || undefined : undefined;
       const scanEngine = parseScanEngine(body.scanEngine);
 
       if (body.scanEngine !== undefined && !scanEngine) {

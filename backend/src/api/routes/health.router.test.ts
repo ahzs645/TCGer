@@ -11,6 +11,23 @@ import { getHealthResponse } from './health.router';
 const mockedEnv = env as typeof env & { BACKEND_MODE: 'hybrid' | 'convex' };
 
 describe('getHealthResponse', () => {
+  test('offers embedding only with all three server assets configured', () => {
+    const overrides = {
+      CARD_SCAN_EMBEDDING_MODEL_PATH: '/models/encoder',
+      CARD_SCAN_EMBEDDING_INDEX_PATH: '/models/index',
+      CARD_SCAN_EMBEDDING_META_PATH: ' ',
+    };
+    const previous = Object.fromEntries(Object.keys(overrides).map((key) => [key, Reflect.get(env, key)]));
+    try {
+      Object.assign(env, overrides);
+      expect(getHealthResponse().features.scanEmbedding).toBe(false);
+      Object.assign(env, { CARD_SCAN_EMBEDDING_META_PATH: '/models/metadata' });
+      expect(getHealthResponse().features.scanEmbedding).toBe(true);
+    } finally {
+      Object.assign(env, previous);
+    }
+  });
+
   test('reports Convex-native feature availability', () => {
     mockedEnv.BACKEND_MODE = 'convex';
 
@@ -37,6 +54,7 @@ describe('getHealthResponse', () => {
         tradeSettlement: true,
         linkedAcquisitions: true,
         binderPageRevisionGuards: true,
+        scanEmbedding: false,
         emailDelivery: false,
       },
     });
@@ -68,6 +86,7 @@ describe('getHealthResponse', () => {
         tradeSettlement: false,
         linkedAcquisitions: false,
         binderPageRevisionGuards: true,
+        scanEmbedding: false,
         emailDelivery: false,
       },
     });

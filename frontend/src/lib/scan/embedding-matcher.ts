@@ -1,16 +1,13 @@
 // @tcger-feature {"id":"scanner.model.arcface","platform":"web","status":"implemented"}
 // @tcger-feature {"id":"scanner.model.dinov2","platform":"web","status":"partial","limitation":"DINOv2 browser paths exist, but production model, gate, and acceptance parity remain incomplete."}
-// @tcger-feature {"id":"scanner.model.queryNormalization","platform":"web","status":"partial","limitation":"Grey-world autocontrast and the raw + normalized blend run on the canvas crop for ArcFace indexes, using the built-in per-game default (Magic) because the published browser index does not carry the acceptance policy. The arithmetic is unit-tested; the canvas path has not been run in a browser against the live index, and canvas resampling differs from the native resize."}
+// @tcger-feature {"id":"scanner.model.queryNormalization","platform":"web","status":"partial","limitation":"Grey-world autocontrast and the raw + normalized blend run on the canvas crop for ArcFace indexes, using the built-in per-game default (Magic) because the published browser index does not carry the acceptance policy. The connected workspace uses the same canvas path. Canvas resampling still differs from the native resize."}
 
 /**
  * Browser-side embedding matcher (client-side, no server in the recognition path).
  *
- * Runs the SAME encoder the reference index was built with — CLIP ViT-B/32 via
- * Transformers.js (ONNX Runtime Web: WebGPU when available, WASM single-thread
- * fallback) — so preprocessing is byte-identical to the index builder
- * (backend/src/scripts/build-embedding-index.ts). The embedding is used only as
- * a top-K shortlist; near-identical cards are disambiguated downstream by the
- * collector-number OCR stage (see docs/client-side-scanner-options.md).
+ * ArcFace uses ONNX Runtime Web with the training crop and pixel layout.
+ * Legacy CLIP and DINOv2 indexes use Transformers.js. The caller resolves
+ * matching artwork into exact printings using the available evidence.
  *
  * The reference index is int8-quantised (value*scale, scale=127). Cosine is
  * computed directly over the packed bytes: because the query vector is
@@ -42,6 +39,7 @@ export interface EmbeddingMatchThresholds {
 }
 
 export interface EmbeddingIndexEntry {
+  collectorNumber?: string | null;
   externalId: string;
   name: string;
   setCode: string | null;
@@ -107,7 +105,7 @@ import {
 } from "./query-color-normalization";
 
 /** Raw artifact shape emitted by build-embedding-index.ts. */
-interface EmbeddingIndexArtifact {
+export interface EmbeddingIndexArtifact {
   version: number;
   kind: string;
   model: string;
@@ -119,6 +117,7 @@ interface EmbeddingIndexArtifact {
   total: number;
   printingTotal?: number;
   entries: Array<{
+    collectorNumber?: string | null;
     externalId: string;
     name: string;
     setCode: string | null;
@@ -154,9 +153,10 @@ function base64ToInt8Array(base64: string): Int8Array {
 export function parseEmbeddingIndex(
   artifact: EmbeddingIndexArtifact,
   tcg: TcgCode = "pokemon",
+  packed?: Int8Array,
 ): EmbeddingIndex {
   const dimension = artifact.dimension;
-  const vectors = base64ToInt8Array(artifact.vectors);
+  const vectors = packed ?? base64ToInt8Array(artifact.vectors);
   const total = artifact.entries.length;
 
   // Precompute inverse L2 norm per entry (over the int8 rows). The int8 scale
@@ -174,6 +174,7 @@ export function parseEmbeddingIndex(
 
   const entries: EmbeddingIndexEntry[] = artifact.entries.map((e) => ({
     externalId: e.externalId,
+    collectorNumber: e.collectorNumber,
     name: e.name,
     setCode: e.setCode ?? null,
     setName: e.setName ?? null,
@@ -331,6 +332,28 @@ let loadingModelKey: string | null = null;
 let activeModelKey: string | null = null;
 /** Encoder closure: card crop canvas → raw (un-normalised) embedding vector. */
 type EmbedFunction = (cardCanvas: HTMLCanvasElement) => Promise<Float32Array>;
+export async function createArcFaceEncoder(
+  ort: typeof import("onnxruntime-web"),
+  source: string | Uint8Array,
+) {
+  const options = { executionProviders: ["wasm"] };
+  const session =
+    typeof source === "string"
+      ? await ort.InferenceSession.create(source, options)
+      : await ort.InferenceSession.create(source, options);
+  const embed: EmbedFunction = async (cardCanvas) => {
+    const input = new ort.Tensor("float32", arcfacePreprocess(cardCanvas), [
+      1,
+      3,
+      ARCFACE_IMG_SIZE,
+      ARCFACE_IMG_SIZE,
+    ]);
+    const out = await session.run({ pixel_values: input });
+    return new Float32Array(out.embedding!.data as Float32Array);
+  };
+  return { embed, release: () => session.release() };
+}
+
 let embedFn: EmbedFunction | null = null;
 const cachedEmbedFunctions = new Map<string, EmbedFunction>();
 
@@ -448,20 +471,7 @@ export async function ensureEmbeddingModel(
       // chunking breaks; pin to the CDN of the installed version (the scanner
       // already allows remote model delivery — HF CDN for dinov2/clip).
       ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web ?? ort.env.versions.common}/dist/`;
-      const session = await ort.InferenceSession.create(modelUrl, {
-        executionProviders: ["wasm"],
-      });
-      embedFn = async (cardCanvas: HTMLCanvasElement) => {
-        const chw = arcfacePreprocess(cardCanvas);
-        const input = new ort.Tensor("float32", chw, [
-          1,
-          3,
-          ARCFACE_IMG_SIZE,
-          ARCFACE_IMG_SIZE,
-        ]);
-        const out = await session.run({ pixel_values: input });
-        return new Float32Array(out.embedding!.data as Float32Array);
-      };
+      embedFn = (await createArcFaceEncoder(ort, modelUrl)).embed;
       config.onStatus?.("Scanner model ready");
     })();
 
@@ -556,8 +566,8 @@ export async function ensureEmbeddingModel(
 export async function computeEmbeddingFromCanvas(
   cardCanvas: HTMLCanvasElement,
   queryNormalization: QueryNormalization = "none",
+  embed: EmbedFunction | null = embedFn,
 ): Promise<Float32Array | null> {
-  const embed = embedFn;
   if (!embed) return null;
 
   // One encoder pass per query rendering (raw, colour-normalized, or both
@@ -579,7 +589,9 @@ export async function computeEmbeddingFromCanvas(
 }
 
 /** A copy of the crop with grey-world white balance and 1 % autocontrast applied. */
-function colorNormalizedCanvas(cardCanvas: HTMLCanvasElement): HTMLCanvasElement {
+function colorNormalizedCanvas(
+  cardCanvas: HTMLCanvasElement,
+): HTMLCanvasElement {
   const { width, height } = cardCanvas;
   if (width <= 0 || height <= 0) return cardCanvas;
   const normalized = document.createElement("canvas");

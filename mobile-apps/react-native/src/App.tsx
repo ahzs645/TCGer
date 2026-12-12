@@ -36,7 +36,7 @@ import {
 } from "./device";
 
 import { apple, useSecurity } from "./security";
-import { mobileMedia } from "./media";
+import { mobileMedia, androidScanner } from "./media";
 interface Connection {
   scope?: string;
   demo?: boolean;
@@ -75,7 +75,10 @@ function Connect({
         if (controller.signal.aborted) return void ios?.close();
         open({
           source: "On this device",
-          service: ios?.service ?? deviceLibrary,
+          service: ios?.service ?? {
+            ...deviceLibrary,
+            scanner: androidScanner,
+          },
           disconnect: ios?.close,
         });
         return;
@@ -97,7 +100,7 @@ function Connect({
       open({
         scope: baseUrl,
         source: username.trim() + " · " + new URL(baseUrl).host,
-        service: ios?.service ?? service,
+        service: ios?.service ?? { ...service, scanner: androidScanner },
         disconnect: async () => {
           transport.close();
           await ios?.close();

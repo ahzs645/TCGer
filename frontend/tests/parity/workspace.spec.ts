@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import {
   ParityControlIDs as id,
@@ -606,4 +607,526 @@ test("[library.liveUpdates] a remote edit protects a draft, failed reads recover
   ).toBeVisible();
   await expect(copy).toHaveCount(0);
   await expect(page.getByText("Pikachu", { exact: true })).toHaveCount(0);
+});
+
+test.describe("Scanner on a phone-sized screen", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 240;
+        canvas.height = 360;
+        const stream = canvas.captureStream(5);
+        canvas.getContext("2d")!.fillRect(0, 0, 240, 360);
+        return stream;
+      };
+    });
+  });
+  test("[scanner.results.sessionTray] [scanner.results.addToBinder] retry only removes the original rows and preserves later selections on reload", async ({
+    page,
+  }) => {
+    let count = 0;
+    const requests: Record<string, unknown>[] = [];
+    await connectedWorkspace(page, (path, body) => {
+      if (path === "/cards/scan") {
+        count++;
+        return {
+          match: {
+            externalId: "sv" + count,
+            tcg: "pokemon",
+            name: "Sample " + count,
+            confidence: 0.99,
+            setCode: "SV",
+          },
+          candidates: [],
+        };
+      }
+      if (path === "/collections/book/intake") {
+        requests.push(body);
+        if (requests.length === 1) return false;
+        return {
+          operationId: body.operationId,
+          entryIds: ["copy1"],
+          rows: (body.rows as { rowId: string }[]).map((r) => ({
+            rowId: r.rowId,
+            entryIds: ["copy1"],
+          })),
+        };
+      }
+    });
+    await moreTool(page, "Scan cards");
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).tap();
+    const picker = page.waitForEvent("filechooser");
+    await click("Import photos");
+    const file = process.cwd() + "/public/card-backs/pokemon.png";
+    await (await picker).setFiles([file, file]);
+    await click("Sample 1");
+    await click("Add selections to tray");
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+    await click("Save reviewed cards");
+    await click("Confirm Save reviewed cards");
+    await expect(page.getByText(/Unconfirmed intake/)).toBeVisible();
+    await click("Next photo · 1 remaining");
+    await click("Sample 2");
+    await click("Add selections to tray");
+    await expect(page.getByText(/2 of 2 selected/)).toBeVisible();
+    await click("Retry pending receipt");
+    await click("Confirm Retry pending receipt");
+    await expect(page.getByText(/Unconfirmed intake/)).toHaveCount(0);
+    expect(requests[0]).toEqual(requests[1]);
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+    await page.reload();
+    await moreTool(page, "Scan cards");
+    await expect(page.getByText("Sample 2 · SV · en")).toBeVisible();
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+  });
+
+  test("[scanner.results.sessionTray] [packOpening.save.collection] retrying scanner intake from Pack studio preserves the staged opening", async ({
+    page,
+  }) => {
+    const requests: Record<string, unknown>[] = [];
+    await connectedWorkspace(page, (path, body) => {
+      if (path === "/cards/scan")
+        return {
+          match: {
+            externalId: "sv-1",
+            tcg: "pokemon",
+            name: "Sample",
+            setCode: "SV",
+            confidence: 99,
+          },
+          candidates: [],
+        };
+      if (path !== "/collections/book/intake") return;
+      requests.push(body);
+      if (requests.length === 1) return false;
+      return {
+        operationId: body.operationId,
+        entryIds: ["owned"],
+        rows: [
+          {
+            rowId: (body.rows as { rowId: string }[])[0].rowId,
+            entryIds: ["owned"],
+          },
+        ],
+      };
+    });
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).tap();
+    await moreTool(page, "Scan cards");
+    const picker = page.waitForEvent("filechooser");
+    await click("Import photos");
+    await (await picker).setFiles(process.cwd() + "/public/pwa-192.png");
+    await click("Sample");
+    await click("Add selections to tray");
+    await click("Save reviewed cards");
+    await click("Confirm Save reviewed cards");
+    await expect(page.getByText(/Unconfirmed intake/)).toBeVisible();
+    await page.reload();
+    await moreTool(page, "Pack studio");
+    await click("Base Set");
+    await click("Record physical opening");
+    await page.getByLabel("Find a card").fill("Charizard");
+    await page.getByRole("button", { name: /Charizard · #/ }).tap();
+    await expect(page.getByText(/1 × Charizard/)).toBeVisible();
+    await click("Retry pending receipt");
+    await click("Confirm Retry pending receipt");
+    await expect(page.getByText(/Unconfirmed intake/)).toHaveCount(0);
+    expect(requests[0]).toEqual(requests[1]);
+    await expect(page.getByText(/1 × Charizard/)).toBeVisible();
+    await page.reload();
+    await moreTool(page, "Scan cards");
+    await expect(page.getByText(/0 of 0 selected/)).toBeVisible();
+  });
+
+  test("[scanner.capture.automatic] disabling automatic capture cancels the pending third frame", async ({
+    page,
+  }) => {
+    let count = 0;
+    let release!: () => void;
+    const block = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await connectedWorkspace(
+      page,
+      () => ({}),
+      (path, route) => {
+        if (path !== "/cards/scan") return;
+        return (async () => {
+          count++;
+          if (count === 3) await block;
+          await route.fulfill({
+            json: {
+              match: {
+                externalId: "sv1",
+                tcg: "pokemon",
+                name: "Sample",
+                confidence: 0.95,
+                setCode: "SV",
+              },
+              candidates: [],
+            },
+          });
+        })();
+      },
+    );
+    await moreTool(page, "Scan cards");
+    await page.getByRole("button", { name: "Open camera", exact: true }).tap();
+    await page.waitForFunction(
+      () => !!document.querySelector("video")?.videoWidth,
+    );
+    const auto = page.getByLabel(/Automatic · require three matching frames/);
+    await auto.tap();
+    await expect.poll(() => count, { timeout: 15000 }).toBe(3);
+    await auto.tap();
+    await expect(auto).not.toBeChecked();
+    release();
+    await expect(
+      page.getByRole("button", { name: "Capture", exact: true }),
+    ).toBeEnabled();
+    await expect(page.getByText(/0 of 0 selected/)).toBeVisible();
+  });
+
+  test("[scanner.capture.automatic] [scanner.results.sessionTray] a single missed frame does not release a held card", async ({
+    page,
+  }) => {
+    let count = 0,
+      saves = 0;
+    await connectedWorkspace(page, (path) => {
+      if (path === "/collections/book/intake") saves++;
+      if (path !== "/cards/scan") return {};
+      count++;
+      const match =
+        count === 5
+          ? null
+          : {
+              externalId: "same-card",
+              tcg: "pokemon",
+              name: "Same printing",
+              setCode: "SV",
+              confidence: 0.99,
+            };
+      return {
+        match,
+        candidates: [],
+        meta: { catalogDecision: { accepted: !!match } },
+      };
+    });
+    await moreTool(page, "Scan cards");
+    await page.getByRole("button", { name: "Open camera", exact: true }).tap();
+    await page.waitForFunction(
+      () => !!document.querySelector("video")?.videoWidth,
+    );
+    await page.getByLabel(/Automatic · require three matching frames/).tap();
+    const tray = page.getByText(/Session tray ·/);
+    await expect
+      .poll(() => count, { timeout: 12000, intervals: [100] })
+      .toBeGreaterThanOrEqual(3);
+    await expect(tray).toHaveText(/1 of 1 selected/);
+    await expect
+      .poll(() => count, { timeout: 15000, intervals: [100] })
+      .toBeGreaterThanOrEqual(9);
+
+    await page.getByRole("button", { name: "Close camera", exact: true }).tap();
+    expect(saves).toBe(0);
+    await expect(tray).toHaveText(/1 of 1 selected/, { timeout: 900 });
+  });
+
+  test("[scanner.engine.serverHash] [scanner.engine.serverEmbedding] show only server-supported games and engines", async ({
+    page,
+  }) => {
+    await connectedWorkspace(
+      page,
+      () => ({}),
+      (path, route) => {
+        if (path === "/health")
+          return route.fulfill({ json: { features: { scanEmbedding: true } } });
+      },
+    );
+    await moreTool(page, "Scan cards");
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await button("Server embedding").tap();
+    await expect(button("Lorcana")).toHaveCount(0);
+    await button("Magic").tap();
+    await expect(button("Server embedding")).toHaveCount(0);
+    await expect(button("Server hash")).toBeVisible();
+    await button("Yu-Gi-Oh!").tap();
+    await expect(button("Server embedding")).toHaveCount(0);
+    await button("Pokémon").tap();
+    await expect(button("Server embedding")).toBeVisible();
+  });
+  test("[scanner.capture.bulkPhoto] [scanner.engine.serverHash] resume a 25-photo batch on the throttled image", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    let requests = 0;
+    await connectedWorkspace(
+      page,
+      () => ({}),
+      (path, route) => {
+        if (path !== "/cards/scan") return;
+        if (++requests === 21)
+          return route.fulfill({
+            status: 429,
+            headers: {
+              "Retry-After": "1",
+              "Access-Control-Expose-Headers": "Retry-After",
+            },
+            json: { error: "RATE_LIMITED" },
+          });
+        return route.fulfill({ json: { match: null, candidates: [] } });
+      },
+    );
+    await moreTool(page, "Scan cards");
+    await expect(
+      page.getByRole("button", { name: "Server embedding", exact: true }),
+    ).toHaveCount(0);
+    const picker = page.waitForEvent("filechooser");
+    await page
+      .getByRole("button", { name: "Import photos", exact: true })
+      .tap();
+    const file = process.cwd() + "/public/pwa-192.png";
+    await (await picker).setFiles(Array(25).fill(file));
+    await expect
+      .poll(() => requests, { timeout: 40_000, intervals: [100] })
+      .toBe(21);
+    await expect(page.getByText(/Retrying this image/)).toBeVisible();
+    await expect(page.getByText("Review 25 imported photos.")).toBeVisible();
+    expect(requests).toBe(26);
+    await expect(
+      page.getByRole("button", {
+        name: "Next photo · 24 remaining",
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("local packages", () => {
+  test.use({ serviceWorkers: "block" });
+  test("[scanner.identify] [scanner.engine.localOnly] [scanner.results.cropCorrection] [scanner.results.collectorOcr] [scanner.model.arcface] [scanner.model.queryNormalization] [scanner.binderCorners] verify, restore and choose an offline Magic printing", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    // ONNX opset 13 ConstantOfShape([1,384], 1.0), with the actual encoder's
+    // pixel_values input and embedding output. Run it with the shipped WASM.
+    const model = Buffer.from(
+      "CAg6nwEKPAoFc2hhcGUSCWVtYmVkZGluZyIPQ29uc3RhbnRPZlNoYXBlKhcKBXZhbHVlKgsKAQEQASIEAACAP6ABBBIEdGVzdCoRCgECEAc6AwGAA0IFc2hhcGVaKAoMcGl4ZWxfdmFsdWVzEhgKFggBEhIKAggBCgIIAwoDCOABCgMI4AFiHAoJZW1iZWRkaW5nEg8KDQgBEgkKAggBCgMIgANCAhAN",
+      "base64",
+    );
+    const sha = (bytes: Buffer) =>
+      createHash("sha256").update(bytes).digest("hex");
+    const meta = {
+      version: 1,
+      tcg: "magic",
+      model: "test",
+      encoder: "arcface",
+      total: 1,
+      dimension: 384,
+    };
+    const modelUrl = "objects/" + sha(model) + ".onnx";
+    const index = Buffer.from(
+      JSON.stringify({
+        ...meta,
+        kind: "embedding-index",
+        dtype: "fp32",
+        scale: 127,
+        modelUrl,
+        vectors: Buffer.alloc(384, 1).toString("base64"),
+        entries: [
+          {
+            externalId: "one",
+            name: "Sample",
+            setCode: "ONE",
+            printings: [
+              { externalId: "one", setCode: "ONE", collectorNumber: "23" },
+              { externalId: "two", setCode: "TWO", collectorNumber: "42" },
+            ],
+          },
+        ],
+      }),
+    );
+    const file = "objects/" + sha(index) + ".json";
+    const packages: string[] = [];
+    let uploads = 0,
+      corrupt = false,
+      paused = true;
+    let resume!: () => void;
+    const hold = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    await connectedWorkspace(
+      page,
+      () => {},
+      (path, route) => {
+        if (path === "/cards/scan") uploads++;
+        if (
+          path.includes("ort-wasm") ||
+          path.startsWith("/_next/static/media/")
+        )
+          return route.continue();
+        path = path.replace(/^\/workspace(?=\/scan-index\/)/, "");
+        if (!path.startsWith("/scan-index/")) return;
+        packages.push(path);
+        if (paused) return hold.then(() => route.abort());
+        if (path === "/scan-index/manifest.json")
+          return route.fulfill({
+            json: {
+              indexes: { magic: { ...meta, file, bytes: index.length } },
+            },
+          });
+        if (path === "/scan-index/" + file)
+          return route.fulfill({ body: index });
+        if (path === "/scan-index/" + modelUrl)
+          return route.fulfill({ body: corrupt ? Buffer.from("bad") : model });
+        return route.abort();
+      },
+    );
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).click();
+    const install = async () => {
+      await click("Download and verify magic model");
+      await click("Confirm Download and verify magic model");
+    };
+    await moreTool(page, "Scan cards");
+    await click("On device");
+    await click("Magic");
+    await install();
+    await expect.poll(() => packages.length).toBe(1);
+    await click("Cancel download");
+    paused = false;
+    resume();
+    await expect(page.getByText(/Download once/)).toBeVisible();
+    await install();
+    await expect(page.getByText(/Available offline/)).toBeVisible();
+    corrupt = true;
+    await install();
+    await expect(page.getByText(/failed SHA-256/).first()).toBeVisible();
+    await page.reload();
+    await moreTool(page, "Scan cards");
+    await expect(page.getByText(/Available offline/)).toBeVisible();
+    // WebKit request routing can stall local blob workers after a reload.
+    // Stop mocking before going offline and observe real request attempts.
+    await page.unrouteAll({ behavior: "wait" });
+    const offlineRequests: string[] = [];
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (
+        path.includes("/scan-index/") ||
+        path.includes("/cards/scan") ||
+        path.includes("/_next/static/media/")
+      )
+        offlineRequests.push(path);
+    });
+    await page.context().setOffline(true);
+    const picker = page.waitForEvent("filechooser");
+    await click("Import photos");
+    const printed = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 600;
+      canvas.height = 850;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, 600, 850);
+      ctx.fillStyle = "black";
+      for (let y = 40; y < 650; y += 36) ctx.fillRect(80, y, 440, 12);
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("042/123", 16, 820);
+      return canvas.toDataURL().split(",")[1];
+    });
+    await (
+      await picker
+    ).setFiles({
+      name: "printed.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(printed, "base64"),
+    });
+    await expect(page.getByText(/ONE · 23 · one/)).toBeVisible();
+    await expect(page.getByText(/TWO · 42 · two/)).toBeVisible();
+    await expect(
+      page.getByText(/Check the set and collector number/),
+    ).toBeVisible();
+    await click("Read collector number");
+    await expect(
+      page.getByText(/Collector number match · TWO · 42/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Add selections to tray", exact: true }),
+    ).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Sample", exact: true })
+      .nth(1)
+      .click();
+    await click("Add selections to tray");
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+    await click("Rotate 90° and retry");
+    await expect(page.getByText(/90° clockwise/)).toBeVisible();
+    const blank = await page.evaluate(
+      () => document.createElement("canvas").toDataURL().split(",")[1],
+    );
+    const retry = page.waitForEvent("filechooser");
+    await click("Import photos");
+    await (
+      await retry
+    ).setFiles({
+      name: "blank.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(blank, "base64"),
+    });
+    await expect(page.getByText(/No confident match/).first()).toBeVisible();
+    // Even a perfect embedding with a single eligible printing must not
+    // turn a known card back into an addition.
+    await page.getByLabel("Set code hint").fill("TWO");
+    await expect(page.getByText(/No confident match/)).toHaveCount(0);
+    const back = page.waitForEvent("filechooser");
+    await click("Import photos");
+    await (
+      await back
+    ).setFiles(process.cwd() + "/public/card-backs/lorcana.png");
+    await expect(page.getByText(/No confident match/).first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sample", exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+    await page.getByLabel("Binder page", { exact: true }).check();
+    await click("2 × 2");
+    const sheet = page.waitForEvent("filechooser");
+    await click("Import photos");
+    await (
+      await sheet
+    ).setFiles({
+      name: "binder.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(printed, "base64"),
+    });
+    await click("Align binder grid");
+    const corners = page.getByLabel("Place selected page corner");
+    await corners.click({ position: { x: 18, y: 20 } });
+    await expect(page.locator("svg polygon")).toHaveCount(5);
+    const first = page.locator("svg polygon").first();
+    await expect(first).not.toHaveAttribute("points", /^0,0 /);
+    await click("Scan aligned pockets");
+    await expect(
+      page.getByRole("button", { name: "Slot 4", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("svg polygon")).toHaveCount(4);
+    await expect(first).not.toHaveAttribute("points", /^0,0 /);
+    await expect(
+      page.getByRole("button", { name: "Add selections to tray", exact: true }),
+    ).toBeDisabled();
+    await expect(page.getByText(/1 of 1 selected/)).toBeVisible();
+    expect(offlineRequests).toEqual([]);
+    expect(uploads).toBe(0);
+    expect(packages).toHaveLength(7);
+    await click("Remove magic download");
+    await click("Confirm Remove magic download");
+    await expect(page.getByText(/Download once/)).toBeVisible();
+  });
 });

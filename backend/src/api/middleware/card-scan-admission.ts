@@ -115,6 +115,8 @@ export function admitCardScan(req: AuthRequest, res: Response, next: NextFunctio
   const userKey = req.user?.id ? `user:${req.user.id}` : `ip:${req.ip}`;
   const admission = defaultGate.enter(userKey);
   if (!admission.allowed) {
+    // Browsers hide Retry-After from a workspace on another origin by default.
+    res.append('Access-Control-Expose-Headers', 'Retry-After');
     res.setHeader('Retry-After', String(admission.retryAfterSeconds));
     res.status(429).json({
       error: admission.reason === 'rate-limit' ? 'RATE_LIMITED' : 'SCAN_BUSY',

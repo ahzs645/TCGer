@@ -4,16 +4,16 @@ Generated from [product definitions](features.definitions.json) and platform sou
 
 - Platforms: Web, iOS, Android.
 - 7 features are parity-required.
-- 114 features are explicitly tracked.
+- 115 features are explicitly tracked.
 - A declaration is backed by source paths in the manifest. “Verified” additionally requires passing current JUnit evidence on every declared platform; a declared test that was not supplied is “Not run.”
 
 ## Declaration summary
 
 | Platform | Implemented | Partial | Planned | Unavailable | Not applicable | Waived |
 |---|---|---|---|---|---|---|
-| Web | 95 | 15 | 9 | 0 | 2 | 0 |
-| iOS | 115 | 6 | 0 | 0 | 0 | 0 |
-| Android | 94 | 14 | 12 | 0 | 1 | 0 |
+| Web | 95 | 16 | 9 | 0 | 2 | 0 |
+| iOS | 115 | 7 | 0 | 0 | 0 | 0 |
+| Android | 94 | 15 | 12 | 0 | 1 | 0 |
 
 ## Feature matrix
 
@@ -55,23 +55,23 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | analytics.browse | Collection analytics | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | trades.browse | Trades | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | activity.browse | Activity and notifications | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
-| scanner.identify | Camera card scanner | track | Partial | — | Implemented | — | Partial | — | Tracked gap |
+| scanner.identify | Camera card scanner | track | Partial | Not run | Implemented | — | Partial | — | Tracked gap |
 | scanner.capture.manual | Manually capture one card from the live camera | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.photo | Identify a card from an imported photo | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.bulkPhoto | Bulk-import and identify multiple photos | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.capture.automatic | Automatic live capture with multi-frame consensus | track | Partial | — | Implemented | Not run | Implemented | Not run | Tracked gap |
+| scanner.capture.automatic | Automatic live capture with multi-frame consensus | track | Partial | Not run | Implemented | Not run | Implemented | Not run | Tracked gap |
 | scanner.geometry.yoloCardstream | Precision card outlines using YOLO11s and Cardstream | track | Implemented | Not run | Implemented | Not run | Implemented | Not run | Aligned |
 | scanner.capture.binderPage | Detect and identify multiple cards on binder pages | track | Partial | — | Implemented | — | Implemented | Not run | Tracked gap |
 | scanner.mode.pokemon | Pokémon card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.mode.yugioh | Yu-Gi-Oh! card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.mode.mtg | Magic: The Gathering card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.engine.automatic | Selectable automatic recognition engine with fallback | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
-| scanner.engine.localOnly | Selectable fully on-device recognition engine | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.engine.serverHash | Selectable server perceptual-hash recognition engine | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.engine.serverEmbedding | Selectable server embedding recognition engine | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.engine.localOnly | Selectable fully on-device recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.engine.serverHash | Selectable server perceptual-hash recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.engine.serverEmbedding | Selectable server embedding recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.model.arcface | ArcFace model, matching index, thresholds, and rejection policy | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.model.dinov2 | DINOv2 model, matching index, thresholds, and rejection policy | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
-| scanner.model.queryNormalization | Query colour normalization modes, including the raw + normalized embedding blend | track | Partial | — | Partial | Not run | Partial | Not run | Aligned |
+| scanner.model.queryNormalization | Query colour normalization modes, including the raw + normalized embedding blend | track | Partial | Not run | Partial | Not run | Partial | Not run | Aligned |
 | scanner.options.language | Assumed card-language scanner default | track | Implemented | Not run | Implemented | — | Partial | — | Tracked gap |
 | scanner.options.torch | Scanner flashlight control | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.results.autoOpen | Automatically open each recognition result | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
@@ -79,7 +79,8 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.results.sessionTray | Persistent multi-card scan-session tray | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.results.sessionReview | Select, remove, clear, and bulk-add scan-session results | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.results.addToBinder | Add a recognized card directly to a binder | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
-| scanner.results.cropCorrection | Adjust card corners and retry recognition | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.results.cropCorrection | Adjust card corners and retry recognition | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.results.collectorOcr | Suggest a printing from the collector number on the card | track | Partial | Not run | Partial | — | Partial | — | Aligned |
 | scanner.sharedWebSession | Sync scanner results into a shared web session | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | scanner.binder.savePagePhotos | Save binder-page photos and replace them on retake | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
 | scanner.debug.serverCapture | Persist server-side scan images, crops, timings, and metadata | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
@@ -181,7 +182,7 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.engine.serverEmbedding | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift#L2) |
 | scanner.engine.serverEmbedding | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L4) |
 | scanner.model.dinov2 | Web | Partial | Not specified | — | DINOv2 browser paths exist, but production model, gate, and acceptance parity remain incomplete. | [Source](../frontend/src/lib/scan/embedding-matcher.ts#L2) |
-| scanner.model.queryNormalization | Web | Partial | Not specified | — | Grey-world autocontrast and the raw + normalized blend run on the canvas crop for ArcFace indexes, using the built-in per-game default (Magic) because the published browser index does not carry the acceptance policy. The arithmetic is unit-tested; the canvas path has not been run in a browser against the live index, and canvas resampling differs from the native resize. | [Source](../frontend/src/lib/scan/embedding-matcher.ts#L3) |
+| scanner.model.queryNormalization | Web | Partial | Not specified | — | Grey-world autocontrast and the raw + normalized blend run on the canvas crop for ArcFace indexes, using the built-in per-game default (Magic) because the published browser index does not carry the acceptance policy. The connected workspace uses the same canvas path. Canvas resampling still differs from the native resize. | [Source](../frontend/src/lib/scan/embedding-matcher.ts#L3) |
 | scanner.model.queryNormalization | iOS | Partial | Not specified | — | Grey-world autocontrast runs for games whose policy declares it (Magic). The raw + normalized blend is implemented with unit tests but no built-in game declares it, and it has not yet been compiled or replayed on a simulator or device. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/Embedding/QueryColorNormalization.swift#L1) |
 | scanner.model.queryNormalization | Android | Partial | Not specified | — | Grey-world autocontrast runs for games whose policy declares it (Magic). The raw + normalized blend is implemented with unit tests but no built-in game declares it, and it has not been exercised on a device. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/model/QueryColorNormalization.kt#L1) |
 | scanner.options.language | Android | Partial | Not specified | — | Language selection is tracked; recognition does not yet implement equivalent language-aware behavior. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L5) |
@@ -189,6 +190,9 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.options.torch | iOS | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L2) |
 | scanner.options.torch | Android | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L8) |
 | scanner.results.priceMode | Web | Implemented | demo, server | pricing-provider | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L7) |
+| scanner.results.collectorOcr | Web | Partial | Not specified | — | Offline English OCR can highlight a single candidate in the connected workspace. It requires installed language data and manual confirmation. | [Source](../frontend/src/lib/scan/collector-ocr.ts#L1) |
+| scanner.results.collectorOcr | iOS | Partial | Not specified | — | The shared scanner reads the footer with Vision and requires confirmation. Physical capture accuracy remains unverified. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift#L1) |
+| scanner.results.collectorOcr | Android | Partial | Not specified | — | The shared scanner reads the footer with bundled ML Kit and requires confirmation. Physical capture accuracy remains unverified. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/OnDeviceCardTextRecognizer.kt#L1) |
 | scanner.sharedWebSession | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/shared-scan-session.tsx#L5) |
 | scanner.sharedWebSession | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L5) |
 | scanner.sharedWebSession | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt#L1) |
@@ -294,6 +298,6 @@ These declarations live beside platform implementations. Unspecified modes are u
 | packOpening.simulationHistory | Web | Implemented | local, demo, server | browser-storage | — | [Source](../frontend/src/components/packs/pack-opening-review-sheet.tsx#L1) |
 | packOpening.simulationHistory | iOS | Implemented | local | — | — | [Source](../mobile-apps/ios/TCGer/TCGer/Services/PackSimulationStore.swift#L1) |
 | packOpening.simulationHistory | Android | Planned | Not specified | — | The simulator exists; a separate durable simulation-only history is not implemented on Android. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/packopening/PackOpeningScreen.kt#L1) |
-| library.liveUpdates | Web | Implemented | server | authenticated-server | The shared workspace follows binders, wishlists and display preferences while visible. | [Source](../frontend/src/components/collection-workspace.tsx#L56) |
+| library.liveUpdates | Web | Implemented | server | authenticated-server | The shared workspace follows binders, wishlists and display preferences while visible. | [Source](../frontend/src/components/collection-workspace.tsx#L57) |
 | library.liveUpdates | iOS | Partial | server | authenticated-server | The shared Expo workspace follows library changes. The standalone SwiftUI app has the transport only. | [Source](../mobile-apps/ios/TCGer/TCGer/Services/APIService+Collections.swift#L1) |
 | library.liveUpdates | Android | Partial | server | authenticated-server | The shared Expo workspace follows library changes. The standalone Compose app has the transport only. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/remote/TCGerApi.kt#L1) |

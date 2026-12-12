@@ -21,6 +21,7 @@ export const serverFeaturesSchema = z.object({
   tradeSettlement: z.boolean().optional(),
   linkedAcquisitions: z.boolean().optional(),
   binderPageRevisionGuards: z.boolean().optional(),
+  scanEmbedding: z.boolean().optional(),
   emailDelivery: z.boolean().optional()
 });
 export type ServerFeatures = z.infer<typeof serverFeaturesSchema>;

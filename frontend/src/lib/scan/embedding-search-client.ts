@@ -116,6 +116,15 @@ export class EmbeddingSearchClient {
   }
 }
 
+export function createEmbeddingSearchClient() {
+  return new EmbeddingSearchClient(
+    () =>
+      new Worker(new URL("./embedding-search.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+  );
+}
+
 let client: EmbeddingSearchClient | undefined;
 
 export async function matchEmbeddingShardsInWorker(
@@ -128,12 +137,7 @@ export async function matchEmbeddingShardsInWorker(
   if (typeof Worker === "undefined")
     return matchEmbeddingShardsTopK(query, indexes, options);
   if (!client) {
-    client = new EmbeddingSearchClient(
-      () =>
-        new Worker(new URL("./embedding-search.worker.ts", import.meta.url), {
-          type: "module",
-        }),
-    );
+    client = createEmbeddingSearchClient();
     window.addEventListener("pagehide", () => client?.dispose());
   }
   return client.search(query, indexes, options);

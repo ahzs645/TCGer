@@ -1,3 +1,4 @@
+import { nativeGallery, releaseContract } from "./scanner-release.mjs";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -35,7 +36,7 @@ function usage() {
     [--evaluation /path/arcface-eval.json] \\
     [--provenance /path/provenance.json] \\
     [--acceptance-policy /path/policy.json  # default: tools/scanner-acceptance-policies.json entry] \\
-    [--dry-run] [--wrangler]
+    [--dry-run [--manifest-out PATH]] [--wrangler]
 
 The publisher validates the paired model/index metadata, uploads immutable
 content-addressed objects first, and writes the per-game manifest last.`);
@@ -134,14 +135,14 @@ export function validateMetadataContract(metadata, game) {
 }
 
 export async function buildPlan(options) {
-  const metadata = await readJson(options.metadata, "Scanner metadata");
+  const sourceMetadata = await readJson(options.metadata, "Scanner metadata");
+  const {metadata, vectorContents: vectors, metadataContents} = await nativeGallery(options.game, sourceMetadata, await readFile(options.vectors));
   if (!Array.isArray(metadata) || metadata.length === 0) {
     throw new Error("Scanner metadata must be a non-empty array");
   }
   assertPhysicalScannerEntries(metadata, "iOS scanner metadata");
   validateMetadataContract(metadata, options.game);
 
-  const vectors = await readFile(options.vectors);
   if (vectors.byteLength < 8) throw new Error("Packed vectors are missing their header");
   const count = vectors.readInt32LE(0);
   const dimension = vectors.readInt32LE(4);
@@ -176,7 +177,7 @@ export async function buildPlan(options) {
   const metadataAsset = immutableAsset(
     options.prefix,
     basename(options.metadata),
-    await readFile(options.metadata),
+    metadataContents,
   );
   assets.push(vectorAsset, metadataAsset);
 
@@ -190,6 +191,7 @@ export async function buildPlan(options) {
   const downloadBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
   const manifest = {
     formatVersion: 3,
+    release: await releaseContract(options.game, acceptancePolicy, metadata, vectors.subarray(8)),
     game: options.game,
     version: options.version,
     generatedAt: new Date().toISOString(),
@@ -284,7 +286,7 @@ async function main() {
   if (flags.has("help") || flags.has("h")) return usage();
   const allowedValues = new Set([
     "game", "version", "model-package", "vectors", "metadata", "evaluation",
-    "provenance", "prefix", "bucket", "acceptance-policy",
+    "manifest-out", "provenance", "prefix", "bucket", "acceptance-policy",
   ]);
   for (const key of values.keys()) if (!allowedValues.has(key)) throw new Error(`Unknown option: --${key}`);
   for (const key of flags) if (!new Set(["dry-run", "wrangler", "help", "h"]).has(key)) throw new Error(`Unknown flag: --${key}`);
@@ -311,6 +313,10 @@ async function main() {
     provenance: values.get("provenance") ? resolve(values.get("provenance")) : null,
     acceptancePolicy: values.get("acceptance-policy") ? resolve(values.get("acceptance-policy")) : null,
   });
+  if (values.has("manifest-out")) {
+    if (!dryRun) throw new Error("--manifest-out requires --dry-run");
+    await writeFile(resolve(values.get("manifest-out")), plan.manifestAsset.contents);
+  }
 
   console.log(JSON.stringify({
     dryRun,

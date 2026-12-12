@@ -1,5 +1,5 @@
 .expo/
-android/
+/android/
 ios/
 dist/
 *.jks
