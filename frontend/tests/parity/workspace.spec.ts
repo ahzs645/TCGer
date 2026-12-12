@@ -86,7 +86,12 @@ test("[home.dashboard] [collections.browse] [collections.create] [cards.search] 
   await expect(
     page.getByRole("button", { name: "Copy 2", exact: true }),
   ).toContainText("Keep this copy");
-  await page.getByRole("button", { name: "Return to dashboard" }).click();
+  const dashboard = page.getByRole("button", { name: "Return to dashboard" });
+  // Compact navigation keeps the dashboard link under More.
+  if (!(await dashboard.isVisible())) {
+    await page.getByRole("button", { name: "More", exact: true }).click();
+  }
+  await dashboard.click();
   await expect(page).toHaveURL(/\/demo\/dashboard$/);
 });
 
