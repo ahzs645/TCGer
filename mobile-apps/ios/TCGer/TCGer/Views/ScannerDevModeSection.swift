@@ -100,12 +100,12 @@ struct ScannerDevModeSection: View {
 
     private var cropRescueToggle: some View {
         Toggle(isOn: $cropRescueEnabled) {
-            Label("Adjust Card Corners", systemImage: "viewfinder")
+            Label("Auto-Open Corner Editor", systemImage: "viewfinder")
         }
     }
 
     private var cropRescueDescription: some View {
-        Text("Shows the manual corner editor after a failed scan and in scan results. Off by default for normal scanning.")
+        Text("Open the editor automatically after a miss and keep the original crop available in results. You can still adjust a missed shutter photo when this is off.")
             .font(.caption)
             .foregroundStyle(.secondary)
     }

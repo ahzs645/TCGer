@@ -106,3 +106,60 @@ final class ScannerCameraThrottleTests: XCTestCase {
         )
     }
 }
+
+extension ScannerCameraThrottleTests {
+    func testSecondLookAcceleratesUnlessIdleOrConservingPower() {
+        func interval(_ confirming: Bool, idle: Bool = false, saving: Bool = false) -> TimeInterval {
+            ScannerFrameAnalysisSchedule.recognitionInterval(
+                confirming: confirming, idle: idle, conservingPower: saving
+            )
+        }
+        XCTAssertEqual(interval(false), 0.45)
+        XCTAssertEqual(interval(true), 0.20)
+        XCTAssertEqual(interval(true, idle: true), 1)
+        XCTAssertEqual(interval(true, saving: true), 1)
+        XCTAssertEqual(interval(false, saving: true), 1)
+    }
+
+    func testSoundsRequireDeveloperAccessAndOptIn() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertFalse(ScannerSound.isEnabled(in: defaults))
+        defaults.set(true, forKey: "developerToolsUnlocked")
+        XCTAssertFalse(ScannerSound.isEnabled(in: defaults))
+        defaults.set(true, forKey: ScannerSound.defaultsKey)
+        XCTAssertTrue(ScannerSound.isEnabled(in: defaults))
+        defaults.set(false, forKey: "developerToolsUnlocked")
+        XCTAssertFalse(ScannerSound.isEnabled(in: defaults))
+        XCTAssertNotEqual(ScannerSound.match.wave(), ScannerSound.review.wave())
+        for cue in ScannerSound.allCases {
+            let bytes = cue.wave()
+            XCTAssertEqual(String(decoding: bytes.prefix(4), as: UTF8.self), "RIFF")
+            XCTAssertEqual(String(decoding: bytes[8..<12], as: UTF8.self), "WAVE")
+            XCTAssertLessThan(bytes.count, 9_000)
+        }
+    }
+
+    func testReviewCueWaitsForStableMissesAndDoesNotRepeatOnStationaryCard() {
+        var feedback = ScannerMissFeedback()
+        func miss(_ present: Bool = true, clear: Bool = true) -> ScannerSound? {
+            feedback.observeMiss(cardPresent: present, wellFramed: clear)
+        }
+        XCTAssertNil(miss())
+        XCTAssertNil(miss())
+        XCTAssertNil(miss(clear: false))
+        XCTAssertNil(miss())
+        feedback.interrupt()
+        XCTAssertNil(miss())
+        XCTAssertNil(miss())
+        XCTAssertEqual(miss(), .review)
+        XCTAssertNil(miss(false))
+        for _ in 0..<5 { XCTAssertNil(miss()) }
+        XCTAssertNil(miss(false))
+        XCTAssertNil(miss(false))
+        XCTAssertNil(miss())
+        XCTAssertNil(miss())
+        XCTAssertEqual(miss(), .review)
+    }
+}

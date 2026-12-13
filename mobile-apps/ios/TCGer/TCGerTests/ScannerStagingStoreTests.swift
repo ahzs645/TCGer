@@ -24,7 +24,8 @@ final class ScannerStagingStoreTests: XCTestCase {
                 name: name,
                 game: .pokemon,
                 setCode: "sv1",
-                setName: "Scarlet & Violet"
+                setName: "Scarlet & Violet",
+                collectorNumber: "025"
             ),
             rarity: "Common",
             imageURL: URL(string: "https://example.com/card.png"),
@@ -64,12 +65,68 @@ final class ScannerStagingStoreTests: XCTestCase {
         XCTAssertEqual(scan.result.primary.details.identity.id, "sv1-025")
         XCTAssertEqual(scan.result.primary.details.identity.name, "Pikachu")
         XCTAssertEqual(scan.result.primary.details.identity.game, .pokemon)
+        XCTAssertEqual(scan.result.primary.details.identity.collectorNumber, "025")
+        XCTAssertEqual(scan.result.primary.printingLabel, "SV1 · #025")
+        XCTAssertEqual(scan.result.primary.scoreLabel, 0.91.formatted(.percent.precision(.fractionLength(0))) + " match")
         XCTAssertEqual(scan.result.primary.confidence.score, 0.91)
         XCTAssertEqual(scan.result.primary.originatingStrategy, .mlDetector)
         XCTAssertEqual(scan.result.primary.debugInfo["similarity"], "0.91")
         XCTAssertEqual(scan.result.alternatives.count, 1)
         XCTAssertEqual(scan.result.capturedImage.width, 8)
         XCTAssertFalse(scan.addedToCollection)
+    }
+
+    func testTrayOnlyShowsTheListWhenThereAreMultipleScansAndRecentCardsIsSelected() {
+        XCTAssertFalse(ScannerTrayLayout.recent.showsList(count: 0))
+        XCTAssertFalse(ScannerTrayLayout.recent.showsList(count: 1))
+        XCTAssertTrue(ScannerTrayLayout.recent.showsList(count: 2))
+        XCTAssertTrue(ScannerTrayLayout.recent.showsList(count: 100))
+        XCTAssertFalse(ScannerTrayLayout.latest.showsList(count: 100))
+    }
+
+    func testTrayLaysOutWholeCardsIncludingAtLargeTextSizes() {
+        let spacing = ScannerTrayLayout.spacing
+        func width(_ available: CGFloat, minimum: CGFloat = 106, count: Int = 100) -> CGFloat {
+            ScannerTrayLayout.tileWidth(available: available, minimum: minimum, count: count)
+        }
+        XCTAssertEqual(width(0), 0)
+        XCTAssertEqual(width(180), 180)
+        XCTAssertEqual(width(250) * 2 + spacing, 250)
+        XCTAssertEqual(width(250, minimum: 160), 250)
+        XCTAssertEqual(width(640, count: 2) * 2 + spacing, 640)
+        XCTAssertEqual(width(640) * 5 + spacing * 4, 640, accuracy: 0.001)
+    }
+
+    func testMultipleScansPreserveCaptureOrderIncludingDuplicateCopies() async {
+        let store = ScannerStagingStore(directory: directory)
+        let scans = [makeResult(), makeResult(cardID: "sv01-114", name: "Lucario"), makeResult()]
+        for scan in scans { await store.stage(scan) }
+        let restored = await ScannerStagingStore(directory: directory).restore()
+        XCTAssertEqual(restored.map { $0.result.id }, scans.map(\.id))
+    }
+
+    func testUnresolvedPrintingSurvivesRelaunchUntilExplicitCorrection() async throws {
+        let original = makeResult()
+        let unresolved = CardScanResult(
+            id: original.id, mode: original.mode, capturedImage: original.capturedImage,
+            primary: original.primary, alternatives: original.alternatives,
+            resolution: .nameOnly, printingResolutionProvenance: .unresolved, elapsed: 0
+        )
+        let store = ScannerStagingStore(directory: directory)
+        await store.stage(unresolved)
+        let pending = await ScannerStagingStore(directory: directory).restore()
+        XCTAssertEqual(pending.first?.result.resolution, .nameOnly)
+        let choice = try XCTUnwrap(unresolved.alternatives.first)
+        let confirmed = CardScanResult(
+            id: original.id, mode: original.mode, capturedImage: original.capturedImage,
+            primary: choice, alternatives: [original.primary],
+            resolution: .exactPrinting, printingResolutionProvenance: .userSelected, elapsed: 0
+        )
+        await store.update(confirmed)
+        let restored = await ScannerStagingStore(directory: directory).restore()
+        XCTAssertEqual(restored.first?.result.primary.id, choice.id)
+        XCTAssertEqual(restored.first?.result.resolution, .exactPrinting)
+        XCTAssertEqual(restored.first?.result.printingResolutionProvenance, .userSelected)
     }
 
     func testMarkAddedPersistsAcrossInstances() async {

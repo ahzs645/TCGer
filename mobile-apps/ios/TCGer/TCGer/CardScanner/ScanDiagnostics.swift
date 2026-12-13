@@ -26,6 +26,9 @@ nonisolated final class ScanDiagnostics: @unchecked Sendable {
     enum AttemptKind: String, Codable, Sendable {
         /// Perspective-corrected crop of the detector/rectangle localization.
         case detectedCrop
+        /// Vision points relative to the guide, extending into the original
+        /// photo beyond [0, 1] on the edge that was recovered.
+        case expandedGuide
         /// The full frame normalized like a crop (importedPhoto fallback).
         case wholeFrame
         /// Raw image embedded as-is because no candidate localization existed.

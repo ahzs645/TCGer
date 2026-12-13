@@ -159,9 +159,9 @@ struct CardScannerView: View {
     @AppStorage("scanner.lastSelectedMode") private var lastSelectedScannerModeRaw = ""
     @StateObject private var viewModel = CardScannerViewModel()
     @StateObject private var scannerAssets = ScannerAssetStore.shared
-    @State private var showingRecentDebugCaptures = false
     @State private var scannerGameChoicePrompt: ScannerGameChoiceRequest?
     @State private var pendingScannerGameChoice: ScanMode?
+    @State private var photoRecovery: (ScannerMissedPhoto, ScannerPhotoRecoveryAction)?
     @State private var shouldDismissAfterScannerChoice = false
     @State private var shouldChooseAnotherScannerAfterPrompt = false
     @State private var scannerGameSelectionResolved = false
@@ -170,7 +170,6 @@ struct CardScannerView: View {
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
     @State private var photoImportProgress: ScannerPhotoImportProgress?
     @State private var bottomControlsHeight: CGFloat = 120
-    @State private var showingSessionReview = false
     @State private var didApplyBinderStart = false
     @State private var cameraEnabled: Bool
     @State private var pendingInitialPhotoPicker: Bool
@@ -266,7 +265,15 @@ struct CardScannerView: View {
             guard let requestedMode = consumePendingScanMode() else { return }
             selectScannerMode(requestedMode)
         }
+        .onChange(of: showTestingTools) { _, enabled in
+            if !enabled {
+                viewModel.saveDebugCapture = false
+                viewModel.captureNotes = ""
+            }
+        }
         .onChange(of: environmentStore.authToken, initial: false) { _, _ in
+            viewModel.saveDebugCapture = false
+            viewModel.captureNotes = ""
             viewModel.updateEnvironment(environmentStore, prepareCamera: cameraEnabled)
             Task { await loadYugiohDecks() }
         }
@@ -341,7 +348,10 @@ struct CardScannerView: View {
         }) { result in
             ScanResultSheet(
                 result: result,
-                color: accentColor(for: viewModel.selectedMode),
+                color: .blue,
+                requiresConfirmation: !viewModel.sessionResults.contains(where: { $0.id == result.id }),
+                alreadyAdded: viewModel.addedSessionResultIDs.contains(result.id),
+                onKeep: { viewModel.keepReviewedResult(id: result.id, choosing: $0) },
                 onSelectCandidate: { candidate in
                     viewModel.selectCandidate(candidate, for: result.id)
                 },
@@ -357,12 +367,11 @@ struct CardScannerView: View {
                     try await saveReviewedScan(resultID: result.id, card: card, binderID: binderId, details: details)
                 }
             )
-            .presentationDetents([.medium, .large])
         }
-        .fullScreenCover(isPresented: $showingSessionReview) {
+        .fullScreenCover(isPresented: $viewModel.showingSessionReview) {
             ScannerSessionReviewView(
                 viewModel: viewModel,
-                color: accentColor(for: viewModel.selectedMode),
+                color: .blue,
                 showsPrices: priceModeEnabled,
                 priceQuotes: sessionPriceQuotes,
                 totalPriceText: sessionPriceTotalText,
@@ -380,11 +389,10 @@ struct CardScannerView: View {
             )
             .environmentObject(environmentStore)
         }
-        .sheet(isPresented: $showingRecentDebugCaptures) {
-            RecentDebugCapturesSheet(
-                color: accentColor(for: viewModel.selectedMode)
-            )
-            .environmentObject(environmentStore)
+        .sheet(item: $viewModel.missedPhoto, onDismiss: finishPhotoRecovery) { photo in
+            ScannerPhotoRecoveryView(photo: photo, retryModes: retryModes) { action in
+                photoRecovery = (photo, action)
+            }
         }
         .sheet(item: $viewModel.cropRescueRequest, onDismiss: {
             viewModel.cancelCropRescue()
@@ -422,6 +430,26 @@ struct CardScannerView: View {
             }
         } message: {
             Text(viewModel.errorMessage ?? "An unknown error occurred.")
+        }
+    }
+
+    private var retryModes: [ScanMode] {
+        guard scope == nil else { return [] }
+        return availableGameScanModes.filter { mode in
+            guard case .installed = scannerAssets.installState(for: mode.tcgGame) else { return false }
+            return viewModel.supportsLocalRetry(mode)
+        }
+    }
+
+    private func finishPhotoRecovery() {
+        guard let (photo, action) = photoRecovery else { return }
+        photoRecovery = nil
+        Task {
+            if case .retry(let mode) = action, !retryModes.contains(mode) { return }
+            await viewModel.recoverPhoto(photo, action: action)
+            if case .retry(let mode) = action, viewModel.selectedMode == mode {
+                lastSelectedScannerModeRaw = mode.rawValue
+            }
         }
     }
 
@@ -486,8 +514,7 @@ struct CardScannerView: View {
                 scopeTitle: scope.map { "Scanning \($0.setName)" },
                 onDismiss: (scope != nil || isPresented) ? { dismiss() } : nil,
                 dismissIcon: scope == nil ? "chevron.left" : "xmark",
-                triggerMode: $viewModel.triggerMode,
-                selectedEngine: $viewModel.selectedEngine,
+                scanner: viewModel,
                 automaticallyShowResults: automaticResultsSelection,
                 priceModeEnabled: $priceModeEnabled,
                 savesBinderPageImages: $savesBinderPageImages,
@@ -510,26 +537,15 @@ struct CardScannerView: View {
                 gameControl
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                if viewModel.serverOutlinesAvailableForSession {
-                    Picker("Card outlines", selection: $viewModel.outlineMode) {
-                        ForEach(ScannerOutlineMode.allCases) { mode in
-                            Text(mode.displayName).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .disabled(isProcessingPhoto)
-                } else {
-                    Text("Local Outlines").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                }
-                Text(viewModel.outlineStatus ?? (viewModel.serverOutlinesAvailableForSession && viewModel.outlineMode == .serverPrecision
-                    ? "Captured photos go to your server for precise card outlines. Live preview stays on this device."
-                    : "Card outlines stay on this device. Local Only and demos never use server outlines."))
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.85))
+            if showsServerNotice {
+                Label(viewModel.saveDebugCapture ? "Saving debug captures to server" : "Server outlines on capture",
+                      systemImage: "icloud.and.arrow.up")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.black.opacity(0.6), in: Capsule())
             }
-            .padding(8)
-            .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
 
             if devModeRecordingEnabled {
                 devModeRecordingBadge
@@ -541,6 +557,10 @@ struct CardScannerView: View {
                 statusContent
             }
         }
+    }
+
+    private var showsServerNotice: Bool {
+        viewModel.saveDebugCapture || (viewModel.serverOutlinesAvailableForSession && viewModel.outlineMode == .serverPrecision)
     }
 
     private var sharedSessionUnavailableMessage: String? {
@@ -691,17 +711,6 @@ struct CardScannerView: View {
                     .padding(12)
                     .background(Color.black.opacity(0.6))
                     .cornerRadius(12)
-            } else if viewModel.isAnalyzingFrame {
-                HStack(spacing: 8) {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    Text("Scanning...")
-                        .font(.callout)
-                        .foregroundColor(.white)
-                }
-                .padding(12)
-                .background(Color.black.opacity(0.6))
-                .cornerRadius(12)
             } else {
                 EmptyView()
             }
@@ -713,6 +722,8 @@ struct CardScannerView: View {
             // The game selector shares the camera toolbar row, so one row of
             // clearance keeps the guide large without putting controls over it.
             let topClearance: CGFloat = 72
+                + (devModeRecordingEnabled ? 32 : 0)
+                + (showsServerNotice ? 32 : 0)
             // The guide shrinks as the bottom controls grow (session tray,
             // testing tools) so they never cover it.
             let bottomClearance: CGFloat = bottomControlsHeight + 20
@@ -730,7 +741,7 @@ struct CardScannerView: View {
                         style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
                     )
 
-                if !viewModel.hasCompletedScanInCurrentSession {
+                if !isContinuous && (!viewModel.hasCompletedScanInCurrentSession || showsCorrectionHint) {
                     framingInstructionLabel
                         .padding(.horizontal, 12)
                         .padding(.bottom, 12)
@@ -770,10 +781,15 @@ struct CardScannerView: View {
         }
     }
 
+    private var showsCorrectionHint: Bool {
+        guard viewModel.captureMode == .card, let issue = viewModel.liveGuidance.issue else { return false }
+        return issue != .noCard
+    }
+
     private var framingInstructionContent: some View {
         Label(
             viewModel.captureMode == .card
-                ? (viewModel.latestCaptureQuality?.primaryIssue?.hint ?? framingInstruction)
+                ? (viewModel.liveGuidance.issue?.hint ?? framingInstruction)
                 : framingInstruction,
             systemImage: qualityInstructionIcon
         )
@@ -788,24 +804,32 @@ struct CardScannerView: View {
         guard viewModel.captureMode == .card,
               let quality = viewModel.latestCaptureQuality
         else { return "viewfinder" }
-        return quality.allPass ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+        if quality.allPass { return "checkmark.circle.fill" }
+        return showsCorrectionHint ? "exclamationmark.triangle.fill" : "viewfinder"
+    }
+
+    private var isContinuous: Bool {
+        cameraEnabled && viewModel.captureMode == .card && viewModel.triggerMode == .automatic
+    }
+
+    private var continuousGuidance: String? {
+        guard isContinuous else { return nil }
+        if viewModel.isSessionFull { return "Session full · Review scans" }
+        if !viewModel.supportsLivePreview(viewModel.selectedMode) { return "Use Tap Shutter for this scanner" }
+        if showsCorrectionHint, let issue = viewModel.liveGuidance.issue { return issue.hint }
+        if viewModel.automaticCaptureNeedsRearm { return "Swap cards · Tap Next for a copy" }
+        return "Center one card and hold steady"
     }
 
     private var bottomControls: some View {
         VStack(spacing: 10) {
-            // Debug captures are stored on the server, so the control is
-            // pointless without one.
-            if hasEnabledScanModes && isModeSupported && !environmentStore.serverConfiguration.isOnDevice {
-                debugCaptureControls
-            }
-
             if viewModel.selectedMode == .yugioh {
                 deckScopeControl
             }
 
             if viewModel.captureMode == .binder, viewModel.binderPagesScanned > 0 {
                 binderSessionSummary
-            } else if !viewModel.sessionResults.isEmpty || viewModel.liveConfirmationCount > 0 {
+            } else if !viewModel.sessionResults.isEmpty || isContinuous {
                 ScannerSessionTray(
                     results: viewModel.sessionResults,
                     pendingCardName: viewModel.liveCandidateName,
@@ -816,16 +840,16 @@ struct CardScannerView: View {
                     priceQuotes: sessionPriceQuotes,
                     totalPriceText: sessionPriceTotalText,
                     isLoadingPrices: isLoadingSessionPrices,
-                    onReview: { showingSessionReview = true },
+                    guidance: continuousGuidance,
+                    onReview: { viewModel.showingSessionReview = true },
                     onSelect: viewModel.presentSessionResult,
-                    onRemove: viewModel.removeSessionResult,
-                    onClear: viewModel.clearSession
+                    onRemove: viewModel.removeSessionResult
                 )
+                .disabled(isProcessingPhoto)
             }
 
             adaptiveCaptureControls
         }
-        .animation(.snappy, value: viewModel.liveConfirmationCount)
         .animation(.snappy, value: viewModel.sessionResults.count)
     }
 
@@ -840,17 +864,27 @@ struct CardScannerView: View {
         }
     }
 
+    @ViewBuilder
     private var captureControlsLayout: some View {
-        captureActionControl
-            .frame(maxWidth: .infinity)
-            .overlay(alignment: .leading) {
+        if cameraEnabled {
+            HStack(spacing: 8) {
+                captureModeControl.frame(maxWidth: .infinity, alignment: .leading)
+                captureActionControl
+                Group {
+                    if viewModel.captureMode == .card {
+                        triggerModeControl
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        } else {
+            VStack(spacing: 12) {
+                captureActionControl
                 captureModeControl
             }
-            .overlay(alignment: .trailing) {
-                if viewModel.captureMode == .card {
-                    triggerModeControl
-                }
-            }
+        }
     }
 
     /// Selector for the capture trigger (shutter vs automatic live
@@ -870,6 +904,8 @@ struct CardScannerView: View {
                         Label(mode.displayName, systemImage: mode.systemImage)
                     }
                 }
+                .accessibilityIdentifier(mode == .automatic
+                    ? ParityControlID.optionScannerTriggerAutomatic : ParityControlID.optionScannerTriggerManual)
             }
         } label: {
             ScannerOptionLabel(
@@ -952,8 +988,11 @@ struct CardScannerView: View {
                     .fill(accentColor(for: viewModel.selectedMode).opacity(0.88))
                     .frame(width: 62, height: 62)
                 if viewModel.automaticCaptureNeedsRearm {
-                    Image(systemName: "arrow.right.circle.fill")
-                        .font(.title2.weight(.semibold))
+                    Text("Next")
+                        .font(.subheadline.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(width: 54)
                         .foregroundStyle(.white)
                 } else if viewModel.isAnalyzingFrame {
                     ProgressView()
@@ -967,9 +1006,10 @@ struct CardScannerView: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(viewModel.automaticCaptureNeedsRearm ? "Next card" : "Automatic scanning active")
+            .disabled(!viewModel.automaticCaptureNeedsRearm || isProcessingPhoto || viewModel.isSessionFull)
+            .accessibilityLabel(viewModel.automaticCaptureNeedsRearm ? "Next card" : "Continuous scanning active")
             .accessibilityHint(viewModel.automaticCaptureNeedsRearm
-                ? "Remove the current card or activate to scan the next card"
+                ? "Swap in a different card or activate to scan another copy of the same card"
                 : "Center one card and hold it steady")
         }
     }
@@ -1202,64 +1242,6 @@ struct CardScannerView: View {
             .accessibilityLabel("Card game")
             .accessibilityValue("No enabled games")
         }
-    }
-
-    private var debugCaptureControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle(isOn: $viewModel.saveDebugCapture) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Save Debug Capture")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
-                    Text("Store the upload, derived crops, guess, timings, and pipeline metadata on the server.")
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.82))
-                }
-            }
-            .tint(accentColor(for: viewModel.selectedMode))
-
-            if viewModel.saveDebugCapture {
-                TextField("Optional notes: lighting, timestamp, failure mode", text: $viewModel.captureNotes, axis: .vertical)
-                    .textInputAutocapitalization(.sentences)
-                    .disableAutocorrection(false)
-                    .padding(10)
-                    .background(Color.white.opacity(0.14))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .foregroundColor(.white)
-            }
-
-            HStack(spacing: 12) {
-                Button(showTestingTools ? "Hide Testing Tools" : "Show Testing Tools") {
-                    showTestingTools.toggle()
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundColor(.white)
-
-                if showTestingTools {
-                    Button("Recent Debug Captures") {
-                        showingRecentDebugCaptures = true
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(accentColor(for: viewModel.selectedMode))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.white)
-                    .clipShape(Capsule())
-                }
-
-                Spacer()
-            }
-
-            if showTestingTools {
-                Text("Testing tools stay hidden by default. Turn them off here once you’re done collecting samples.")
-                    .font(.caption)
-                    .foregroundColor(.white.opacity(0.78))
-            }
-        }
-        .padding(14)
-        .background(Color.black.opacity(0.42))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .padding(.horizontal)
     }
 
     private func scanDemoImage() {
@@ -1843,16 +1825,18 @@ private struct ScannerOptionLabel: View {
     }
 
     private var labelContent: some View {
-        VStack(spacing: 4) {
-            Image(systemName: systemImage)
-                .font(.body.weight(.semibold))
+        ViewThatFits(in: .horizontal) {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.titleAndIcon)
+                .fixedSize()
             Text(title)
-                .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
+        .font(.subheadline.weight(.semibold))
         .foregroundStyle(.primary)
-        .frame(width: 96, height: 48)
+        .padding(.horizontal, 10)
+        .frame(minWidth: 44, maxWidth: 116, minHeight: 44)
         .contentShape(Capsule())
     }
 }
@@ -1910,9 +1894,18 @@ private struct ScanResultSheet: View {
     @State private var debugCaptureError: String?
     @State private var isUpdatingDebugCapture = false
     @State private var showingMatchSearch = false
+    @State private var confirmingDiscard = false
+    private static let compactDetent = PresentationDetent.fraction(0.60)
+    @State private var detent = ScanResultSheet.compactDetent
+    @State private var chosePrinting = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage("cardScannerShowTestingTools") private var showTestingTools = false
 
     let result: CardScanResult
     let color: Color
+    let requiresConfirmation: Bool
+    let alreadyAdded: Bool
+    let onKeep: (CardScanCandidate) -> Void
     let onSelectCandidate: (CardScanCandidate) -> Void
     let canAdjustCrop: Bool
     let onAdjustCrop: () -> Void
@@ -1923,6 +1916,9 @@ private struct ScanResultSheet: View {
     init(
         result: CardScanResult,
         color: Color,
+        requiresConfirmation: Bool,
+        alreadyAdded: Bool,
+        onKeep: @escaping (CardScanCandidate) -> Void,
         onSelectCandidate: @escaping (CardScanCandidate) -> Void,
         canAdjustCrop: Bool,
         onAdjustCrop: @escaping () -> Void,
@@ -1932,6 +1928,9 @@ private struct ScanResultSheet: View {
     ) {
         self.result = result
         self.color = color
+        self.requiresConfirmation = requiresConfirmation
+        self.alreadyAdded = alreadyAdded
+        self.onKeep = onKeep
         self.onSelectCandidate = onSelectCandidate
         self.canAdjustCrop = canAdjustCrop
         self.onAdjustCrop = onAdjustCrop
@@ -1948,31 +1947,47 @@ private struct ScanResultSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     headerSection
-                    confidenceSection
-                    matcherSection
-                    if debugCapture != nil || debugCaptureError != nil {
-                        debugCaptureSection
-                    }
-                    if !result.alternatives.isEmpty {
+                    if !alreadyAdded, result.matchChoices.count > 1 {
                         alternativesSection
                     }
+                    if showTestingTools {
+                        matcherSection
+                        if debugCapture != nil || debugCaptureError != nil {
+                            debugCaptureSection
+                        }
+                    }
                 }
-                .padding()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
             .navigationTitle("Scan Result")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") {
-                        dismiss()
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(role: .destructive) { confirmingDiscard = true } label: {
+                        Label("Discard Scan", systemImage: "trash")
+                    }
+                    .tint(.red)
+                    .confirmationDialog("Discard this scan?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                        Button("Discard Scan", role: .destructive) {
+                            dismiss()
+                            onDiscard()
+                        }
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add to Binder") {
-                        cardToAdd = candidateCard
-                    }
-                    .disabled(candidateCard == nil)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Change") { showingMatchSearch = true }
+                        .disabled(alreadyAdded)
+                        .accessibilityLabel("Change Match")
                 }
             }
+            .safeAreaBar(edge: .bottom) { resultActions }
+            .scrollEdgeEffectStyle(.soft, for: .vertical)
+        }
+        .presentationDetents([Self.compactDetent, .large], selection: $detent)
+        .presentationDragIndicator(.visible)
+        .onChange(of: typeSize, initial: true) { _, size in
+            if size >= .xxLarge { detent = .large }
         }
         .sheet(item: $cardToAdd) { card in
             AddCardToBinderSheet(card: card, initialBinderId: initialBinderID) { selectedCard, binderId, details in
@@ -1989,35 +2004,49 @@ private struct ScanResultSheet: View {
                     confidence: CardScanConfidence(score: 1, reason: "Selected manually"),
                     originatingStrategy: .manual
                 )
+                chosePrinting = true
                 selectedCandidate = candidate
                 onSelectCandidate(candidate)
                 showingMatchSearch = false
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 12) {
-                Button(role: .destructive) {
-                    dismiss()
-                    onDiscard()
-                } label: {
-                    Label("Discard", systemImage: "trash")
-                        .frame(maxWidth: .infinity)
+    }
+
+    private var needsPrintingChoice: Bool {
+        result.resolution == .nameOnly && !chosePrinting
+    }
+
+    private var resultActions: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return GlassEffectContainer(spacing: 10) {
+            layout {
+                if !needsPrintingChoice && !requiresConfirmation {
+                    Button {
+                        cardToAdd = candidateCard
+                    } label: {
+                        Text(alreadyAdded ? "Added to Binder" : "Add to Binder").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
+                    .disabled(candidateCard == nil || alreadyAdded)
                 }
-                .buttonStyle(.bordered)
 
                 Button {
+                    onKeep(selectedCandidate)
                     dismiss()
                 } label: {
-                    Label("Keep Match", systemImage: "checkmark")
-                        .frame(maxWidth: .infinity)
+                    Text("Keep in Session").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(color)
+                .buttonStyle(.glassProminent)
+                .tint(.blue)
+                .accessibilityHint("Return to scanning without adding the card to a binder")
             }
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .background(.bar)
+            .font(.subheadline.weight(.semibold))
+            .controlSize(.large)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     private var candidateCard: Card? {
@@ -2036,58 +2065,64 @@ private struct ScanResultSheet: View {
             imageUrl: details.imageURL?.absoluteString,
             imageUrlSmall: details.imageURL?.absoluteString,
             price: details.price,
-            collectorNumber: nil,
+            collectorNumber: details.identity.collectorNumber,
             releasedAt: nil
         )
     }
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                comparisonImage(title: "Captured") {
+        let details = selectedCandidate.details
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(details.identity.name)
+                    .font(.title2.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(selectedCandidate.printingLabel) · \(selectedCandidate.scoreLabel)")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
+
+            if requiresConfirmation {
+                Label("The final match changed. Check the card before keeping it.", systemImage: "exclamationmark.circle")
+                    .font(.footnote.weight(.medium))
+            }
+
+            if !alreadyAdded, result.primary.details.identity.sharesArtwork(with: selectedCandidate.details.identity) {
+                ScannerPrintingPicker(
+                    result: result, selection: needsPrintingChoice ? nil : selectedCandidate, confirmed: chosePrinting
+                ) { printing in
+                    chosePrinting = true
+                    selectedCandidate = printing
+                    onSelectCandidate(printing)
+                }
+            }
+
+            HStack(alignment: .top, spacing: 14) {
+                comparisonImage(title: "Your scan") {
                     Image(uiImage: UIImage(cgImage: result.capturedImage))
                         .resizable()
-                        .aspectRatio(contentMode: .fit)
+                        .scaledToFit()
                 }
-                comparisonImage(title: "Matched") {
-                    ScanCandidateArtwork(
-                        imageURL: selectedCandidate.details.imageURL,
-                        placeholderAspectRatio: 0.72
-                    )
+                comparisonImage(title: "Catalog") {
+                    ScanCandidateArtwork(imageURL: details.imageURL, placeholderAspectRatio: 0.72)
                 }
             }
-            .frame(maxHeight: 280)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(selectedCandidate.details.identity.name)
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.leading)
-                if let setName = selectedCandidate.details.identity.setName {
-                    Text(setName)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-                Text(selectedCandidate.details.identity.game.displayName)
-                    .font(.caption)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(color.opacity(0.18))
-                    .clipShape(Capsule())
-            }
-
-            if let rarity = selectedCandidate.details.rarity {
-                Label(rarity, systemImage: "star.fill")
-                    .foregroundColor(color)
+            if let set = details.identity.setName, details.identity.setCode != nil {
+                Text(set)
                     .font(.subheadline)
             }
-
-            if environmentStore.showPricing, let price = selectedCandidate.details.price {
-                Label(price.priceText, systemImage: "dollarsign.circle")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+            HStack {
+                Text([details.identity.game.displayName, details.rarity].compactMap { $0 }.joined(separator: " · "))
+                Spacer(minLength: 6)
+                if environmentStore.showPricing, let price = details.price {
+                    Text(price.priceText).monospacedDigit()
+                }
             }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
 
             if canAdjustCrop {
                 Button {
@@ -2097,16 +2132,7 @@ private struct ScanResultSheet: View {
                     Label("Adjust Crop & Retry", systemImage: "crop")
                 }
                 .buttonStyle(.bordered)
-                .tint(color)
             }
-
-            Button {
-                showingMatchSearch = true
-            } label: {
-                Label("Change Match", systemImage: "magnifyingglass")
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(color)
         }
     }
 
@@ -2115,36 +2141,15 @@ private struct ScanResultSheet: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(spacing: 6) {
-            content()
-                .frame(maxWidth: .infinity, maxHeight: 240)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(color.opacity(0.25), lineWidth: 1)
-                }
             Text(title)
-                .font(.caption.weight(.medium))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+            content()
+                .frame(height: detent == .large ? 236 : 132)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private var confidenceSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Match Score")
-                .font(.headline)
-            Text(String(format: "%.0f%%", selectedCandidate.confidence.score * 100))
-                .font(.title2)
-                .fontWeight(.semibold)
-            if let reason = selectedCandidate.confidence.reason {
-                Text(reason)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(12)
     }
 
     private var matcherSection: some View {
@@ -2152,6 +2157,9 @@ private struct ScanResultSheet: View {
             Text("Matcher")
                 .font(.headline)
 
+            if let reason = selectedCandidate.confidence.reason {
+                Text(reason).font(.footnote).foregroundStyle(.secondary)
+            }
             ScanMetricRow(label: "Strategy", value: selectedCandidate.originatingStrategy.displayName)
             ScanMetricRow(label: "Elapsed", value: String(format: "%.2fs", result.elapsed))
 
@@ -2377,11 +2385,12 @@ private struct ScanResultSheet: View {
 
     private var alternativesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Alternatives")
+            Text("Possible matches")
                 .font(.headline)
-            ForEach(Array(result.alternatives.enumerated()), id: \.element.id) { index, candidate in
-                let isSelected = candidate.id == selectedCandidate.id
+            ForEach(Array(result.matchChoices.enumerated()), id: \.element.id) { index, candidate in
+                let isSelected = !needsPrintingChoice && candidate.id == selectedCandidate.id
                 Button {
+                    chosePrinting = true
                     selectedCandidate = candidate
                     onSelectCandidate(candidate)
                 } label: {
@@ -2390,11 +2399,9 @@ private struct ScanResultSheet: View {
                             Text(candidate.details.identity.name)
                                 .font(.subheadline)
                                 .foregroundColor(.primary)
-                            if let setName = candidate.details.identity.setName {
-                                Text(setName)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text(candidate.printingLabel)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
                         Spacer()
                         Text(String(format: "%.0f%%", candidate.confidence.score * 100))
@@ -2407,11 +2414,11 @@ private struct ScanResultSheet: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(candidate.details.identity.name)
-                .accessibilityValue(String(format: "%.0f percent match", candidate.confidence.score * 100))
+                .accessibilityLabel("\(candidate.details.identity.name), \(candidate.printingLabel)")
+                .accessibilityValue(candidate.scoreLabel)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
 
-                if index < result.alternatives.count - 1 {
+                if index + 1 < result.matchChoices.count {
                     Divider()
                 }
             }

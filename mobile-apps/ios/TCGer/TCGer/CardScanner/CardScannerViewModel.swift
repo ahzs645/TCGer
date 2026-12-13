@@ -35,6 +35,7 @@ final class CardScannerViewModel: ObservableObject {
     @Published var state: ViewState = .idle
     @Published var selectedMode: ScanMode = .pokemon {
         didSet {
+            if selectedMode != oldValue { rearmAutomaticCapture() }
             if selectedMode != .yugioh {
                 selectedDeckScope = nil
             }
@@ -61,18 +62,16 @@ final class CardScannerViewModel: ObservableObject {
     @Published private(set) var outlineStatus: String?
     @Published var captureMode: ScannerCaptureMode = .card {
         didSet {
-            lastAnalysisDate = .distantPast
+            guard oldValue != captureMode else { return }
             lastQualityAnalysisDate = .distantPast
             latestCaptureQuality = nil
-            liveConsensus.reset()
-            resetLiveConfirmation()
+            rearmAutomaticCapture()
         }
     }
     @Published var triggerMode: ScannerTriggerMode = .manual {
         didSet {
-            lastAnalysisDate = .distantPast
-            liveConsensus.reset()
-            resetLiveConfirmation()
+            guard oldValue != triggerMode else { return }
+            rearmAutomaticCapture()
         }
     }
     @Published var printingMode: ScannerPrintingMode = ScannerPrintingMode(
@@ -95,15 +94,32 @@ final class CardScannerViewModel: ObservableObject {
     @Published var binderDestinationMode: BinderDestinationMode = .oneBinder
     @Published private(set) var binderPageDestinationIDs: [Int: String] = [:]
     @Published var errorMessage: String?
+    @Published var missedPhoto: ScannerMissedPhoto? {
+        didSet { syncCameraOverlayState() }
+    }
+    @Published private(set) var liveGuidance = ScannerLiveGuidance()
     @Published var isProcessingPhoto = false
     @Published var isAnalyzingFrame = false
     @Published private(set) var isWaitingForRecognition = false
     @Published private(set) var sessionResults: [CardScanResult] = []
+    var isSessionFull: Bool { sessionResults.count >= ScannerStagingStore.maxStagedScans }
     @Published private(set) var addedSessionResultIDs: Set<CardScanResult.ID> = []
+
+    var addableSessionResultIDs: Set<CardScanResult.ID> {
+        Set(sessionResults.filter { $0.resolution == .exactPrinting }.map(\.id))
+            .subtracting(addedSessionResultIDs)
+    }
+
     @Published private(set) var liveCandidateName: String?
     @Published private(set) var liveConfirmationCount = 0
     @Published private(set) var liveConfirmationRequired = 2
-    @Published private(set) var automaticCaptureNeedsRearm = false
+    var automaticCaptureNeedsRearm: Bool { liveConsensus.hasAcceptedCard }
+    @Published var showingScannerOptions = false {
+        didSet { syncCameraOverlayState() }
+    }
+    @Published var showingSessionReview = false {
+        didSet { syncCameraOverlayState() }
+    }
     @Published private(set) var nextBinderPageNumber = 1
     @Published private(set) var latestCaptureQuality: ScannerCaptureQualityReport?
     @Published private(set) var hasCompletedScanInCurrentSession = false
@@ -143,7 +159,15 @@ final class CardScannerViewModel: ObservableObject {
     private var context: CardScannerContext?
     private let isSimulator: Bool
     private var lastAnalysisDate: Date = .distantPast
-    private let analysisInterval: TimeInterval = 1.0
+    private var liveMissFeedback = ScannerMissFeedback()
+
+    private var analysisInterval: TimeInterval {
+        let device = ProcessInfo.processInfo
+        return ScannerFrameAnalysisSchedule.recognitionInterval(
+            confirming: pendingFrame != nil, idle: cameraThrottle.isIdle,
+            conservingPower: device.isLowPowerModeEnabled || device.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        )
+    }
     private var lastQualityAnalysisDate: Date = .distantPast
     private let qualityAnalysisInterval: TimeInterval = 0.45
     private var cameraThrottle = ScannerCameraThrottle()
@@ -157,7 +181,7 @@ final class CardScannerViewModel: ObservableObject {
     private var previewFrame: CGRect?
     private var guideFrame: CGRect?
     private var liveConsensus = LiveScanConsensus()
-    private var automaticCaptureRearmGate = AutomaticCaptureRearmGate()
+    private var pendingFrame: LiveScanFrame<(result: CardScanResult, image: CGImage)>?
     private var automaticallyPresentsResults = false
     private var isPhotoImportActive = false
     private var hasProducedCameraFrame = false
@@ -243,7 +267,8 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     private var isOverlayCoveringPreview: Bool {
-        latestResult != nil || binderReviewPresentation != nil || cropRescueRequest != nil || manualMatchRequest != nil
+        showingScannerOptions || showingSessionReview || latestResult != nil || binderReviewPresentation != nil
+            || cropRescueRequest != nil || manualMatchRequest != nil || missedPhoto != nil
     }
 
     /// Pushes the overlay state into the camera the moment it changes, so
@@ -252,7 +277,13 @@ final class CardScannerViewModel: ObservableObject {
     /// device-level rate change shows up on screen as a freeze or exposure
     /// ramp during the sheet transition itself.
     private func syncCameraOverlayState() {
-        if isOverlayCoveringPreview { liveAnalysisLifecycle.invalidate() }
+        if isOverlayCoveringPreview {
+            liveGuidance = ScannerLiveGuidance()
+            liveAnalysisLifecycle.invalidate()
+            liveMissFeedback.interrupt()
+            _ = liveConsensus.observeNoMatch(cardPresent: true)
+            resetLiveConfirmation()
+        }
         cameraController.setIdle(cameraThrottle.noteOverlay(isOverlayCoveringPreview))
     }
 
@@ -377,6 +408,8 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     func cancelFinalCapture() {
+        if missedPhoto != nil { missedPhoto = nil }
+        if cropRescueRequest?.localRetry == true { cropRescueRequest = nil }
         finalCaptureID = UUID()
         geometryTask?.cancel()
         geometryTask = nil
@@ -428,6 +461,10 @@ final class CardScannerViewModel: ObservableObject {
         let active = isPreviewVisible && isApplicationActive
         guard liveAnalysisLifecycle.isActive != active else { return }
         liveAnalysisLifecycle.setActive(active)
+        liveGuidance = ScannerLiveGuidance()
+        liveMissFeedback.interrupt()
+        _ = liveConsensus.observeNoMatch(cardPresent: true)
+        resetLiveConfirmation()
         if active {
             lastQualityAnalysisDate = .distantPast
             lastAnalysisDate = .distantPast
@@ -469,6 +506,12 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     func setPhotoImportActive(_ active: Bool) {
+        if active {
+            liveAnalysisLifecycle.invalidate()
+            liveMissFeedback.interrupt()
+            _ = liveConsensus.observeNoMatch(cardPresent: true)
+            resetLiveConfirmation()
+        }
         isPhotoImportActive = active
     }
 
@@ -579,11 +622,16 @@ final class CardScannerViewModel: ObservableObject {
         allowsCropRescue: Bool = true,
         manualCropQuad: ScannerCropQuad? = nil,
         isDemo: Bool = false,
-        expectedAutomaticIdentity: String? = nil
+        expectedAutomaticIdentity: String? = nil,
+        localRetry: Bool = false
     ) async {
-        guard let context else {
+        guard var context else {
             state = .error("Scanner context unavailable.")
             return
+        }
+        if localRetry {
+            context.enginePreference = .localOnly
+            context.saveDebugCapture = false
         }
         if !isDemo, context.enginePreference != .localOnly, !context.serverConfiguration.isOnDevice, context.authToken == nil {
             state = .error(CardScannerError.missingAuthToken.errorDescription ?? "Not authenticated")
@@ -628,6 +676,13 @@ final class CardScannerViewModel: ObservableObject {
             }
         } catch { return }
         guard captureIsCurrent(requestID, session: session) else { return }
+        let isShutterPhoto = source == .photoCapture && !isDemo && expectedAutomaticIdentity == nil
+            && captureMode == .card && triggerMode == .manual && manualCropQuad == nil
+            && !scanContext.enginePreference.requiresServerOnlyFlow
+        if isShutterPhoto, !scanContext.hasExternalGeometry, let originalImage, let inputCropRect,
+           inputCropRect.size == CGSize(width: image.width, height: image.height) {
+            scanContext.guidePhoto = ScannerGuidePhoto(original: originalImage, guide: inputCropRect)
+        }
         let result = await coordinator.scan(image: recognitionImage, context: scanContext, source: source)
         let captureQuality = await captureQualityTask
         guard captureIsCurrent(requestID, session: session) else { return }
@@ -687,6 +742,20 @@ final class CardScannerViewModel: ObservableObject {
         let rescueInput = allowsCropRescue && source != .livePreview && ScannerDevModeStore.isCropRescueEnabled
             ? await Self.makeCropRescueRequest(image: image, sourceResultID: nil, isDemo: isDemo) : nil
         guard captureIsCurrent(requestID, session: session) else { return }
+        if source == .photoCapture, !isDemo {
+            switch result {
+            case .success(let scan):
+                let match = scan.primary.details.identity
+                let changed = expectedAutomaticIdentity.map { $0 != "\(match.game.rawValue):\(match.id)" } ?? false
+                (changed ? ScannerSound.review : ScannerSound.forResult(scan)).play()
+            case .failure:
+                ScannerSound.review.play()
+            }
+        }
+        if expectedAutomaticIdentity != nil, case .failure = result {
+            // The server could not verify the preview. Allow the same card to retry.
+            rearmAutomaticCapture()
+        }
         if let expectedAutomaticIdentity, case .success(let finalResult) = result {
             let identity = finalResult.primary.details.identity
             let finalIdentity = "\(identity.game.rawValue):\(identity.id)"
@@ -697,8 +766,22 @@ final class CardScannerViewModel: ObservableObject {
                 return
             }
         }
+        // Keep one failed shutter photo only until this recovery sheet closes.
+        // No demo, batch, scoped, server-only or continuous scan can switch games.
+        if isShutterPhoto, scanScope == nil, selectedDeckScope == nil, rescueInput == nil,
+           case .failure(.noMatch) = result, let session {
+            missedPhoto = ScannerMissedPhoto(
+                id: requestID, session: session, mode: scanContext.mode, image: image,
+                original: originalImage, guide: inputCropRect, intrinsics: cameraIntrinsics,
+                issue: captureQuality.primaryIssue
+            )
+            state = .ready
+            if !isSimulator { HapticManager.notification(.warning) }
+            return
+        }
         apply(
             result,
+            automaticCapture: expectedAutomaticIdentity != nil,
             manualMatchImage: source == .livePreview ? nil : image,
             rescueInput: rescueInput
         )
@@ -984,8 +1067,6 @@ final class CardScannerViewModel: ObservableObject {
         hasCompletedScanInCurrentSession = false
         addedSessionResultIDs.removeAll()
         rescueSources.removeAll()
-        liveConsensus.reset()
-        resetLiveConfirmation()
         rearmAutomaticCapture()
         Task.detached(priority: .utility) {
             await ScannerStagingStore.shared.clear()
@@ -993,21 +1074,52 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     func rearmAutomaticCapture() {
-        automaticCaptureRearmGate.nextCard()
-        automaticCaptureNeedsRearm = false
+        liveAnalysisLifecycle.invalidate()
+        liveGuidance = ScannerLiveGuidance()
         liveConsensus.reset()
+        liveMissFeedback = ScannerMissFeedback()
         resetLiveConfirmation()
         lastAnalysisDate = .distantPast
     }
 
     func selectCandidate(_ candidate: CardScanCandidate, for resultID: CardScanResult.ID) {
-        guard let index = sessionResults.firstIndex(where: { $0.id == resultID }) else { return }
+        guard !addedSessionResultIDs.contains(resultID) else { return }
+        guard let index = sessionResults.firstIndex(where: { $0.id == resultID }) else {
+            // A changed final match awaits explicit confirmation before staging.
+            if let result = latestResult, result.id == resultID {
+                let edited = reviewedResult(result, choosing: candidate)
+                latestResult = edited
+                state = .result(edited)
+            }
+            return
+        }
         let result = sessionResults[index]
-        guard result.primary.id != candidate.id else { return }
+        guard result.primary.id != candidate.id || result.resolution == .nameOnly ||
+              result.printingResolutionProvenance == .latestFallback else { return }
 
-        var alternatives = [result.primary]
-        alternatives.append(contentsOf: result.alternatives.filter { $0.id != candidate.id })
-        let updatedResult = CardScanResult(
+        let updatedResult = reviewedResult(result, choosing: candidate)
+        sessionResults[index] = updatedResult
+
+        if latestResult?.id == resultID {
+            latestResult = updatedResult
+            state = .result(updatedResult)
+        }
+        Task.detached(priority: .utility) {
+            await ScannerStagingStore.shared.update(updatedResult)
+        }
+    }
+
+    // A changed final identity is deliberately left out of the session
+    // until the person reviewing it explicitly accepts a candidate.
+    func keepReviewedResult(id: CardScanResult.ID, choosing candidate: CardScanCandidate) {
+        guard let result = latestResult, result.id == id,
+              !sessionResults.contains(where: { $0.id == id }) else { return }
+        appendToSession(candidate.id == result.primary.id ? result : reviewedResult(result, choosing: candidate))
+    }
+
+    private func reviewedResult(_ result: CardScanResult, choosing candidate: CardScanCandidate) -> CardScanResult {
+        let alternatives = ([result.primary] + result.alternatives).filter { $0.id != candidate.id }
+        return CardScanResult(
             id: result.id,
             mode: result.mode,
             capturedImage: result.capturedImage,
@@ -1019,14 +1131,29 @@ final class CardScannerViewModel: ObservableObject {
             debugCapture: result.debugCapture,
             debugCaptureError: result.debugCaptureError
         )
-        sessionResults[index] = updatedResult
+    }
 
-        if latestResult?.id == resultID {
-            latestResult = updatedResult
-            state = .result(updatedResult)
-        }
-        Task.detached(priority: .utility) {
-            await ScannerStagingStore.shared.update(updatedResult)
+    func supportsLocalRetry(_ mode: ScanMode) -> Bool {
+        mode != .automatic && mode != selectedMode && coordinator.canScan(mode: mode, preferredEngine: .localOnly)
+    }
+
+    func recoverPhoto(_ photo: ScannerMissedPhoto, action: ScannerPhotoRecoveryAction) async {
+        guard captureIsCurrent(photo.id, session: photo.session), photo.mode == selectedMode,
+              scanScope == nil, selectedDeckScope == nil, captureMode == .card, triggerMode == .manual,
+              !isProcessingPhoto else { return }
+        missedPhoto = nil
+        switch action {
+        case .search:
+            manualMatchRequest = ScannerManualMatchRequest(image: photo.image, mode: photo.mode)
+        case .adjust:
+            cropRescueRequest = photo.adjustment
+        case .retry(let mode):
+            guard supportsLocalRetry(mode) else { return }
+            selectedMode = mode
+            await scan(
+                image: photo.image, source: .photoCapture, originalImage: photo.original,
+                inputCropRect: photo.guide, cameraIntrinsics: photo.intrinsics, localRetry: true
+            )
         }
     }
 
@@ -1092,7 +1219,10 @@ final class CardScannerViewModel: ObservableObject {
             printingMode: printingMode
         )
         lastAnalysisDate = .distantPast
-        liveConsensus.reset()
+        // Refreshing options or returning from review must preserve the
+        // duplicate lock on the card still sitting under the camera.
+        liveMissFeedback.interrupt()
+        _ = liveConsensus.observeNoMatch(cardPresent: true)
         resetLiveConfirmation()
     }
 
@@ -1148,6 +1278,7 @@ final class CardScannerViewModel: ObservableObject {
 
     private func apply(
         _ result: Result<CardScanResult, CardScannerError>,
+        automaticCapture: Bool,
         manualMatchImage: CGImage? = nil,
         rescueInput: ScannerCropRescueRequest? = nil
     ) {
@@ -1162,7 +1293,7 @@ final class CardScannerViewModel: ObservableObject {
                 )
             }
             appendToSession(scanResult)
-            if automaticallyPresentsResults {
+            if automaticallyPresentsResults && !automaticCapture {
                 latestResult = scanResult
                 state = .result(scanResult)
             } else if isSimulator {
@@ -1237,7 +1368,8 @@ final class CardScannerViewModel: ObservableObject {
             originalImage: request.image,
             allowsCropRescue: false,
             manualCropQuad: quad,
-            isDemo: request.isDemo
+            isDemo: request.isDemo,
+            localRetry: request.localRetry
         )
     }
 
@@ -1270,12 +1402,12 @@ final class CardScannerViewModel: ObservableObject {
         guard !isProcessingPhoto else { return }
 
         let liveContext: CardScannerContext?
-        if triggerMode == .automatic,
+        if triggerMode == .automatic, !isSessionFull,
            let context,
            context.serverConfiguration.isOnDevice || context.authToken != nil,
-           preparedRecognitionKeys.contains(
+           (!ScannerPerfOptions.isWarmStartEnabled || preparedRecognitionKeys.contains(
                RecognitionPreparationKey(mode: context.mode, engine: context.enginePreference)
-           ),
+           )),
            coordinator.supportsLiveScanning(
                for: context.mode,
                preferredEngine: context.enginePreference
@@ -1291,7 +1423,7 @@ final class CardScannerViewModel: ObservableObject {
             secondsSinceQuality: now.timeIntervalSince(lastQualityAnalysisDate),
             secondsSinceRecognition: now.timeIntervalSince(lastAnalysisDate),
             qualityInterval: qualityAnalysisInterval,
-            recognitionInterval: analysisInterval
+            recognitionInterval: liveContext == nil ? 1.0 : analysisInterval
         )
         if schedule.analyzesQualityOnly {
             lastQualityAnalysisDate = now
@@ -1300,6 +1432,7 @@ final class CardScannerViewModel: ObservableObject {
                 guideGeometry: scannerGuideGeometry
             ), !Task.isCancelled, liveAnalysisLifecycle.accepts(generation) {
                 latestCaptureQuality = quality
+                liveGuidance.observe(quality.liveIssue)
             }
         }
 
@@ -1328,33 +1461,25 @@ final class CardScannerViewModel: ObservableObject {
         )
         guard let analysis, !Task.isCancelled, liveAnalysisLifecycle.accepts(generation) else { return }
         latestCaptureQuality = analysis.captureQuality
-        guard captureMode == .card else { return }
-
-        if automaticCaptureNeedsRearm {
-            if automaticCaptureRearmGate.observe(cardPresent: analysis.cardPresent) {
-                automaticCaptureNeedsRearm = false
-                liveConsensus.reset()
-                resetLiveConfirmation()
-            }
-            cameraController.setIdle(cameraThrottle.noteAnalysis(cardVisible: analysis.cardPresent))
-            return
-        }
+        liveGuidance.observe(analysis.captureQuality.liveIssue)
+        guard captureMode == .card, triggerMode == .automatic, !isSessionFull else { return }
 
         switch analysis.result {
         case .success(let scanResult):
+            liveMissFeedback.interrupt()
             cameraController.setIdle(cameraThrottle.noteAnalysis(cardVisible: true))
-            await handleLiveSuccess(scanResult, image: analysis.image)
-        case .failure(let error):
+            await handleLiveSuccess(scanResult, image: analysis.image, quality: analysis.captureQuality)
+        case .failure:
             cameraController.setIdle(cameraThrottle.noteAnalysis(cardVisible: analysis.cardPresent))
-            switch error {
-            case .noMatch:
-                _ = liveConsensus.observeNoMatch()
-                resetLiveConfirmation()
-            default:
-                // Keep live scanning failures non-blocking to avoid locking the scanner UI.
-                resetLiveConfirmation()
-                state = .ready
+            _ = liveConsensus.observeNoMatch(cardPresent: analysis.cardPresent)
+            if case .failure(.noMatch) = analysis.result {
+                liveMissFeedback.observeMiss(
+                    cardPresent: analysis.cardPresent, wellFramed: analysis.captureQuality.allPass
+                )?.play()
+            } else {
+                liveMissFeedback.interrupt()
             }
+            resetLiveConfirmation()
         }
     }
 
@@ -1525,29 +1650,40 @@ final class CardScannerViewModel: ObservableObject {
         return CGRect(x: x, y: 1 - topY - height, width: width, height: height)
     }
 
-    private func handleLiveSuccess(_ result: CardScanResult, image: CGImage) async {
+    private func handleLiveSuccess(
+        _ result: CardScanResult, image: CGImage, quality: ScannerCaptureQualityReport
+    ) async {
         let identity = result.primary.details.identity
         let key = "\(identity.game.rawValue):\(identity.id)"
 
-        switch liveConsensus.observe(key: key) {
+        let frame = LiveScanFrame(
+            key: key, payload: (result: result, image: image),
+            resolved: result.resolution == .exactPrinting && result.printingResolutionProvenance != .latestFallback,
+            quality: quality, confidence: result.primary.confidence.score
+        )
+        switch liveConsensus.observe(
+            key: key, title: identity.name, family: identity.recognitionFamilyID
+        ) {
         case .pending(let count, let required):
+            pendingFrame = count == 1 ? frame : frame.best(including: pendingFrame)
             liveCandidateName = identity.name
             liveConfirmationCount = count
             liveConfirmationRequired = required
             state = .ready
         case .accepted:
-            automaticCaptureRearmGate.acceptedCapture()
-            automaticCaptureNeedsRearm = true
+            let confirmed = frame.best(including: pendingFrame).payload
+            liveMissFeedback = ScannerMissFeedback()
             resetLiveConfirmation()
             if let context, outlineMode.permitsUpload(isOnDevice: context.serverConfiguration.isOnDevice,
                 hasToken: context.authToken?.isEmpty == false, engine: context.enginePreference, source: .photoCapture) {
                 // Freeze just the confirmed frame. Periodic preview analysis
                 // never uploads; its final card passes through the same
                 // validated geometry/crop/recognition path as a shutter photo.
-                await scan(image: image, source: .photoCapture, expectedAutomaticIdentity: key)
+                await scan(image: confirmed.image, source: .photoCapture, expectedAutomaticIdentity: key)
                 return
             }
-            appendToSession(result)
+            appendToSession(confirmed.result)
+            ScannerSound.forResult(confirmed.result).play()
             state = .ready
             if !isSimulator { HapticManager.notification(.success) }
         case .duplicateSuppressed, .cleared:
@@ -1559,9 +1695,10 @@ final class CardScannerViewModel: ObservableObject {
     private func appendToSession(_ result: CardScanResult) {
         sessionResults.append(result)
         hasCompletedScanInCurrentSession = true
-        if sessionResults.count > 100 {
-            let removedIDs = Set(sessionResults.prefix(sessionResults.count - 100).map(\.id))
-            sessionResults.removeFirst(sessionResults.count - 100)
+        let excess = sessionResults.count - ScannerStagingStore.maxStagedScans
+        if excess > 0 {
+            let removedIDs = Set(sessionResults.prefix(excess).map(\.id))
+            sessionResults.removeFirst(excess)
             addedSessionResultIDs.subtract(removedIDs)
         }
         // The store applies the same 100-scan cap on its side.
@@ -1571,6 +1708,7 @@ final class CardScannerViewModel: ObservableObject {
     }
 
     private func resetLiveConfirmation() {
+        pendingFrame = nil
         liveCandidateName = nil
         liveConfirmationCount = 0
         liveConfirmationRequired = 2

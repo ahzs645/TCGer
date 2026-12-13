@@ -37,6 +37,8 @@ Source image and coordinate conventions (mirrors the Swift code):
 Attempt kinds and their derivation rules:
   * detectedCrop  — perspective crop of the frame at `quad`
                     (`CardCropper.makeNormalizedCrop`), resized to 720x1000.
+  * expandedGuide — quad in guide coordinates including the recovered margin.
+                    Map through the guide crop into the original before warping.
   * wholeFrame    — the full frame "normalized like a crop": identity quad,
                     rotate-if-landscape, resize to 720x1000
                     (`CardCropper.normalizedWholeImage`). `quad` is null.
@@ -86,7 +88,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
-from scanner_recording_images import load_input_image
+from scanner_recording_images import crop_rect, load_input_image, session_path
 
 import numpy as np
 
@@ -209,6 +211,20 @@ def derive_attempt(frame_image, attempt, rotate180):
     return derived
 
 
+def derive_expanded_guide(session, record, attempt, rotate180):
+    quad = attempt.get("quad")
+    transform = record.get("inputImageTransform")
+    if not quad or not transform:
+        return None
+    x, y, width, height = crop_rect(transform)
+    source = load_bgr(session_path(session, transform["sourceImageFile"]))
+    h, w = source.shape[:2]
+    if (w, h) != (transform["sourcePixelWidth"], transform["sourcePixelHeight"]):
+        raise ValueError("Scanner input source dimensions do not match its recipe")
+    mapped = [[(x + u * width) / w, 1 - (y + (1 - v) * height) / h] for u, v in quad]
+    return derive_attempt(source, {"kind": "detectedCrop", "quad": mapped}, rotate180)
+
+
 def orientation_flags(attempts):
     """Whether each attempt (evidence order) evaluated the 180-degree crop.
 
@@ -307,7 +323,14 @@ def process_session(session_dir, out_dir, validate, try_both):
             if image_index is None or image_index < 0:
                 continue
             name = f"{frame_stem}-attempt-{image_index}.jpg"
-            derived = derive_attempt(frame_image, attempt, rotate180)
+            if attempt.get("kind") == "expandedGuide":
+                try:
+                    derived = derive_expanded_guide(session_dir, record, attempt, rotate180)
+                except FileNotFoundError:
+                    result.skipped.append(f"{name}: original image missing")
+                    continue
+            else:
+                derived = derive_attempt(frame_image, attempt, rotate180)
             if derived is None:
                 result.skipped.append(f"{name}: no geometry for kind {attempt.get('kind')}")
                 continue

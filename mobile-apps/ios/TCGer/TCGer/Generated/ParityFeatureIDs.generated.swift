@@ -53,6 +53,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
     case activityBrowse = "activity.browse"
     case scannerIdentify = "scanner.identify"
     case scannerCaptureManual = "scanner.capture.manual"
+    case scannerCaptureGameRetry = "scanner.capture.gameRetry"
     case scannerCapturePhoto = "scanner.capture.photo"
     case scannerCaptureBulkPhoto = "scanner.capture.bulkPhoto"
     case scannerCaptureAutomatic = "scanner.capture.automatic"
@@ -77,10 +78,12 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
     case scannerResultsAddToBinder = "scanner.results.addToBinder"
     case scannerResultsCropCorrection = "scanner.results.cropCorrection"
     case scannerResultsCollectorOcr = "scanner.results.collectorOcr"
+    case scannerResultsPrintingMode = "scanner.results.printingMode"
     case scannerSharedWebSession = "scanner.sharedWebSession"
     case scannerBinderSavePagePhotos = "scanner.binder.savePagePhotos"
     case scannerDebugServerCapture = "scanner.debug.serverCapture"
     case scannerDebugDeveloperAccess = "scanner.debug.developerAccess"
+    case scannerDebugScanSounds = "scanner.debug.scanSounds"
     case scannerDebugTestingInputs = "scanner.debug.testingInputs"
     case scannerDebugCaptureBrowser = "scanner.debug.captureBrowser"
     case scannerDebugLivePipeline = "scanner.debug.livePipeline"
@@ -177,6 +180,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .activityBrowse,
         .scannerIdentify,
         .scannerCaptureManual,
+        .scannerCaptureGameRetry,
         .scannerCapturePhoto,
         .scannerCaptureBulkPhoto,
         .scannerCaptureAutomatic,
@@ -199,10 +203,12 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .scannerResultsSessionReview,
         .scannerResultsAddToBinder,
         .scannerResultsCropCorrection,
+        .scannerResultsPrintingMode,
         .scannerSharedWebSession,
         .scannerBinderSavePagePhotos,
         .scannerDebugServerCapture,
         .scannerDebugDeveloperAccess,
+        .scannerDebugScanSounds,
         .scannerDebugTestingInputs,
         .scannerDebugCaptureBrowser,
         .scannerDebugLivePipeline,
@@ -295,6 +301,7 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .activityBrowse: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ActivityView.swift"),
         .scannerIdentify: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerCaptureManual: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
+        .scannerCaptureGameRetry: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift"),
         .scannerCapturePhoto: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerCaptureBulkPhoto: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerCaptureAutomatic: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift"),
@@ -319,10 +326,12 @@ enum ParityFeatureID: String, CaseIterable, Sendable {
         .scannerResultsAddToBinder: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerResultsCropCorrection: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift"),
         .scannerResultsCollectorOcr: ParityFeatureSupport(status: .partial, limitation: "The shared scanner reads the footer with Vision and requires confirmation. Physical capture accuracy remains unverified.", modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift"),
+        .scannerResultsPrintingMode: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"),
         .scannerSharedWebSession: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"),
         .scannerBinderSavePagePhotos: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"),
         .scannerDebugServerCapture: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerDebugDeveloperAccess: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/SettingsView.swift"),
+        .scannerDebugScanSounds: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerSound.swift"),
         .scannerDebugTestingInputs: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"),
         .scannerDebugCaptureBrowser: ParityFeatureSupport(status: .implemented, limitation: nil, modes: ["server"], requirements: ["authenticated-server"], source: "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift"),
         .scannerDebugLivePipeline: ParityFeatureSupport(status: .implemented, limitation: nil, modes: nil, requirements: [], source: "mobile-apps/ios/TCGer/TCGer/Views/ScannerDebugView.swift"),
@@ -454,16 +463,21 @@ enum ParityControlID {
     static let optionScannerModelDinov2 = "option.scanner.modelDinov2"
     static let optionScannerAutoOpenResults = "option.scanner.autoOpenResults"
     static let optionScannerPriceMode = "option.scanner.priceMode"
+    static let optionScannerTrayLayout = "option.scanner.trayLayout"
     static let inputScannerSharedSession = "input.scanner.sharedSession"
     static let actionScannerConnectSharedSession = "action.scanner.connectSharedSession"
     static let actionScannerReviewSession = "action.scanner.reviewSession"
+    static let actionScannerLatestResult = "action.scanner.latestResult"
+    static let actionScannerRecentResult = "action.scanner.recentResult"
     static let actionScannerClearSession = "action.scanner.clearSession"
     static let actionScannerAdjustCrop = "action.scanner.adjustCrop"
+    static let actionScannerChoosePrinting = "action.scanner.choosePrinting"
     static let optionScannerSaveBinderPagePhotos = "option.scanner.saveBinderPagePhotos"
     static let optionScannerReplaceBinderPagePhotos = "option.scanner.replaceBinderPagePhotos"
     static let optionScannerSaveServerDebugCapture = "option.scanner.saveServerDebugCapture"
     static let actionScannerDebugUnlockDeveloperTools = "action.scannerDebug.unlockDeveloperTools"
     static let optionScannerDebugTestingTools = "option.scannerDebug.testingTools"
+    static let optionScannerDebugScanSounds = "option.scannerDebug.scanSounds"
     static let actionScannerDebugDemoCard = "action.scannerDebug.demoCard"
     static let actionScannerDebugDemoBinderPage = "action.scannerDebug.demoBinderPage"
     static let actionScannerDebugRecentCaptures = "action.scannerDebug.recentCaptures"
@@ -498,6 +512,7 @@ enum ParityControlID {
     static let optionCollectionsLayout = "option.collections.layout"
     static let actionCollectionsNewBinder = "action.collections.newBinder"
     static let optionSettingsShowPricing = "option.settings.showPricing"
+    static let optionSettingsDisplayCurrency = "option.settings.displayCurrency"
     static let optionCardsSearchScope = "option.cards.searchScope"
     static let statusCardsSearchPriceScryfall = "status.cards.searchPrice.scryfall"
     static let statusCardsSearchPriceTcgcsv = "status.cards.searchPrice.tcgcsv"

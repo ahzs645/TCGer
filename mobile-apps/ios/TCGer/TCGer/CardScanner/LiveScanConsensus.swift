@@ -6,8 +6,7 @@ import Foundation
 ///
 /// Live camera frames are intentionally treated as evidence rather than final
 /// answers. A card must win on consecutive observations before it is committed,
-/// and the same physical card cannot be committed again until the camera has
-/// seen a short run of clear/no-match frames.
+/// and an occupied frame never counts as a gap between identical copies.
 struct LiveScanConsensus {
     struct Configuration: Equatable, Sendable {
         let requiredMatches: Int
@@ -32,7 +31,8 @@ struct LiveScanConsensus {
     private var pendingKey: String?
     private var pendingCount = 0
     private var pendingStartedAt: Date?
-    private var lastAcceptedKey: String?
+    private var gate = AutomaticCaptureRearmGate()
+    var hasAcceptedCard: Bool { !gate.isArmed }
     private var clearObservationCount = 0
 
     init(configuration: Configuration = .standard) {
@@ -42,13 +42,14 @@ struct LiveScanConsensus {
         self.configuration = configuration
     }
 
-    mutating func observe(key: String, at date: Date = Date()) -> Decision {
+    mutating func observe(
+        key: String, title: String? = nil, family: String? = nil, at date: Date = Date()
+    ) -> Decision {
         clearObservationCount = 0
 
-        // Once a card is committed, wait for a clear gap before accepting any
-        // candidate. This prevents one physical card from being added twice
-        // when the matcher briefly flips between near-identical printings.
-        if lastAcceptedKey != nil {
+        // Keep the old lock throughout confirmation. A single noisy proposal
+        // followed by the original card must not stage a second copy.
+        guard gate.allowsConfirmation(key: key, title: title, family: family) else {
             resetPending()
             return .duplicateSuppressed
         }
@@ -73,25 +74,29 @@ struct LiveScanConsensus {
             )
         }
 
-        lastAcceptedKey = key
+        gate.acceptedCapture(key: key, title: title, family: family)
         resetPending()
         return .accepted
     }
 
-    mutating func observeNoMatch() -> Decision {
+    mutating func observeNoMatch(cardPresent: Bool = false) -> Decision {
         resetPending()
+        guard !cardPresent else {
+            clearObservationCount = 0
+            return .cleared
+        }
         clearObservationCount += 1
         guard clearObservationCount >= configuration.clearObservationsRequired else {
             return .cleared
         }
-        lastAcceptedKey = nil
+        gate.nextCard()
         clearObservationCount = configuration.clearObservationsRequired
         return .cleared
     }
 
     mutating func reset() {
         resetPending()
-        lastAcceptedKey = nil
+        gate.nextCard()
         clearObservationCount = 0
     }
 
@@ -99,5 +104,28 @@ struct LiveScanConsensus {
         pendingKey = nil
         pendingCount = 0
         pendingStartedAt = nil
+    }
+}
+
+/// Carries the result together with its source frame. Only compare accepted
+/// proposals for one identity in the same confirmation window.
+struct LiveScanFrame<Payload> {
+    let key: String
+    let payload: Payload
+    let resolved: Bool
+    let quality: ScannerCaptureQualityReport
+    let confidence: Double
+
+    func best(including previous: Self?) -> Self {
+        guard let previous, key == previous.key else { return self }
+        if previous.resolved != resolved { return resolved ? self : previous }
+        // A hand may already be lifting the card by the confirming frame.
+        if previous.isClear != isClear { return isClear ? self : previous }
+        if previous.confidence != confidence { return confidence > previous.confidence ? self : previous }
+        return quality.sharpness >= previous.quality.sharpness ? self : previous
+    }
+
+    private var isClear: Bool {
+        quality.focusPass && quality.lightingPass && quality.glarePass
     }
 }

@@ -173,6 +173,53 @@ final class CardScannerCoordinatorTests: XCTestCase {
         XCTAssertEqual(viewModel.latestResult?.primary.details.identity.id, "presented-card")
     }
 
+    func testContinuousFinalCaptureKeepsCameraOpenEvenWithAutoOpenEnabled() async {
+        let strategy = StubScanStrategy(
+            kind: .artworkFingerprint, supportsLiveScanning: true,
+            behavior: .match(cardID: "stand"), recorder: ScanInvocationRecorder()
+        )
+        let model = CardScannerViewModel(
+            coordinator: CardScannerCoordinator(strategies: [strategy], apiService: APIService()),
+            restoresStagedSession: false
+        )
+        let environment = EnvironmentStore()
+        environment.serverConfiguration = .onDevice
+        model.updateEnvironment(environment, prepareCamera: false)
+        model.triggerMode = .automatic
+        model.setAutomaticallyPresentsResults(true)
+        await model.scan(image: ScannerTestImage.solid(), expectedAutomaticIdentity: "pokemon:stand")
+        XCTAssertEqual(model.sessionResults.map(\.primary.details.identity.id), ["stand"])
+        XCTAssertNil(model.latestResult)
+    }
+
+    func testMatchingNameNeedsExplicitPrintingChoiceBeforeBulkAdd() {
+        let model = CardScannerViewModel(restoresStagedSession: false)
+        let primary = CardScanCandidate(
+            details: CardDetails(
+                identity: CardIdentity(id: "sv01-114", name: "Lucario", game: .pokemon,
+                                       setCode: "sv01", setName: nil, collectorNumber: "114"),
+                rarity: nil, imageURL: nil, price: nil
+            ),
+            confidence: .low, originatingStrategy: .mlDetector
+        )
+        let scan = CardScanResult(
+            mode: .pokemon, capturedImage: ScannerTestImage.solid(), primary: primary,
+            alternatives: [], resolution: .nameOnly, printingResolutionProvenance: .unresolved, elapsed: 0
+        )
+        model.presentSessionResult(scan)
+        XCTAssertTrue(model.sessionResults.isEmpty)
+        model.keepReviewedResult(id: scan.id, choosing: primary)
+        model.keepReviewedResult(id: scan.id, choosing: primary)
+        XCTAssertEqual(model.sessionResults.count, 1)
+        XCTAssertTrue(model.addableSessionResultIDs.isEmpty)
+        model.selectCandidate(primary, for: scan.id)
+        XCTAssertEqual(model.addableSessionResultIDs, [scan.id])
+        XCTAssertEqual(model.latestResult?.printingResolutionProvenance, .userSelected)
+        XCTAssertEqual(model.sessionResults.first?.alternatives.count, 0)
+        model.markSessionResultsAdded([scan.id])
+        XCTAssertTrue(model.addableSessionResultIDs.isEmpty)
+    }
+
     func testSessionCandidateCorrectionPersistsAndKeepsOriginalAsAlternative() async {
         let recorder = ScanInvocationRecorder()
         let coordinator = CardScannerCoordinator(

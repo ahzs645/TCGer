@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"scanner.results.printingMode","platform":"ios","status":"implemented"}
 // @tcger-feature {"id":"scanner.mode.pokemon","platform":"ios","status":"implemented"}
 // @tcger-feature {"id":"scanner.mode.yugioh","platform":"ios","status":"implemented"}
 // @tcger-feature {"id":"scanner.mode.mtg","platform":"ios","status":"implemented"}
@@ -332,9 +333,9 @@ enum ScannerPrintingMode: String, CaseIterable, Identifiable, Equatable, Sendabl
     var explanation: String {
         switch self {
         case .quickLatest:
-            return "Use verified print details when available; otherwise choose the newest compatible printing in the matched artwork family."
+            return "Use the newest printing of the same artwork when the set and number are unclear. Tap a scan to change it."
         case .exactPrinting:
-            return "Never guess among visually identical printings. Ask you to choose when printed details cannot decide."
+            return "Check the printed details. If several versions still match, suggest the newest and let you choose before saving."
         }
     }
 }
@@ -345,6 +346,16 @@ enum CardPrintingResolutionProvenance: String, Equatable, Sendable {
     case latestFallback = "latest_fallback"
     case userSelected = "user_selected"
     case unresolved
+}
+
+extension CardIdentity {
+    nonisolated var printingKey: String { exactPrintingID ?? id }
+
+    nonisolated func sharesArtwork(with other: CardIdentity) -> Bool {
+        guard game == other.game else { return false }
+        guard let family = recognitionFamilyID, !family.isEmpty else { return id == other.id }
+        return family == other.recognitionFamilyID
+    }
 }
 
 nonisolated enum CardPrintingResolver {
@@ -359,39 +370,60 @@ nonisolated enum CardPrintingResolver {
         }
     }
 
+    static func eligiblePrintings(
+        representative: CardDetails, nested: [CardDetails], setCode: String?, deckScope: CardScanDeckScope?
+    ) -> [CardDetails] {
+        var seen: Set<String> = []
+        return ([representative] + nested).filter { details in
+            if let setCode, details.identity.setCode?.caseInsensitiveCompare(setCode) != .orderedSame { return false }
+            if let deckScope, !deckScope.contains(details) { return false }
+            return seen.insert(details.identity.printingKey).inserted
+        }
+    }
+
+    /// Keep every compatible printing accessible even for a compact index
+    /// that returned one representative. Prefer the original scored candidates
+    /// and their stable IDs over synthetic copies of the same printing.
+    static func family(
+        primary: CardScanCandidate, candidates: [CardScanCandidate]
+    ) -> [CardScanCandidate] {
+        let identity = primary.details.identity
+        let rows = [primary] + candidates.filter {
+            $0.id != primary.id && identity.sharesArtwork(with: $0.details.identity)
+        }
+        var seen: Set<String> = []
+        var choices = rows.filter { seen.insert($0.details.identity.printingKey).inserted }
+        for row in rows {
+            for details in row.printingAlternatives {
+                guard identity.sharesArtwork(with: details.identity),
+                      seen.insert(details.identity.printingKey).inserted else { continue }
+                choices.append(CardScanCandidate(
+                    details: details, confidence: row.confidence,
+                    originatingStrategy: row.originatingStrategy,
+                    debugInfo: row.debugInfo, printingAlternatives: row.printingAlternatives
+                ))
+            }
+        }
+        return choices.sorted(by: newestFirst)
+    }
+
     static func resolve(
         primary: CardScanCandidate,
         candidates: [CardScanCandidate],
         mode: ScannerPrintingMode,
         verifiedExactPrintingID: String? = nil
     ) -> Decision {
-        // Expanded printings keep the family's alternative list so a
-        // resolved result still knows which printings it stands in for
-        // (the result editor and replay scoring both read it).
-        let expanded = primary.printingAlternatives.map { details in
-            CardScanCandidate(
-                details: details,
-                confidence: primary.confidence,
-                originatingStrategy: primary.originatingStrategy,
-                debugInfo: primary.debugInfo,
-                printingAlternatives: primary.printingAlternatives
-            )
-        }
-        let unique = (expanded + [primary] + candidates).reduce(into: [String: CardScanCandidate]()) {
-            $0[$1.details.identity.exactPrintingID ?? $1.details.identity.id] = $1
-        }
-        let familyID = primary.details.identity.recognitionFamilyID
-        let family = unique.values.filter { candidate in
-            guard let familyID else {
-                return candidate.details.identity.id == primary.details.identity.id
-            }
-            return candidate.details.identity.recognitionFamilyID == familyID
-        }
-        let ordered = family.sorted(by: newestFirst)
+        resolve(primary: primary, orderedFamily: family(primary: primary, candidates: candidates),
+                mode: mode, verifiedExactPrintingID: verifiedExactPrintingID)
+    }
 
+    static func resolve(
+        primary: CardScanCandidate, orderedFamily ordered: [CardScanCandidate],
+        mode: ScannerPrintingMode, verifiedExactPrintingID: String?
+    ) -> Decision {
         if let verifiedExactPrintingID,
            let verified = ordered.first(where: {
-               ($0.details.identity.exactPrintingID ?? $0.details.identity.id) == verifiedExactPrintingID
+               $0.details.identity.printingKey == verifiedExactPrintingID
            }) {
             return Decision(selected: verified, candidates: ordered, provenance: .verified)
         }
@@ -406,14 +438,14 @@ nonisolated enum CardPrintingResolver {
         }
     }
 
-    private static func newestFirst(_ left: CardScanCandidate, _ right: CardScanCandidate) -> Bool {
+    static func newestFirst(_ left: CardScanCandidate, _ right: CardScanCandidate) -> Bool {
         let leftIdentity = left.details.identity
         let rightIdentity = right.details.identity
         let leftDate = leftIdentity.releaseDate ?? ""
         let rightDate = rightIdentity.releaseDate ?? ""
         if leftDate != rightDate { return leftDate > rightDate }
-        return (leftIdentity.exactPrintingID ?? leftIdentity.id)
-            > (rightIdentity.exactPrintingID ?? rightIdentity.id)
+        // Equal or missing dates keep the visual choice first (stable sort).
+        return false
     }
 }
 
@@ -425,6 +457,27 @@ struct CardScanResult: Identifiable {
     let alternatives: [CardScanCandidate]
     let resolution: CardScanResolution
     let printingResolutionProvenance: CardPrintingResolutionProvenance
+
+    /// Alternatives are materialized at recognition time so they survive
+    /// staging, manual correction and relaunch with the same candidate IDs.
+    var printingChoices: [CardScanCandidate] {
+        let otherPrintings = alternatives.filter { primary.details.identity.sharesArtwork(with: $0.details.identity) }
+        guard !otherPrintings.isEmpty else { return [] }
+        return ([primary] + otherPrintings).sorted(by: CardPrintingResolver.newestFirst)
+    }
+
+    var matchChoices: [CardScanCandidate] {
+        [primary] + alternatives.filter { !primary.details.identity.sharesArtwork(with: $0.details.identity) }
+    }
+
+    var printingStatus: String? {
+        if resolution == .nameOnly { return "Choose printing" }
+        if printingResolutionProvenance == .latestFallback {
+            return primary.details.identity.releaseDate?.isEmpty == false ? "Latest suggested" : "Suggested"
+        }
+        return nil
+    }
+
     let elapsed: TimeInterval
     let debugCapture: APIService.ScanDebugCaptureResponse?
     let debugCaptureError: String?
@@ -535,6 +588,12 @@ nonisolated enum ScanStrategyKind: String, Sendable {
     }
 }
 
+/// Only the on-device detector uses these pixels, and only for a clipped still.
+nonisolated struct ScannerGuidePhoto: Sendable {
+    let original: CGImage
+    let guide: CGRect
+}
+
 struct CardScannerContext: Sendable {
     var mode: ScanMode
     var enginePreference: ScanEnginePreference
@@ -561,6 +620,7 @@ struct CardScannerContext: Sendable {
     /// Geometry has already rectified this card; recognition must not replace
     /// the measured outer boundary with a second local detector's crop.
     var hasExternalGeometry = false
+    var guidePhoto: ScannerGuidePhoto? = nil
 }
 
 struct CardScanScope: Hashable, Sendable {

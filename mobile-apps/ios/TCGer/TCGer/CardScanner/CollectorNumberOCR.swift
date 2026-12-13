@@ -28,6 +28,7 @@ nonisolated struct CollectorNumberOCR {
         /// one `.accurate` re-read — fast can be conclusive-but-wrong (a
         /// garbled pair suppresses the fallback yet matches nothing).
         var usedFastPath: Bool = false
+        var setMark: ScannerPrintingEvidence? = nil
 
         var isEmpty: Bool {
             pairNumbers.isEmpty && digitRuns.isEmpty && promoCodes.isEmpty
@@ -53,7 +54,7 @@ nonisolated struct CollectorNumberOCR {
     /// cheaper `.fast` recognition pipeline first and falls back to
     /// `.accurate` only when it extracted nothing usable — the regex layer is
     /// the error corrector for a fixed-format numeric read.
-    func readFooter(from image: CGImage) -> FooterReading {
+    func readFooter(from image: CGImage, game: TCGGame = .all) -> FooterReading {
         guard let footer = cropFooter(image) else {
             return FooterReading(pairNumbers: [], digitRuns: [], promoCodes: [])
         }
@@ -69,6 +70,7 @@ nonisolated struct CollectorNumberOCR {
             if let fastStrip = lean ? cropFooter(image, upscaled: false) : footer {
                 var fast = recognize(
                     fastStrip,
+                    game: game,
                     level: .fast,
                     minimumTextHeight: lean ? 0.1 : 0.02
                 )
@@ -78,20 +80,21 @@ nonisolated struct CollectorNumberOCR {
                 }
             }
         }
-        return recognize(footer, level: .accurate, minimumTextHeight: 0.02)
+        return recognize(footer, game: game, level: .accurate, minimumTextHeight: 0.02)
     }
 
     /// Unconditional `.accurate` read, used to rescue a fast-path reading
     /// that confirmed nothing.
-    func readFooterAccurate(from image: CGImage) -> FooterReading {
+    func readFooterAccurate(from image: CGImage, game: TCGGame = .all) -> FooterReading {
         guard let footer = cropFooter(image) else {
             return FooterReading(pairNumbers: [], digitRuns: [], promoCodes: [])
         }
-        return recognize(footer, level: .accurate, minimumTextHeight: 0.02)
+        return recognize(footer, game: game, level: .accurate, minimumTextHeight: 0.02)
     }
 
     private func recognize(
         _ footer: CGImage,
+        game: TCGGame,
         level: VNRequestTextRecognitionLevel,
         minimumTextHeight: Float
     ) -> FooterReading {
@@ -105,13 +108,23 @@ nonisolated struct CollectorNumberOCR {
         let handler = VNImageRequestHandler(cgImage: footer, orientation: .up, options: [:])
         try? handler.perform([request])
 
-        let text = (request.results ?? [])
-            .compactMap { $0.topCandidates(1).first?.string }
-            .joined(separator: " ")
+        let regions = (request.results ?? []).compactMap { observation in
+            observation.topCandidates(1).first.map { (text: $0.string, left: observation.boundingBox.minX) }
+        }
+        return Self.parseFooter(regions, game: game)
+    }
+
+    /// Magic prints the collector block on the left. The bottom right
+    /// contains power/toughness (e.g. 1/2) and the copyright year. Keep
+    /// those observations out of the number and set-code tiebreakers.
+    static func parseFooter(_ regions: [(text: String, left: CGFloat)], game: TCGGame) -> FooterReading {
+        let text = regions.filter { game != .magic || $0.left < 0.5 }
+            .map { $0.text }.joined(separator: " ")
         return FooterReading(
-            pairNumbers: Self.extractPairNumbers(text),
+            pairNumbers: Self.extractPairNumbers(text, game: game),
             digitRuns: Self.extractDigitRuns(text),
-            promoCodes: Self.extractPromoCodes(text)
+            promoCodes: Self.extractPromoCodes(text),
+            setMark: ScannerPrintingEvidence.read(text)
         )
     }
 
@@ -143,13 +156,20 @@ nonisolated struct CollectorNumberOCR {
     }
 
     /// Extract "NNN/NNN" pairs → normalised collector numbers (the part before the slash).
-    static func extractPairNumbers(_ text: String) -> [String] {
+    static func extractPairNumbers(_ text: String, game: TCGGame = .all) -> [String] {
         var results: [String] = []
         let pattern = #"(\d{1,4})\s*/\s*(\d{1,4})"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return results }
         let ns = text as NSString
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             if match.numberOfRanges >= 2 {
+                // Vision sometimes combines both sides into a single line.
+                // Skip small stat pairs such as 1/2 or 10/10. Keep real
+                // print numbers such as 1/100, 42/75 and padded 001/10.
+                if game == .magic, match.range(at: 1).length < 3, match.range(at: 2).length < 3,
+                   let power = Int(ns.substring(with: match.range(at: 1))),
+                   let toughness = Int(ns.substring(with: match.range(at: 2))),
+                   power <= 20, toughness <= 20 { continue }
                 results.append(normalize(ns.substring(with: match.range(at: 1))))
             }
         }

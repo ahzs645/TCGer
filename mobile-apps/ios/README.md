@@ -84,6 +84,87 @@ rollback-safe installation path.
 
 Some scanner diagnostic tests are intentionally opt-in and report `XCTSkip` unless their documented fixture-directory environment variables are set. The deterministic unit tests run without those external recordings.
 
+## Recovering a missed card
+
+With **Tap Shutter**, a missed card that appears cut off gets one extra
+on-device check of the border around the guide. The scanner requires a
+single matching outline across the clipped edge and applies the usual
+retry checks. Straighten the phone or wait for focus if the hint persists.
+
+On a regular single-card miss, **Adjust Corners** starts at the guide on
+the original photo so the handles can reach beyond its edges. **Find Match**
+opens catalog search. If another enabled game has a local scanner installed,
+choose that game to retry the same photo and keep scanning in that game.
+The retry runs locally. Game changes are unavailable for set and deck
+scopes, binder pages, automatic captures, demos, imports and server-only
+engines. The developer option to open the editor automatically still
+takes precedence.
+
+To verify on hardware, deliberately cut off one edge of a centered card,
+then repeat with an unrelated card near the guide. Check both in the
+developer replay report. Shutter recordings with a valid original photo
+and crop recipe can reuse the extra margin. New matches on unlabeled
+misses appear separately for review. Agreement with a prior scan alone
+does not establish accuracy.
+
+## Continuous card scanning
+
+Open **Scan → Card**, choose the game, then tap **Tap Shutter → Continuous**.
+Set the phone on a stand and center the first card. Wait for the count to
+increase before replacing it in the same spot. The scanner looks for two
+matching readings within three seconds and keeps the stronger frame and
+its result together. To count a second copy or another
+printing with the same title, leave the guide empty for two readings or put
+the next copy in place and tap **Next**.
+
+The first scan fills the tray. After the second, **Recent Cards** shows a
+horizontal list with the newest scan first. Swipe to browse, tap a card to
+compare it with the catalog, or hold a card to remove it or change layouts.
+To keep the single-card summary, choose **Scan → … → Results → Scan Tray →
+Latest Card**. The app remembers your preference. The count stays on the
+right and opens the whole session in capture order.
+
+Continuous scanning pauses at 100 scans.
+Save the cards you want, then remove scans or use **Clear Scan Session** to
+make space. In Exact Printing mode, choose a printing for unresolved matches
+before adding them. Clearing a session leaves saved binder cards in place.
+
+In **Scan → … → Defaults → Printing**, **Quick Scan** is the default. It
+uses a verified printing when available. For matching artwork it otherwise
+suggests the newest release in the current set or deck scope. Tap a
+scan, then **Change** on the printing row to search by set, number or year.
+With no release dates the visual winner stays first. **Exact Printing** reads
+the footer afresh, even for identical artwork. If the printing is unclear,
+tap **Choose** to confirm one before saving to a binder.
+
+Continuous recognition targets 0.45 seconds between initial reads and 0.20
+seconds for the confirming read. Idle, Low Power Mode and serious or critical
+thermal conditions increase the interval to one second. Actual throughput
+depends on camera delivery and inference time.
+
+On an iPhone, check that a stationary card only counts once, swapping titles
+works without an empty frame, and opening review pauses capture. Test the
+result sheet at normal and accessibility text sizes. Confirm that recording
+displays a badge only while enabled. In Settings, tap **About → Version**
+seven times to reveal **Developer Tools** at the bottom. Sample data is
+available there in phone-only mode.
+
+**Developer Tools → Scan Sounds** is off by default. Preview both sounds
+there with Silent Mode off. The rising tone means a scan is ready, including a
+Quick Scan suggestion. The falling tone means review or retry. Test a miss
+by leaving an unfamiliar, well-framed card in place for three failed readings.
+It should sound once, then stay quiet. Try two printings of the same artwork
+with **Next** between them, confirm the older set in review, then relaunch
+and check the saved choice. Hiding Developer Tools turns sounds off.
+
+The currency picker supports names, codes and symbols. Run its iOS-only flow
+on the local simulator after the standard iOS verification.
+
+```sh
+maestro --device "$MAESTRO_DEVICE_ID" test -e APP_ID=firstform.TCGer \
+  mobile-parity/maestro/ios/settings-currency.yaml
+```
+
 ## App Store release automation
 
 Both stages run in Xcode Cloud. The existing **Release** workflow signs, archives, and uploads relevant `main` builds to internal TestFlight. The **Submit Release** workflow promotes one exact, already-uploaded TestFlight build to App Review and requests automatic release after approval. GitHub Actions is not involved in submission.

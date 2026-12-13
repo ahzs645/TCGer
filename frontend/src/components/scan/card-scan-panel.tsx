@@ -1,3 +1,5 @@
+// @tcger-feature {"id":"scanner.debug.scanSounds","platform":"web","status":"planned","limitation":"Developer scan sounds and previews are pending."}
+// @tcger-feature {"id":"scanner.capture.gameRetry","platform":"web","status":"planned","limitation":"Switching games requires a new capture. The same-photo game retry is pending."}
 // @tcger-feature {"id":"scanner.capture.manual","platform":"web","status":"implemented"}
 // @tcger-feature {"id":"scanner.capture.photo","platform":"web","status":"implemented"}
 // @tcger-feature {"id":"scanner.mode.pokemon","platform":"web","status":"implemented"}

@@ -15,6 +15,7 @@ struct SettingsView: View {
     @EnvironmentObject private var environmentStore: EnvironmentStore
     @AppStorage("cardScannerShowTestingTools") private var showScannerTestingTools = false
     @AppStorage("developerToolsUnlocked") private var developerToolsUnlocked = false
+    @AppStorage(ScannerSound.defaultsKey) private var scannerSounds = false
     @AppStorage(ScannerDevModeStore.enabledDefaultsKey) private var scannerDevModeRecordingEnabled = false
     @AppStorage(ScannerDevModeStore.cropRescueEnabledDefaultsKey) private var scannerCropRescueEnabled = false
     @StateObject private var networkMonitor = NetworkMonitor.shared
@@ -96,6 +97,7 @@ struct SettingsView: View {
     private func hideDeveloperTools() {
         developerToolsUnlocked = false
         showScannerTestingTools = false
+        scannerSounds = false
         scannerDevModeRecordingEnabled = false
         scannerCropRescueEnabled = false
         versionTapCount = 0
@@ -116,6 +118,23 @@ struct SettingsView: View {
                 NavigationStack {
                     settingsContent
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sampleDataAction: some View {
+        if sampleDataLoaded {
+            Button("Remove Sample Data", role: .destructive) {
+                showingRemoveSampleAlert = true
+            }
+        } else {
+            Button {
+                LocalStore.shared.loadSampleData()
+                environmentStore.loadSampleSmartFolders()
+                sampleDataLoaded = LocalStore.shared.isSampleDataLoaded
+            } label: {
+                Label("Load Sample Data", systemImage: "sparkles")
             }
         }
     }
@@ -374,6 +393,7 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent("Display Currency", value: environmentStore.displayCurrencyCode)
                     }
+                    .accessibilityIdentifier(ParityControlID.optionSettingsDisplayCurrency)
 
                     if environmentStore.shouldShowGamePicker {
                         Picker("Default Game", selection: Binding(
@@ -533,32 +553,6 @@ struct SettingsView: View {
                         }
                     } header: {
                         Text("Finance")
-                    }
-                }
-
-                // Sample Data Section — opt-in demo content, kept separate from
-                // the real collection stored on this phone.
-                if isLocalMode {
-                    Section {
-                        if sampleDataLoaded {
-                            Button("Remove Sample Data", role: .destructive) {
-                                showingRemoveSampleAlert = true
-                            }
-                        } else {
-                            Button {
-                                LocalStore.shared.loadSampleData()
-                                environmentStore.loadSampleSmartFolders()
-                                sampleDataLoaded = LocalStore.shared.isSampleDataLoaded
-                            } label: {
-                                Label("Load Sample Data", systemImage: "sparkles")
-                            }
-                        }
-                    } header: {
-                        Text("Sample Data")
-                    } footer: {
-                        Text(sampleDataLoaded
-                            ? "Sample binders, wishlists, sealed items, Code Vault entries, and transactions are loaded. Removing them leaves everything you added untouched."
-                            : "Adds example binders, wishlists, sealed items, Code Vault entries, and transactions so you can try the app out. Your own data is never affected.")
                     }
                 }
 
@@ -778,6 +772,7 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier(ParityControlID.actionScannerDebugUnlockDeveloperTools)
                     .accessibilityLabel("Version")
                     .accessibilityValue(appVersionString)
                     .accessibilityHint("Reveals developer tools after seven activations")
@@ -800,8 +795,30 @@ struct SettingsView: View {
                             }
                         }
 
+                        if isLocalMode {
+                            sampleDataAction
+                        }
+
                         Toggle(isOn: $showScannerTestingTools) {
                             Label("Scanner Testing Tools", systemImage: "wrench.and.screwdriver")
+                        }
+                        .accessibilityIdentifier(ParityControlID.optionScannerDebugTestingTools)
+
+                        Toggle(isOn: $scannerSounds) {
+                            Label("Scan Sounds", systemImage: "speaker.wave.2")
+                        }
+                        .accessibilityIdentifier(ParityControlID.optionScannerDebugScanSounds)
+
+                        if scannerSounds {
+                            Button { ScannerSound.match.play() } label: {
+                                Label("Preview Match", systemImage: "play.circle")
+                            }
+                            Button { ScannerSound.review.play() } label: {
+                                Label("Preview Needs Review", systemImage: "play.circle")
+                            }
+                            Text("A rising tone means a card was staged, including a suggested printing in Quick Scan. A falling tone means the scan needs review or another try. Silent mode mutes both.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
 
                         // Tester-facing recording of every scan for model
@@ -810,6 +827,12 @@ struct SettingsView: View {
                         // Scanner Debug to enable, review, or export.
                         ScannerDevModeSection(presentation: .settingsRows)
 
+                        NavigationLink {
+                            ScannerPerformanceSettings()
+                        } label: {
+                            Label("Scanner Performance", systemImage: "speedometer")
+                        }
+
                         Button(role: .destructive) {
                             showingHideDeveloperToolsAlert = true
                         } label: {
@@ -817,10 +840,15 @@ struct SettingsView: View {
                         }
                     } header: {
                         Text("Developer Tools")
+                    } footer: {
+                        if isLocalMode {
+                            Text("Sample data adds example collections and transactions. You can remove it here without affecting your own items.")
+                        }
                     }
                 }
         }
-        .navigationTitle("Settings")
+            .navigationTitle("Settings")
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .task {
                 sampleDataLoaded = LocalStore.shared.isSampleDataLoaded
                 refreshLocalBackups()
@@ -885,7 +913,7 @@ struct SettingsView: View {
                     hideDeveloperTools()
                 }
             } message: {
-                Text("Scanner testing tools, Adjust Card Corners, and dev-mode recording will be turned off. Recorded sessions will remain saved.")
+                Text("Scanner testing tools, scan sounds, automatic corner editing and dev-mode recording will be turned off. Recorded sessions will remain saved.")
             }
             .alert(
                 "Remove \(gameDisableBlock?.displayName ?? "") cards first",

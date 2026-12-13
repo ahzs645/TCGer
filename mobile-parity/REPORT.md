@@ -4,16 +4,16 @@ Generated from [product definitions](features.definitions.json) and platform sou
 
 - Platforms: Web, iOS, Android.
 - 7 features are parity-required.
-- 115 features are explicitly tracked.
+- 118 features are explicitly tracked.
 - A declaration is backed by source paths in the manifest. “Verified” additionally requires passing current JUnit evidence on every declared platform; a declared test that was not supplied is “Not run.”
 
 ## Declaration summary
 
 | Platform | Implemented | Partial | Planned | Unavailable | Not applicable | Waived |
 |---|---|---|---|---|---|---|
-| Web | 95 | 16 | 9 | 0 | 2 | 0 |
-| iOS | 115 | 7 | 0 | 0 | 0 | 0 |
-| Android | 94 | 15 | 12 | 0 | 1 | 0 |
+| Web | 95 | 17 | 11 | 0 | 2 | 0 |
+| iOS | 118 | 7 | 0 | 0 | 0 | 0 |
+| Android | 94 | 16 | 14 | 0 | 1 | 0 |
 
 ## Feature matrix
 
@@ -55,8 +55,9 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | analytics.browse | Collection analytics | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | trades.browse | Trades | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | activity.browse | Activity and notifications | track | Implemented | Not run | Implemented | — | Implemented | Not run | Aligned |
-| scanner.identify | Camera card scanner | track | Partial | Not run | Implemented | — | Partial | — | Tracked gap |
-| scanner.capture.manual | Manually capture one card from the live camera | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.identify | Camera card scanner | track | Partial | Not run | Implemented | Not run | Partial | — | Tracked gap |
+| scanner.capture.manual | Manually capture one card from the live camera | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
+| scanner.capture.gameRetry | Retry a missed shutter photo with another installed game on the device | track | Planned | — | Implemented | Not run | Planned | — | Tracked gap |
 | scanner.capture.photo | Identify a card from an imported photo | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.bulkPhoto | Bulk-import and identify multiple photos | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.capture.automatic | Automatic live capture with multi-frame consensus | track | Partial | Not run | Implemented | Not run | Implemented | Not run | Tracked gap |
@@ -66,25 +67,27 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.mode.yugioh | Yu-Gi-Oh! card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.mode.mtg | Magic: The Gathering card scanning mode | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.engine.automatic | Selectable automatic recognition engine with fallback | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
-| scanner.engine.localOnly | Selectable fully on-device recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.engine.localOnly | Selectable fully on-device recognition engine | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | scanner.engine.serverHash | Selectable server perceptual-hash recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
 | scanner.engine.serverEmbedding | Selectable server embedding recognition engine | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.model.arcface | ArcFace model, matching index, thresholds, and rejection policy | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.model.arcface | ArcFace model, matching index, thresholds, and rejection policy | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | scanner.model.dinov2 | DINOv2 model, matching index, thresholds, and rejection policy | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
 | scanner.model.queryNormalization | Query colour normalization modes, including the raw + normalized embedding blend | track | Partial | Not run | Partial | Not run | Partial | Not run | Aligned |
 | scanner.options.language | Assumed card-language scanner default | track | Implemented | Not run | Implemented | — | Partial | — | Tracked gap |
 | scanner.options.torch | Scanner flashlight control | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.results.autoOpen | Automatically open each recognition result | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.results.priceMode | Per-card market prices and running scan-session total | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.results.sessionTray | Persistent multi-card scan-session tray | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.results.sessionReview | Select, remove, clear, and bulk-add scan-session results | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.results.sessionTray | Persistent multi-card scan-session tray | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
+| scanner.results.sessionReview | Select, remove, clear, and bulk-add scan-session results | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
 | scanner.results.addToBinder | Add a recognized card directly to a binder | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
-| scanner.results.cropCorrection | Adjust card corners and retry recognition | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.results.collectorOcr | Suggest a printing from the collector number on the card | track | Partial | Not run | Partial | — | Partial | — | Aligned |
+| scanner.results.cropCorrection | Adjust card corners and retry recognition | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
+| scanner.results.collectorOcr | Suggest a printing from the collector number on the card | track | Partial | Not run | Partial | Not run | Partial | — | Aligned |
+| scanner.results.printingMode | Suggest the newest matching printing and search alternatives or require an exact choice | track | Partial | — | Implemented | Not run | Partial | — | Tracked gap |
 | scanner.sharedWebSession | Sync scanner results into a shared web session | track | Implemented | — | Implemented | — | Implemented | Not run | Aligned |
 | scanner.binder.savePagePhotos | Save binder-page photos and replace them on retake | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
 | scanner.debug.serverCapture | Persist server-side scan images, crops, timings, and metadata | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.debug.developerAccess | Hidden developer-tools unlock and scanner-testing toggle | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
+| scanner.debug.developerAccess | Hidden developer-tools unlock and scanner-testing toggle | track | Implemented | Not run | Implemented | Not run | Implemented | — | Aligned |
+| scanner.debug.scanSounds | Preview and enable scan success and review sounds in Developer Tools | track | Planned | — | Implemented | Not run | Planned | — | Tracked gap |
 | scanner.debug.testingInputs | Deterministic demo card and binder-page scanner inputs | track | Partial | Not run | Implemented | — | Implemented | Not run | Tracked gap |
 | scanner.debug.captureBrowser | Browse, inspect, refresh, and label recent server debug captures | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.debug.livePipeline | Live scanner debug camera, quad overlay, timing, and log | track | Partial | — | Implemented | — | Implemented | — | Tracked gap |
@@ -93,10 +96,10 @@ Generated from [product definitions](features.definitions.json) and platform sou
 | scanner.debug.devModeRecording | Record production scans and decision evidence as training data | track | Implemented | — | Implemented | — | Partial | — | Tracked gap |
 | scanner.debug.attemptImages | Optionally persist every crop-attempt image | track | Partial | — | Implemented | — | Partial | — | Tracked gap |
 | scanner.debug.sessionManagement | Browse, select, share, delete, and export recorded sessions | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
-| scanner.debug.replay | Import and replay extracted scanner recordings | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
+| scanner.debug.replay | Import and replay extracted scanner recordings | track | Implemented | — | Implemented | Not run | Implemented | — | Aligned |
 | scanner.debug.referenceSets | Browse labeled reference sets and compare expected results | track | Implemented | Not run | Implemented | — | Partial | — | Tracked gap |
 | scanner.debug.assetDiagnostics | Validate scanner models, indexes, hashes, and reference assets | track | Implemented | Not run | Implemented | — | Implemented | — | Aligned |
-| scanner.debug.decisionDiagnostics | Capture per-attempt thresholds, geometry, OCR, gate, and timing evidence | track | Implemented | — | Implemented | — | Partial | — | Tracked gap |
+| scanner.debug.decisionDiagnostics | Capture per-attempt thresholds, geometry, OCR, gate, and timing evidence | track | Implemented | — | Implemented | Not run | Partial | — | Tracked gap |
 | scanner.debug.feedbackLabels | Correct/wrong/review statuses and structured failure tags | track | Implemented | — | Implemented | — | Implemented | — | Aligned |
 | scanner.debug.performance.vectorizedAnn | Fast vectorized ANN index-search toggle | track | Planned | — | Implemented | — | Planned | — | Tracked gap |
 | scanner.debug.performance.scopeCache | Allowed-index search-scope cache toggle | track | Planned | — | Implemented | — | Planned | — | Tracked gap |
@@ -168,14 +171,16 @@ These declarations live beside platform implementations. Unspecified modes are u
 | activity.browse | iOS | Implemented | server | — | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ActivityView.swift#L1) |
 | activity.browse | Android | Implemented | server | — | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/features/social/ActivityScreen.kt#L1) |
 | scanner.identify | Web | Partial | Not specified | — | Recognition engines and developer scenarios do not yet have equivalent coverage across all runtimes. | [Source](../frontend/app/scan/page.tsx#L1) |
-| scanner.identify | Android | Partial | Not specified | — | Language-aware recognition and granular internal developer diagnostics remain incomplete. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L1) |
+| scanner.identify | Android | Partial | Not specified | — | Language-aware recognition and granular internal developer diagnostics remain incomplete. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L4) |
+| scanner.capture.gameRetry | Web | Planned | Not specified | — | Switching games requires a new capture. The same-photo game retry is pending. | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L2) |
+| scanner.capture.gameRetry | Android | Planned | Not specified | — | Switching games requires a new capture. The same-photo game retry is pending. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L3) |
 | scanner.capture.automatic | Web | Partial | Not specified | — | Consensus capture exists; equivalent camera recognition and acceptance evidence remain incomplete. | [Source](../frontend/src/components/scan/video-scan-lab.tsx#L1) |
 | scanner.geometry.yoloCardstream | Web | Implemented | server | authenticated-server, precision-geometry-service | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L4) |
 | scanner.geometry.yoloCardstream | iOS | Implemented | server | authenticated-server | Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and Local Only remain local. Requires a running geometry service. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift#L1) |
 | scanner.geometry.yoloCardstream | Android | Implemented | server | authenticated-server | Final captures use the configured server's pinned YOLO11s and Cardstream runtime; previews, demos and On-Device remain local. Requires a running geometry service. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerServerGeometry.kt#L1) |
 | scanner.capture.binderPage | Web | Partial | Not specified | — | Grid and detection workbench exists; equivalent automatic page-recognition coverage remains incomplete. | [Source](../frontend/src/components/scan/use-video-scan-processor.ts#L2) |
 | scanner.engine.automatic | Web | Partial | Not specified | — | Automatic cross-engine and cross-game selection is not equivalent across runtimes. | [Source](../frontend/app/scan/page.tsx#L2) |
-| scanner.engine.serverHash | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L6) |
+| scanner.engine.serverHash | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L8) |
 | scanner.engine.serverHash | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift#L1) |
 | scanner.engine.serverHash | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L3) |
 | scanner.engine.serverEmbedding | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L3) |
@@ -188,29 +193,33 @@ These declarations live beside platform implementations. Unspecified modes are u
 | scanner.options.language | Android | Partial | Not specified | — | Language selection is tracked; recognition does not yet implement equivalent language-aware behavior. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L5) |
 | scanner.options.torch | Web | Implemented | Not specified | camera-torch | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L5) |
 | scanner.options.torch | iOS | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L2) |
-| scanner.options.torch | Android | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L8) |
+| scanner.options.torch | Android | Implemented | Not specified | camera-torch | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L11) |
 | scanner.results.priceMode | Web | Implemented | demo, server | pricing-provider | — | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L7) |
 | scanner.results.collectorOcr | Web | Partial | Not specified | — | Offline English OCR can highlight a single candidate in the connected workspace. It requires installed language data and manual confirmation. | [Source](../frontend/src/lib/scan/collector-ocr.ts#L1) |
 | scanner.results.collectorOcr | iOS | Partial | Not specified | — | The shared scanner reads the footer with Vision and requires confirmation. Physical capture accuracy remains unverified. | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift#L1) |
 | scanner.results.collectorOcr | Android | Partial | Not specified | — | The shared scanner reads the footer with bundled ML Kit and requires confirmation. Physical capture accuracy remains unverified. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/OnDeviceCardTextRecognizer.kt#L1) |
+| scanner.results.printingMode | Web | Partial | Not specified | — | Video Scan supports Quick Scan and Exact Printing. A searchable printing picker is pending. | [Source](../frontend/src/components/scan/video-scan-panels.tsx#L1) |
+| scanner.results.printingMode | Android | Partial | Not specified | — | The Android scanner supports Quick Scan and Exact Printing. A searchable printing picker is pending. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L2) |
 | scanner.sharedWebSession | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/shared-scan-session.tsx#L5) |
 | scanner.sharedWebSession | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift#L5) |
 | scanner.sharedWebSession | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt#L1) |
-| scanner.debug.serverCapture | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L8) |
+| scanner.debug.serverCapture | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L10) |
 | scanner.debug.serverCapture | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift#L6) |
 | scanner.debug.serverCapture | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt#L1) |
+| scanner.debug.scanSounds | Web | Planned | Not specified | — | Developer scan sounds and previews are pending. | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L1) |
+| scanner.debug.scanSounds | Android | Planned | Not specified | — | Developer scan sounds and previews are pending. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt#L1) |
 | scanner.debug.testingInputs | Web | Partial | Not specified | — | Demo card/video fixtures exist; equivalent runnable binder-page source fixtures remain incomplete. | [Source](../frontend/src/components/scan/scan-review-lab.tsx#L1) |
-| scanner.debug.captureBrowser | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L9) |
+| scanner.debug.captureBrowser | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L11) |
 | scanner.debug.captureBrowser | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift#L1) |
 | scanner.debug.captureBrowser | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ServerDebugCapturesScreen.kt#L1) |
 | scanner.debug.livePipeline | Web | Partial | Not specified | — | Imported-video diagnostics exist; developer live-camera capture remains incomplete. | [Source](../frontend/src/components/scan/video-scan-lab.tsx#L3) |
 | scanner.debug.devModeRecording | Android | Partial | Not specified | — | Production inputs and results are retained; internal per-model-stage hypotheses are not exposed. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDebugRecorder.kt#L2) |
-| scanner.debug.attemptImages | Web | Partial | Not specified | — | Source and derived artifacts are retained; every internal recognition-attempt crop is not exposed. | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L11) |
+| scanner.debug.attemptImages | Web | Partial | Not specified | — | Source and derived artifacts are retained; every internal recognition-attempt crop is not exposed. | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L13) |
 | scanner.debug.attemptImages | Android | Partial | Not specified | — | Source and canonical guide crop are retained; every internal recognition-attempt crop is not exposed. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerAttemptImages.kt#L1) |
 | scanner.debug.referenceSets | Android | Partial | Not specified | — | The production-handler runner exists; its native reference-set browser is not wired. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerReferenceSetRunner.kt#L1) |
 | scanner.debug.decisionDiagnostics | Android | Partial | Not specified | — | Boundary engine, OCR, candidates, and timing are available; internal gate, quad, and ANN stages are not exposed. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerBoundaryDiagnostics.kt#L1) |
-| scanner.debug.feedbackLabels | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L14) |
-| scanner.debug.feedbackLabels | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift#L6) |
+| scanner.debug.feedbackLabels | Web | Implemented | server | authenticated-server | — | [Source](../frontend/src/components/scan/card-scan-panel.tsx#L16) |
+| scanner.debug.feedbackLabels | iOS | Implemented | server | authenticated-server | — | [Source](../mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift#L7) |
 | scanner.debug.feedbackLabels | Android | Implemented | server | authenticated-server | — | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/domain/Models.kt#L1) |
 | scanner.debug.performance.vectorizedAnn | Web | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../frontend/src/components/scan/scanner-workbench.tsx#L12) |
 | scanner.debug.performance.vectorizedAnn | Android | Planned | Not specified | — | No equivalent operational A/B control exists in this runtime; platform optimizations are not claimed as control parity. | [Source](../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt#L7) |

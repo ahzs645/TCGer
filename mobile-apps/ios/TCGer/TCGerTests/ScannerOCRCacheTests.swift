@@ -25,6 +25,14 @@ final class ScannerOCRCacheTests: XCTestCase {
         XCTAssertNotNil(strategy.cachedFooterReading(matching: [0.995, 0.0999]))
     }
 
+    func testExactPrintingRejectsCacheEvenForIdenticalArtwork() {
+        let strategy = makeStrategy()
+        _ = strategy.footerReading(for: ScannerTestImage.solid(), embedding: [1, 0], source: .livePreview)
+        XCTAssertNotNil(strategy.cachedFooterReading(matching: [1, 0], printingMode: .quickLatest))
+        XCTAssertNil(strategy.cachedFooterReading(matching: [1, 0], printingMode: .exactPrinting))
+        XCTAssertNil(strategy.cachedFooterReading(matching: [1, 0], game: .magic))
+    }
+
     func testReadingIsNotReusedBelowTheCosineBar() {
         let strategy = makeStrategy()
         _ = strategy.footerReading(

@@ -700,6 +700,8 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CurrencySettingsView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Services/CurrencyConversion.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+Settings.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/EnvironmentStore.swift",
           "mobile-apps/ios/TCGer/TCGer/Models/EnvironmentModels.swift",
@@ -726,6 +728,16 @@
             "runner": "xctest",
             "id": "settings.browse",
             "path": "mobile-apps/ios/TCGer/TCGerTests/NativeAuthTransportTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "settings.browse",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CurrencyConversionTests.swift"
+          },
+          {
+            "runner": "maestro",
+            "id": "settings.browse",
+            "path": "mobile-parity/maestro/ios/settings-currency.yaml"
           }
         ]
       },
@@ -2063,9 +2075,19 @@
           "packages/client-ui/src/index.tsx",
           "packages/client-ui/src/panels.tsx",
           "packages/client-ui/src/toolkit.tsx",
-          "mobile-apps/react-native/src/App.tsx"
+          "mobile-apps/react-native/src/App.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGuideRecovery.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.identify",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerCaptureQualityTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -2119,9 +2141,33 @@
           "packages/client-ui/src/scanner.tsx",
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
-          "mobile-apps/react-native/src/media.tsx"
+          "mobile-apps/react-native/src/media.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGuideRecovery.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BoardCardEmbeddingScannerStrategy.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.manual",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerGuideRecoveryTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.manual",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerPhotoRecoveryTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.manual",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerCaptureQualityTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -2130,6 +2176,39 @@
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
           "mobile-apps/react-native/src/media.tsx"
+        ],
+        "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+      }
+    },
+    {
+      "id": "scanner.capture.gameRetry",
+      "title": "Retry a missed shutter photo with another installed game on the device",
+      "policy": "track",
+      "web": {
+        "sources": [
+          "frontend/src/components/scan/card-scan-panel.tsx"
+        ],
+        "registration": "frontend/src/components/scan/card-scan-panel.tsx"
+      },
+      "ios": {
+        "sources": [
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift"
+        ],
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.gameRetry",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerPhotoRecoveryTests.swift"
+          }
+        ]
+      },
+      "android": {
+        "sources": [
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
@@ -2258,6 +2337,10 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/AutomaticCaptureRearmGate.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BinderPageScanner.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCameraThrottle.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCamera.swift",
@@ -2270,7 +2353,10 @@
           "mobile-apps/react-native/src/media.tsx",
           "packages/client-runtime/src/api/scan.ts",
           "packages/client-runtime/src/card-backs.ts",
-          "packages/client-runtime/src/library.ts"
+          "packages/client-runtime/src/library.ts",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerSound.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPrintingEvidence.swift"
         ],
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/LiveScanConsensus.swift",
         "tests": [
@@ -2278,6 +2364,36 @@
             "runner": "xctest",
             "id": "scanner.capture.automatic",
             "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerLifecycleTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/AutomaticCaptureRearmGateTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/LiveScanConsensusTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerCameraThrottleTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardScannerCoordinatorTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerGuideRecoveryTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.capture.automatic",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
           }
         ]
       },
@@ -2361,6 +2477,7 @@
         "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift",
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerServerGeometry.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/ios/TCGer/TCGer/Services/APIService+ScannerGeometry.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
@@ -2734,9 +2851,18 @@
           "packages/client-runtime/src/operations.ts",
           "mobile-apps/react-native/src/media.tsx",
           "packages/client-runtime/src/card-backs.ts",
-          "packages/client-runtime/src/library.ts"
+          "packages/client-runtime/src/library.ts",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.engine.localOnly",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerPhotoRecoveryTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -2949,9 +3075,24 @@
           "packages/client-runtime/src/operations.ts",
           "mobile-apps/react-native/src/media.tsx",
           "packages/client-runtime/src/card-backs.ts",
-          "packages/client-runtime/src/library.ts"
+          "packages/client-runtime/src/library.ts",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGuideRecovery.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPrintingEvidence.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerEncoderVariant.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.model.arcface",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerGuideRecoveryTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.model.arcface",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3311,6 +3452,9 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerStagingStore.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
@@ -3319,9 +3463,22 @@
           "packages/client-runtime/src/operations.ts",
           "mobile-apps/react-native/src/media.tsx",
           "packages/client-runtime/src/inventory.ts",
-          "packages/client-ui/src/transactions.tsx"
+          "packages/client-ui/src/transactions.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.results.sessionTray",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerStagingStoreTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.results.sessionTray",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3371,15 +3528,32 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
           "packages/client-ui/src/scanner.tsx",
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
-          "mobile-apps/react-native/src/media.tsx"
+          "mobile-apps/react-native/src/media.tsx",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPrintingPicker.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.results.sessionReview",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardScannerCoordinatorTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.results.sessionReview",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3517,9 +3691,20 @@
           "packages/client-runtime/src/api/binder-pages.ts",
           "mobile-apps/react-native/src/media.tsx",
           "packages/client-ui/src/outline.native.tsx",
-          "packages/client-ui/src/toolkit.tsx"
+          "packages/client-ui/src/toolkit.tsx",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPhotoRecoveryView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerCaptureQuality.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerDevModeSection.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/Views/ScannerCropAdjustView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.results.cropCorrection",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerPhotoRecoveryTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3575,9 +3760,24 @@
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
           "packages/client-runtime/src/library.ts",
-          "packages/client-ui/src/scanner.tsx"
+          "packages/client-ui/src/scanner.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BoardCardEmbeddingScannerStrategy.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPrintingEvidence.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.results.collectorOcr",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.results.collectorOcr",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerOCRCacheTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3593,6 +3793,61 @@
           "packages/client-ui/src/scanner.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/OnDeviceCardTextRecognizer.kt"
+      }
+    },
+    {
+      "id": "scanner.results.printingMode",
+      "title": "Suggest the newest matching printing and search alternatives or require an exact choice",
+      "policy": "track",
+      "web": {
+        "sources": [
+          "frontend/src/components/scan/video-scan-panels.tsx",
+          "frontend/src/components/scan/video-scan-lab.tsx",
+          "frontend/src/components/scan/use-video-scan-processor.ts"
+        ],
+        "registration": "frontend/src/components/scan/video-scan-panels.tsx"
+      },
+      "ios": {
+        "sources": [
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/BoardCardEmbeddingScannerStrategy.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerPrintingEvidence.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CollectorNumberOCR.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerPrintingPicker.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionReviewView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerStagingStore.swift"
+        ],
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.results.printingMode",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.results.printingMode",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerStagingStoreTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.results.printingMode",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerOCRCacheTests.swift"
+          }
+        ]
+      },
+      "android": {
+        "sources": [
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerOptions.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/model/CardPrintingResolver.kt",
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/repository/DefaultTCGerRepository.kt"
+        ],
+        "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
     },
     {
@@ -3733,6 +3988,7 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/ios/TCGer/TCGer/CardScanner/BackendHashScannerStrategy.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
@@ -3784,6 +4040,7 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
@@ -3791,9 +4048,17 @@
           "packages/client-ui/src/scanner.tsx",
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
-          "mobile-apps/react-native/src/media.tsx"
+          "mobile-apps/react-native/src/media.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerSound.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/SettingsView.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.developerAccess",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerCameraThrottleTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -3807,6 +4072,44 @@
           "mobile-apps/react-native/src/media.tsx"
         ],
         "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDeveloperAccess.kt"
+      }
+    },
+    {
+      "id": "scanner.debug.scanSounds",
+      "title": "Preview and enable scan success and review sounds in Developer Tools",
+      "policy": "track",
+      "web": {
+        "sources": [
+          "frontend/src/components/scan/card-scan-panel.tsx"
+        ],
+        "registration": "frontend/src/components/scan/card-scan-panel.tsx"
+      },
+      "ios": {
+        "sources": [
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerSound.swift",
+          "mobile-apps/ios/TCGer/TCGer/SettingsView.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerViewModel.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift"
+        ],
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerSound.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.scanSounds",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerCameraThrottleTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.scanSounds",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/CardPrintingResolverTests.swift"
+          }
+        ]
+      },
+      "android": {
+        "sources": [
+          "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
+        ],
+        "registration": "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"
       }
     },
     {
@@ -3888,6 +4191,7 @@
       "ios": {
         "sources": [
           "mobile-apps/ios/TCGer/TCGer/Views/CardScannerDebugCaptureBrowser.swift",
+          "mobile-apps/ios/TCGer/TCGer/Views/ScannerSessionControls.swift",
           "mobile-apps/react-native/apple/LibraryBridge.swift",
           "mobile-apps/react-native/apple/withTCGer.js",
           "packages/client-runtime/src/device.ts",
@@ -4218,9 +4522,24 @@
           "packages/client-ui/src/scanner.tsx",
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
-          "mobile-apps/react-native/src/media.tsx"
+          "mobile-apps/react-native/src/media.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerCoordinator.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/CardScannerModels.swift",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGuideRecovery.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerReplay.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerReplay.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.replay",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerReplayRunnerTests.swift"
+          },
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.replay",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/DevModeSessionReplayTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -4357,9 +4676,17 @@
           "packages/client-ui/src/scanner.tsx",
           "packages/client-runtime/src/scanner.ts",
           "packages/client-runtime/src/operations.ts",
-          "mobile-apps/react-native/src/media.tsx"
+          "mobile-apps/react-native/src/media.tsx",
+          "mobile-apps/ios/TCGer/TCGer/CardScanner/ScannerGuideRecovery.swift"
         ],
-        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift"
+        "registration": "mobile-apps/ios/TCGer/TCGer/CardScanner/ScanDiagnostics.swift",
+        "tests": [
+          {
+            "runner": "xctest",
+            "id": "scanner.debug.decisionDiagnostics",
+            "path": "mobile-apps/ios/TCGer/TCGerTests/ScannerGuideRecoveryTests.swift"
+          }
+        ]
       },
       "android": {
         "sources": [
@@ -6690,16 +7017,21 @@
     "option.scanner.modelDinov2",
     "option.scanner.autoOpenResults",
     "option.scanner.priceMode",
+    "option.scanner.trayLayout",
     "input.scanner.sharedSession",
     "action.scanner.connectSharedSession",
     "action.scanner.reviewSession",
+    "action.scanner.latestResult",
+    "action.scanner.recentResult",
     "action.scanner.clearSession",
     "action.scanner.adjustCrop",
+    "action.scanner.choosePrinting",
     "option.scanner.saveBinderPagePhotos",
     "option.scanner.replaceBinderPagePhotos",
     "option.scanner.saveServerDebugCapture",
     "action.scannerDebug.unlockDeveloperTools",
     "option.scannerDebug.testingTools",
+    "option.scannerDebug.scanSounds",
     "action.scannerDebug.demoCard",
     "action.scannerDebug.demoBinderPage",
     "action.scannerDebug.recentCaptures",
@@ -6734,6 +7066,7 @@
     "option.collections.layout",
     "action.collections.newBinder",
     "option.settings.showPricing",
+    "option.settings.displayCurrency",
     "option.cards.searchScope",
     "status.cards.searchPrice.scryfall",
     "status.cards.searchPrice.tcgcsv"

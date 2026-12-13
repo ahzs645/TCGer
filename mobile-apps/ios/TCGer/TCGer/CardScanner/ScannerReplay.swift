@@ -30,16 +30,27 @@ nonisolated struct ScannerInputImageTransform: Codable, Equatable, Sendable {
     }
 
     func apply(to source: CGImage) -> CGImage? {
+        guard let rect = validatedRect(in: source) else { return nil }
+        return source.cropping(to: rect)
+    }
+
+    func guidePhoto(original: CGImage, input: CGImage) -> ScannerGuidePhoto? {
+        guard let rect = validatedRect(in: original),
+              rect.size == CGSize(width: input.width, height: input.height) else { return nil }
+        return ScannerGuidePhoto(original: original, guide: rect)
+    }
+
+    private func validatedRect(in source: CGImage) -> CGRect? {
         guard version == 1, coordinateSpace == "uprightPixelsTopLeft",
               source.width == sourcePixelWidth, source.height == sourcePixelHeight,
               cropRectPixels.count == 4
         else { return nil }
-        let values = cropRectPixels.map(CGFloat.init)
+        let values = cropRectPixels.map { CGFloat($0) }
         let rect = CGRect(x: values[0], y: values[1], width: values[2], height: values[3])
         guard rect.minX >= 0, rect.minY >= 0, rect.width > 0, rect.height > 0,
               rect.maxX <= CGFloat(source.width), rect.maxY <= CGFloat(source.height)
         else { return nil }
-        return source.cropping(to: rect)
+        return rect
     }
 }
 
@@ -78,6 +89,13 @@ nonisolated struct RecordedScanFrame: Codable {
     let timestampSeconds: Double
     let mode: String
     let pipeline: String
+    var replaySource: ScanInvocationKind {
+        switch pipeline {
+        case "dev-mode photoCapture": return .photoCapture
+        case "dev-mode importedPhoto": return .importedPhoto
+        default: return .livePreview
+        }
+    }
     let elapsedMs: Double
     let detectedCount: Int
     let segmentationConfidence: Double?
@@ -218,6 +236,8 @@ struct ScannerReplayFrameComparison: Identifiable {
     var isTopFiveCorrect: Bool {
         expectsNoMatch ? currentCardID == nil : expectedCardID.map(currentTopFiveCardIDs.contains) ?? false
     }
+    // An unlabeled abstention is a baseline, not proof that the image was a negative.
+    var needsReview: Bool { expectedCardID == nil && !expectsNoMatch && currentCardID != nil }
     var isFalsePositiveRegression: Bool { expectsNoMatch && currentCardID != nil }
     var isMissRegression: Bool { expectedCardID != nil && currentCardID == nil }
     var didStrategyChange: Bool {
@@ -241,6 +261,8 @@ struct ScannerReplayReport: Identifiable {
     let meanLatencyMs: Double
     let p95LatencyMs: Double
     let comparisons: [ScannerReplayFrameComparison]
+
+    var newMatches: [ScannerReplayFrameComparison] { comparisons.filter(\.needsReview) }
 
     var stabilityRate: Double {
         guard processedFrames > 0 else { return 0 }
@@ -276,10 +298,20 @@ struct CardScannerReplayRunner {
             let started = ContinuousClock.now
             var frameContext = context
             frameContext.mode = ScanMode(rawValue: frame.mode) ?? context.mode
+            // Replay the actual capture path, including still-only hypotheses,
+            // without making any replayed image eligible for server fallback.
+            frameContext.enginePreference = .localOnly
+            frameContext.saveDebugCapture = false
+            frameContext.guidePhoto = nil
+            if frame.replaySource == .photoCapture, let recipe = frame.inputImageTransform,
+               let original = replay.images[recipe.sourceImageFile]
+                ?? replay.images[URL(fileURLWithPath: recipe.sourceImageFile).lastPathComponent] {
+                frameContext.guidePhoto = recipe.guidePhoto(original: original, input: image)
+            }
             let result = await coordinator.scan(
                 image: image,
                 context: frameContext,
-                source: .livePreview
+                source: frame.replaySource
             )
             let elapsed = started.duration(to: .now)
             let elapsedMs = Double(elapsed.components.seconds) * 1_000
@@ -294,15 +326,13 @@ struct CardScannerReplayRunner {
             let baselineCardID = frame.identified ? frame.bestMatchCardId : nil
             let explicitlyNegative = frame.expectedNoMatch == true
             let expectedCardID = explicitlyNegative ? nil : (frame.expectedCardId ?? baselineCardID)
-            let expectsNoMatch = explicitlyNegative
-                || (frame.expectedCardId == nil && frame.expectedNoMatch == nil && baselineCardID == nil)
 
             comparisons.append(ScannerReplayFrameComparison(
                 id: frame.index,
                 imageFile: frame.imageFile,
                 baselineCardID: baselineCardID,
                 expectedCardID: expectedCardID,
-                expectsNoMatch: expectsNoMatch,
+                expectsNoMatch: explicitlyNegative,
                 currentCardID: candidate?.details.identity.id,
                 currentTopFiveCardIDs: candidates.prefix(5).map { $0.details.identity.id },
                 currentName: candidate?.details.identity.name,

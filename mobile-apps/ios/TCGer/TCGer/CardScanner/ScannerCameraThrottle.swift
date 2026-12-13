@@ -10,6 +10,13 @@ struct ScannerFrameAnalysisSchedule: Equatable {
     let analyzesQualityOnly: Bool
     let runsRecognition: Bool
 
+    /// Run the second look promptly while the card is stationary. The serial
+    /// frame consumer drops older frames if a device cannot keep up.
+    static func recognitionInterval(confirming: Bool, idle: Bool, conservingPower: Bool) -> TimeInterval {
+        if idle || conservingPower { return 1.0 }
+        return confirming ? 0.20 : 0.45
+    }
+
     static func decide(
         automaticRecognitionAvailable: Bool,
         secondsSinceQuality: TimeInterval,
@@ -33,11 +40,8 @@ struct ScannerFrameAnalysisSchedule: Equatable {
 /// overlay state and live-analysis outcomes, and pushes the returned `isIdle`
 /// into `CardScannerCameraController.setIdle(_:)`, which ignores repeats.
 struct ScannerCameraThrottle {
-    /// Consecutive card-free analyses before idling. Live analyses run at most
-    /// once a second, so this is roughly eight seconds of empty viewfinder —
-    /// comfortably above LiveScanConsensus's confirmation window (2 matches in
-    /// 3s), so a candidate mid-confirmation can never idle the camera while
-    /// the user is holding a card steady.
+    /// At normal speed this is about four seconds without a card. A
+    /// candidate mid-confirmation always resets the empty count.
     static let emptyAnalysesBeforeIdle = 8
 
     private var emptyAnalyses = 0

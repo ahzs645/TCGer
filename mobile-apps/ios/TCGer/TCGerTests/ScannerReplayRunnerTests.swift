@@ -128,7 +128,8 @@ final class ScannerReplayRunnerTests: XCTestCase {
         XCTAssertEqual(report.topFiveHits, 1)
         XCTAssertEqual(report.accuracyRate, 0.5)
         XCTAssertEqual(report.topFiveRecall, 1)
-        XCTAssertEqual(report.falsePositiveRegressions, 1)
+        XCTAssertEqual(report.falsePositiveRegressions, 0)
+        XCTAssertEqual(report.newMatches.map(\.imageFile), ["frames/two.jpg"])
         XCTAssertEqual(report.missRegressions, 0)
         XCTAssertEqual(report.strategyChangedFrames, 0)
         XCTAssertGreaterThanOrEqual(report.meanLatencyMs, 0)
@@ -203,12 +204,59 @@ final class ScannerReplayRunnerTests: XCTestCase {
         print("RECORDINGCOMPARE frames=\(rows.count) reconstructionDrift=\(rows.filter { $0["archived"] != $0["derived"] }.count) fullFrameChanges=\(rows.filter { $0["archived"] != $0["full"] }.count)")
     }
 
-    private func frame(index: Int, baseline: String?, image: String) -> RecordedScanFrame {
+    func testReplayHonorsCaptureSourceAndRestoresMarginOnlyForShutterFrames() async throws {
+        let full = ScannerTestImage.solid(width: 240, height: 320)
+        let rect = CGRect(x: 42, y: 30, width: 150, height: 210)
+        let input = try XCTUnwrap(full.cropping(to: rect))
+        let recipe = try XCTUnwrap(ScannerInputImageTransform(
+            sourceImageFile: "original.jpg", source: full, input: input, cropRect: rect
+        ))
+        XCTAssertNil(recipe.guidePhoto(original: input, input: input))
+        XCTAssertNil(recipe.guidePhoto(original: full, input: full))
+        let probe = ReplayProbe()
+        let coordinator = CardScannerCoordinator(strategies: [probe], apiService: APIService())
+        let recording = RecordedScanBundle(
+            summary: .init(capturedAt: "2026-12-12", frameCount: 3, mode: "pokemon", pipeline: "dev-mode", app: "TCGer"),
+            frames: [
+                frame(index: 1, baseline: nil, image: "still.jpg", pipeline: "dev-mode photoCapture", transform: recipe),
+                frame(index: 2, baseline: nil, image: "live.jpg", pipeline: "dev-mode livePreview"),
+                frame(index: 3, baseline: nil, image: "import.jpg", pipeline: "dev-mode importedPhoto")
+            ]
+        )
+        let replay = ScannerReplayImport(recording: recording, images: [
+            "still.jpg": input, "live.jpg": input, "import.jpg": input, "original.jpg": full
+        ])
+        let report = await CardScannerReplayRunner(coordinator: coordinator).run(replay: replay, context: .test())
+        XCTAssertEqual(report.processedFrames, 3)
+        XCTAssertEqual(probe.sources, [.photoCapture, .livePreview, .importedPhoto])
+        XCTAssertEqual(probe.guides, [rect, nil, nil])
+        XCTAssertTrue(probe.localOnly)
+    }
+
+    func testExplicitlyNegativeFrameRemainsAFalsePositiveOnMatch() async {
+        let coordinator = CardScannerCoordinator(strategies: [
+            StubScanStrategy(kind: .mlDetector, supportsLiveScanning: true,
+                             behavior: .match(cardID: "incorrect"), recorder: ScanInvocationRecorder())
+        ], apiService: APIService())
+        let recording = RecordedScanBundle(
+            summary: .init(capturedAt: "2026-12-12", frameCount: 1, mode: "pokemon", pipeline: "test", app: "TCGer"),
+            frames: [frame(index: 1, baseline: nil, image: "negative.jpg", expectedNoMatch: true)]
+        )
+        let replay = ScannerReplayImport(recording: recording, images: ["negative.jpg": ScannerTestImage.solid()])
+        let report = await CardScannerReplayRunner(coordinator: coordinator).run(replay: replay, context: .test())
+        XCTAssertEqual(report.falsePositiveRegressions, 1)
+        XCTAssertTrue(report.newMatches.isEmpty)
+    }
+
+    private func frame(
+        index: Int, baseline: String?, image: String, pipeline: String = "test",
+        transform: ScannerInputImageTransform? = nil, expectedNoMatch: Bool? = nil
+    ) -> RecordedScanFrame {
         RecordedScanFrame(
             index: index,
             timestampSeconds: Double(index),
             mode: "Pokémon",
-            pipeline: "test",
+            pipeline: pipeline,
             elapsedMs: 1,
             detectedCount: 1,
             segmentationConfidence: 1,
@@ -223,8 +271,27 @@ final class ScannerReplayRunnerTests: XCTestCase {
             alternatives: [],
             alternativeCardIds: [],
             expectedCardId: nil,
-            expectedNoMatch: nil,
-            imageFile: image
+            expectedNoMatch: expectedNoMatch,
+            imageFile: image,
+            inputImageTransform: transform
         )
+    }
+}
+
+@MainActor
+private final class ReplayProbe: ScanStrategy {
+    let kind: ScanStrategyKind = .mlDetector
+    let supportsLiveScanning = true
+    var sources: [ScanInvocationKind] = []
+    var guides: [CGRect?] = []
+    var localOnly = true
+
+    func supports(_ mode: ScanMode) -> Bool { true }
+    func scan(image: CGImage, context: CardScannerContext, source: ScanInvocationKind,
+              apiService: APIService) async throws -> CardScanResult? {
+        sources.append(source)
+        guides.append(context.guidePhoto?.guide)
+        localOnly = localOnly && context.enginePreference == .localOnly && !context.saveDebugCapture
+        return nil
     }
 }

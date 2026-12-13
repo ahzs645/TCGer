@@ -85,6 +85,22 @@ class ScannerRecordingImagesTests(unittest.TestCase):
                   'sourceCropPixelWidth': 40, 'sourceCropPixelHeight': 30}
         np.testing.assert_array_equal(dc.derive_attempt(bgr, binder, False), bgr)
 
+    def test_expanded_guide_reconstructs_border_from_source_in_both_orientations(self):
+        directory = Path(__file__).resolve().parents[1] / 'mobile-apps/ios/scripts/session-labeling'
+        sys.path.insert(0, str(directory))
+        import derive_crops as dc
+        # Guide [11, 23, 40, 30]. The new crop reaches x=7, y=17.
+        attempt = {'kind': 'expandedGuide', 'quad': [
+            [-0.1, 1.2], [0.7, 1.2], [0.7, -0.2], [-0.1, -0.2],
+        ]}
+        expected = dc.card_cropper_crop(self.pixels[:, :, ::-1], [
+            [0.07, 1 - 17/80], [0.39, 1 - 17/80], [0.39, 1 - 59/80], [0.07, 1 - 59/80],
+        ])
+        for rotated in (False, True):
+            actual = dc.derive_expanded_guide(self.session, self.record, attempt, rotated)
+            np.testing.assert_array_equal(actual, expected[::-1, ::-1] if rotated else expected)
+        self.assertIsNone(dc.derive_expanded_guide(self.session, {}, attempt, False))
+
     def test_label_export_preserves_input_dimensions(self):
         import export_scanner_recording_labels as exporter
         frame = {**self.record, 'index': 0, 'timestampSeconds': 0, 'identified': False,

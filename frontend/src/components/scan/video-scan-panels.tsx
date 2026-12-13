@@ -1,3 +1,4 @@
+// @tcger-feature {"id":"scanner.results.printingMode","platform":"web","status":"partial","limitation":"Video Scan supports Quick Scan and Exact Printing. A searchable printing picker is pending."}
 // @tcger-feature {"id":"scanner.debug.liveConfiguration","platform":"web","status":"implemented"}
 
 

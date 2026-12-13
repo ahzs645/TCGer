@@ -20,6 +20,20 @@ nonisolated struct SupportedCurrency: Codable, Identifiable, Hashable, Sendable 
         case symbol
     }
 
+    static func search(_ query: String, in currencies: [SupportedCurrency]) -> [SupportedCurrency] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return currencies }
+        let matches = currencies.filter {
+            $0.isoCode.localizedStandardContains(term)
+                || $0.name.localizedStandardContains(term)
+                || $0.symbol?.localizedStandardContains(term) == true
+        }
+        // Put an exact code above partial name matches, keeping catalog order otherwise.
+        guard let exact = matches.first(where: { $0.isoCode.caseInsensitiveCompare(term) == .orderedSame })
+        else { return matches }
+        return [exact] + matches.filter { $0.id != exact.id }
+    }
+
     static let fallback: [SupportedCurrency] = [
         SupportedCurrency(isoCode: "USD", name: "United States Dollar", symbol: "$"),
         SupportedCurrency(isoCode: "CAD", name: "Canadian Dollar", symbol: "$"),

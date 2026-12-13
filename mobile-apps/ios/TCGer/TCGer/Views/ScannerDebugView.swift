@@ -184,7 +184,7 @@ final class ScannerDebugViewModel: ObservableObject {
             context: context
         )
         statusMessage = String(
-            format: "Replay complete · %.0f%% top-1 · %.0fms mean",
+            format: "Replay complete · %.0f%% agreement · %.0fms mean",
             report.accuracyRate * 100,
             report.meanLatencyMs
         )
@@ -1146,12 +1146,12 @@ struct ScannerDebugView: View {
         DebugPanel(title: "Replay Report", systemImage: "chart.bar.xaxis") {
             HStack(spacing: 12) {
                 StatItem(
-                    title: "Top 1",
+                    title: "Top 1 agreement",
                     value: String(format: "%.0f%%", report.accuracyRate * 100),
                     color: report.changedFrames == 0 ? .green : .orange
                 )
                 StatItem(
-                    title: "Top 5",
+                    title: "Top 5 agreement",
                     value: String(format: "%.0f%%", report.topFiveRecall * 100),
                     color: .blue
                 )
@@ -1160,6 +1160,19 @@ struct ScannerDebugView: View {
                     value: "\(report.changedFrames)",
                     color: report.changedFrames == 0 ? .green : .orange
                 )
+            }
+
+            Text("Agreement compares results with reviewed labels where available and the previous scanner decision elsewhere.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            let newMatches = report.newMatches
+            if !newMatches.isEmpty {
+                DisclosureGroup("New matches to review (\(newMatches.count))") {
+                    ForEach(newMatches) { match in
+                        LabeledContent(match.imageFile, value: match.currentName ?? match.currentCardID ?? "Unknown")
+                            .font(.caption)
+                    }
+                }
             }
 
             Text(String(

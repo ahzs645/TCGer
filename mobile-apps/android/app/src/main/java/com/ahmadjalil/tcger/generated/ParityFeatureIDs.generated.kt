@@ -50,6 +50,7 @@ object ParityFeatureIDs {
     const val ACTIVITY_BROWSE = "activity.browse"
     const val SCANNER_IDENTIFY = "scanner.identify"
     const val SCANNER_CAPTURE_MANUAL = "scanner.capture.manual"
+    const val SCANNER_CAPTURE_GAME_RETRY = "scanner.capture.gameRetry"
     const val SCANNER_CAPTURE_PHOTO = "scanner.capture.photo"
     const val SCANNER_CAPTURE_BULK_PHOTO = "scanner.capture.bulkPhoto"
     const val SCANNER_CAPTURE_AUTOMATIC = "scanner.capture.automatic"
@@ -74,10 +75,12 @@ object ParityFeatureIDs {
     const val SCANNER_RESULTS_ADD_TO_BINDER = "scanner.results.addToBinder"
     const val SCANNER_RESULTS_CROP_CORRECTION = "scanner.results.cropCorrection"
     const val SCANNER_RESULTS_COLLECTOR_OCR = "scanner.results.collectorOcr"
+    const val SCANNER_RESULTS_PRINTING_MODE = "scanner.results.printingMode"
     const val SCANNER_SHARED_WEB_SESSION = "scanner.sharedWebSession"
     const val SCANNER_BINDER_SAVE_PAGE_PHOTOS = "scanner.binder.savePagePhotos"
     const val SCANNER_DEBUG_SERVER_CAPTURE = "scanner.debug.serverCapture"
     const val SCANNER_DEBUG_DEVELOPER_ACCESS = "scanner.debug.developerAccess"
+    const val SCANNER_DEBUG_SCAN_SOUNDS = "scanner.debug.scanSounds"
     const val SCANNER_DEBUG_TESTING_INPUTS = "scanner.debug.testingInputs"
     const val SCANNER_DEBUG_CAPTURE_BROWSER = "scanner.debug.captureBrowser"
     const val SCANNER_DEBUG_LIVE_PIPELINE = "scanner.debug.livePipeline"
@@ -271,6 +274,7 @@ object ParityFeatureIDs {
         ACTIVITY_BROWSE to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/features/social/ActivityScreen.kt"),
         SCANNER_IDENTIFY to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "Language-aware recognition and granular internal developer diagnostics remain incomplete.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_MANUAL to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
+        SCANNER_CAPTURE_GAME_RETRY to ParityFeatureSupport(ParitySupportStatus.PLANNED, "Switching games requires a new capture. The same-photo game retry is pending.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_PHOTO to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_BULK_PHOTO to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_CAPTURE_AUTOMATIC to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSession.kt"),
@@ -295,10 +299,12 @@ object ParityFeatureIDs {
         SCANNER_RESULTS_ADD_TO_BINDER to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_RESULTS_CROP_CORRECTION to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerGuidedCapture.kt"),
         SCANNER_RESULTS_COLLECTOR_OCR to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "The shared scanner reads the footer with bundled ML Kit and requires confirmation. Physical capture accuracy remains unverified.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/OnDeviceCardTextRecognizer.kt"),
+        SCANNER_RESULTS_PRINTING_MODE to ParityFeatureSupport(ParitySupportStatus.PARTIAL, "The Android scanner supports Quick Scan and Exact Printing. A searchable printing picker is pending.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_SHARED_WEB_SESSION to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerSharedSessionClient.kt"),
         SCANNER_BINDER_SAVE_PAGE_PHOTOS to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/BinderPagePhotoStore.kt"),
         SCANNER_DEBUG_SERVER_CAPTURE to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerControls.kt"),
         SCANNER_DEBUG_DEVELOPER_ACCESS to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDeveloperAccess.kt"),
+        SCANNER_DEBUG_SCAN_SOUNDS to ParityFeatureSupport(ParitySupportStatus.PLANNED, "Developer scan sounds and previews are pending.", null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ScannerScreen.kt"),
         SCANNER_DEBUG_TESTING_INPUTS to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerDemoInputs.kt"),
         SCANNER_DEBUG_CAPTURE_BROWSER to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, listOf("server"), listOf("authenticated-server"), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/ui/screens/ServerDebugCapturesScreen.kt"),
         SCANNER_DEBUG_LIVE_PIPELINE to ParityFeatureSupport(ParitySupportStatus.IMPLEMENTED, null, null, listOf(), "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/ScannerLiveDebug.kt"),
@@ -429,16 +435,21 @@ object ParityControlIDs {
     const val OPTION_SCANNER_MODEL_DINOV2 = "option.scanner.modelDinov2"
     const val OPTION_SCANNER_AUTO_OPEN_RESULTS = "option.scanner.autoOpenResults"
     const val OPTION_SCANNER_PRICE_MODE = "option.scanner.priceMode"
+    const val OPTION_SCANNER_TRAY_LAYOUT = "option.scanner.trayLayout"
     const val INPUT_SCANNER_SHARED_SESSION = "input.scanner.sharedSession"
     const val ACTION_SCANNER_CONNECT_SHARED_SESSION = "action.scanner.connectSharedSession"
     const val ACTION_SCANNER_REVIEW_SESSION = "action.scanner.reviewSession"
+    const val ACTION_SCANNER_LATEST_RESULT = "action.scanner.latestResult"
+    const val ACTION_SCANNER_RECENT_RESULT = "action.scanner.recentResult"
     const val ACTION_SCANNER_CLEAR_SESSION = "action.scanner.clearSession"
     const val ACTION_SCANNER_ADJUST_CROP = "action.scanner.adjustCrop"
+    const val ACTION_SCANNER_CHOOSE_PRINTING = "action.scanner.choosePrinting"
     const val OPTION_SCANNER_SAVE_BINDER_PAGE_PHOTOS = "option.scanner.saveBinderPagePhotos"
     const val OPTION_SCANNER_REPLACE_BINDER_PAGE_PHOTOS = "option.scanner.replaceBinderPagePhotos"
     const val OPTION_SCANNER_SAVE_SERVER_DEBUG_CAPTURE = "option.scanner.saveServerDebugCapture"
     const val ACTION_SCANNER_DEBUG_UNLOCK_DEVELOPER_TOOLS = "action.scannerDebug.unlockDeveloperTools"
     const val OPTION_SCANNER_DEBUG_TESTING_TOOLS = "option.scannerDebug.testingTools"
+    const val OPTION_SCANNER_DEBUG_SCAN_SOUNDS = "option.scannerDebug.scanSounds"
     const val ACTION_SCANNER_DEBUG_DEMO_CARD = "action.scannerDebug.demoCard"
     const val ACTION_SCANNER_DEBUG_DEMO_BINDER_PAGE = "action.scannerDebug.demoBinderPage"
     const val ACTION_SCANNER_DEBUG_RECENT_CAPTURES = "action.scannerDebug.recentCaptures"
@@ -473,6 +484,7 @@ object ParityControlIDs {
     const val OPTION_COLLECTIONS_LAYOUT = "option.collections.layout"
     const val ACTION_COLLECTIONS_NEW_BINDER = "action.collections.newBinder"
     const val OPTION_SETTINGS_SHOW_PRICING = "option.settings.showPricing"
+    const val OPTION_SETTINGS_DISPLAY_CURRENCY = "option.settings.displayCurrency"
     const val OPTION_CARDS_SEARCH_SCOPE = "option.cards.searchScope"
     const val STATUS_CARDS_SEARCH_PRICE_SCRYFALL = "status.cards.searchPrice.scryfall"
     const val STATUS_CARDS_SEARCH_PRICE_TCGCSV = "status.cards.searchPrice.tcgcsv"

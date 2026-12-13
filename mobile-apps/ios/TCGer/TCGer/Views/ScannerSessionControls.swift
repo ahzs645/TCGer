@@ -13,8 +13,7 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
     let scopeTitle: String?
     let onDismiss: (() -> Void)?
     var dismissIcon: String = "xmark"
-    @Binding var triggerMode: ScannerTriggerMode
-    @Binding var selectedEngine: ScanEnginePreference
+    @ObservedObject var scanner: CardScannerViewModel
     @Binding var automaticallyShowResults: Bool
     @Binding var priceModeEnabled: Bool
     @Binding var savesBinderPageImages: Bool
@@ -34,7 +33,6 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
     let demoTitle: String
     let onRunDemo: () -> Void
     @ViewBuilder let leadingContent: () -> LeadingContent
-    @State private var showingOptions = false
 
     var body: some View {
         if #available(iOS 26.0, *) {
@@ -70,15 +68,14 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
             Spacer()
 
             Button {
-                showingOptions = true
+                scanner.showingScannerOptions = true
             } label: {
                 scannerOptionsLabel
             }
-            .popover(isPresented: $showingOptions, arrowEdge: .top) {
+            .popover(isPresented: $scanner.showingScannerOptions, arrowEdge: .top) {
                 ScannerOptionsPopover(
                     cameraController: cameraController,
-                    triggerMode: $triggerMode,
-                    selectedEngine: $selectedEngine,
+                    scanner: scanner,
                     automaticallyShowResults: $automaticallyShowResults,
                     priceModeEnabled: $priceModeEnabled,
                     savesBinderPageImages: $savesBinderPageImages,
@@ -102,11 +99,12 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
             }
             .foregroundStyle(.primary)
             .accessibilityLabel("Scanner options")
+            .accessibilityIdentifier(ParityControlID.actionScannerOptions)
             .accessibilityValue(
                 (showsBinderOptions
                     ? "Binder scan, automatic results "
-                    : "\(triggerMode.displayName), automatic results ")
-                    + (automaticallyShowResults ? "on" : "off")
+                    : "\(scanner.triggerMode.displayName), automatic results ")
+                    + (automaticallyShowResults && scanner.triggerMode == .manual ? "on" : "off")
                     + ", price mode \(priceModeEnabled ? "on" : "off")"
                     + (showsBinderOptions
                         ? ", save binder page photos \(savesBinderPageImages ? "on" : "off")"
@@ -183,8 +181,8 @@ private struct ScannerOptionsPopover: View {
     @Environment(\.dismiss) private var dismiss
 
     @ObservedObject var cameraController: CardScannerCameraController
-    @Binding var triggerMode: ScannerTriggerMode
-    @Binding var selectedEngine: ScanEnginePreference
+    @ObservedObject var scanner: CardScannerViewModel
+    @State private var showingRecentCaptures = false
     @Binding var automaticallyShowResults: Bool
     @Binding var priceModeEnabled: Bool
     @Binding var savesBinderPageImages: Bool
@@ -204,38 +202,9 @@ private struct ScannerOptionsPopover: View {
     let demoTitle: String
     let onRunDemo: () -> Void
 
-    // Speed options, read by the scan pipeline at call time via
-    // `ScannerPerfOptions`; @AppStorage writes the same UserDefaults keys.
-    // Defaults here mirror ScannerPerfOptions' own defaults so the toggles
-    // show the effective state before a user ever touches them. The section
-    // only renders with Scanner Debug enabled — regular users get the
-    // validated defaults with no dials.
-    @AppStorage(ScannerDevModeStore.enabledDefaultsKey)
-    private var devModeEnabled = false
-    @AppStorage(ScannerPerfOptions.vectorizedANNDefaultsKey)
-    private var vectorizedANNEnabled = true
-    @AppStorage(ScannerPerfOptions.allowedIndexCacheDefaultsKey)
-    private var allowedIndexCacheEnabled = true
-    @AppStorage(ScannerPerfOptions.stagedHypothesesDefaultsKey)
-    private var stagedHypothesesEnabled = true
-    @AppStorage(ScannerPerfOptions.batchedOrientationDefaultsKey)
-    private var batchedOrientationEnabled = false
-    @AppStorage(ScannerPerfOptions.warmStartDefaultsKey)
-    private var warmStartEnabled = true
-    @AppStorage(ScannerPerfOptions.concurrentOrientationsDefaultsKey)
-    private var concurrentOrientationsEnabled = true
-    @AppStorage(ScannerPerfOptions.fastCaptureDefaultsKey)
-    private var fastCaptureEnabled = true
-    @AppStorage(ScannerEncoderVariant.defaultsKey)
-    private var encoderVariantRaw = ScannerEncoderVariant.arcface.rawValue
-    @AppStorage(ScannerPerfOptions.fastFooterOCRDefaultsKey)
-    private var fastFooterOCREnabled = true
-    @AppStorage(ScannerPerfOptions.leanOCRStripsDefaultsKey)
-    private var leanOCRStripsEnabled = true
-    @AppStorage(ScannerPerfOptions.footerFirstOCRDefaultsKey)
-    private var footerFirstOCREnabled = true
     @AppStorage(ScannerPerfOptions.ocrEnabledDefaultsKey)
     private var ocrEnabled = true
+    @AppStorage(ScannerTrayLayout.defaultsKey) private var trayLayout: ScannerTrayLayout = .recent
 
     var body: some View {
         NavigationStack {
@@ -245,13 +214,17 @@ private struct ScannerOptionsPopover: View {
                         ScannerDefaultsView(
                             assumedLanguage: $assumedLanguage,
                             printingMode: $printingMode,
-                            selectedEngine: $selectedEngine,
+                            selectedEngine: $scanner.selectedEngine,
                             availableScanEngines: availableScanEngines,
                             showsRecognitionEngine: showsTestInputs,
                             isProcessing: isProcessing
                         )
                     } label: {
-                        Label("Defaults", systemImage: "character.book.closed")
+                        LabeledContent {
+                            Text(printingMode.displayName)
+                        } label: {
+                            Label("Defaults", systemImage: "character.book.closed")
+                        }
                     }
 
                     NavigationLink {
@@ -298,8 +271,8 @@ private struct ScannerOptionsPopover: View {
                 }
 
                 if !showsBinderOptions {
-                    Section("Single-card scan") {
-                        Picker("Capture", selection: $triggerMode) {
+                    Section {
+                        Picker("Capture", selection: $scanner.triggerMode) {
                             ForEach(ScannerTriggerMode.allCases) { mode in
                                 Text(mode.displayName).tag(mode)
                             }
@@ -307,6 +280,10 @@ private struct ScannerOptionsPopover: View {
                         .pickerStyle(.inline)
                         .labelsHidden()
                         .disabled(isProcessing)
+                    } header: {
+                        Text("Single-card scan")
+                    } footer: {
+                        Text("Continuous keeps the camera open. Swap in a different card after each match. For another copy of the same card, clear the frame briefly or tap Next.")
                     }
                 }
 
@@ -328,27 +305,26 @@ private struct ScannerOptionsPopover: View {
                     .disabled(isProcessing)
                 }
 
-                if showsTestInputs {
-                    Section("Testing") {
-                        Button {
-                            dismiss()
-                            onRunDemo()
-                        } label: {
-                            Label(demoTitle, systemImage: "testtube.2")
-                        }
-                        .disabled(isProcessing)
-                    }
-                }
-
                 if !showsBinderOptions {
                     Section {
-                        Toggle(isOn: $automaticallyShowResults) {
-                            Label(
-                                "Open Results Automatically",
-                                systemImage: "rectangle.portrait.and.arrow.forward"
-                            )
+                        if scanner.triggerMode == .manual {
+                            Toggle(isOn: $automaticallyShowResults) {
+                                Label(
+                                    "Open Results Automatically",
+                                    systemImage: "rectangle.portrait.and.arrow.forward"
+                                )
+                            }
+                            .disabled(isProcessing)
                         }
-                        .disabled(isProcessing)
+
+                        Picker(selection: $trayLayout) {
+                            Text("Recent Cards").tag(ScannerTrayLayout.recent)
+                            Text("Latest Card").tag(ScannerTrayLayout.latest)
+                        } label: {
+                            Label("Scan Tray", systemImage: "rectangle.stack")
+                        }
+                        .pickerStyle(.menu)
+                        .accessibilityIdentifier(ParityControlID.optionScannerTrayLayout)
 
                         Toggle(isOn: $priceModeEnabled) {
                             Label("Price Mode", systemImage: "dollarsign.circle")
@@ -363,6 +339,24 @@ private struct ScannerOptionsPopover: View {
                     } footer: {
                         if let priceModeAvailabilityMessage, !priceModeAvailable {
                             Text(priceModeAvailabilityMessage)
+                        }
+                    }
+                }
+
+                if scanner.serverOutlinesAvailableForSession {
+                    Section {
+                        Picker("Card outlines", selection: $scanner.outlineMode) {
+                            ForEach(ScannerOutlineMode.allCases) { mode in
+                                Text(mode.displayName).tag(mode)
+                            }
+                        }
+                        .disabled(isProcessing)
+                    } footer: {
+                        Text(scanner.outlineMode == .serverPrecision
+                            ? "Captured photos go to your server for precise outlines. Live preview stays on this device."
+                            : "Card outlines stay on this device.")
+                        if let status = scanner.outlineStatus {
+                            Text(status)
                         }
                     }
                 }
@@ -397,56 +391,30 @@ private struct ScannerOptionsPopover: View {
                     }
                 }
 
-                if devModeEnabled {
-                    Section {
-                        Picker(selection: $encoderVariantRaw) {
-                            ForEach(ScannerEncoderVariant.allCases) { variant in
-                                Text(variant.displayName).tag(variant.rawValue)
-                            }
+                if showsTestInputs {
+                    Section("Developer Tools") {
+                        Button {
+                            dismiss()
+                            onRunDemo()
                         } label: {
-                            Label("Recognition Model", systemImage: "brain")
+                            Label(demoTitle, systemImage: "testtube.2")
                         }
-                    } header: {
-                        Text("Encoder")
-                    } footer: {
-                        Text("Switches the embedding model, its index, and its calibrated thresholds together. Applies the next time the scanner opens.")
-                    }
+                        .disabled(isProcessing)
 
-                    Section {
-                        Toggle(isOn: $vectorizedANNEnabled) {
-                            Label("Fast Index Search", systemImage: "bolt")
+                        if sharedSessionUnavailableMessage == nil {
+                            Toggle("Save Debug Capture", isOn: $scanner.saveDebugCapture)
+                                .accessibilityIdentifier(ParityControlID.optionScannerSaveServerDebugCapture)
+                                .disabled(isProcessing)
+                            if scanner.saveDebugCapture {
+                                Text("Uploads the photo, crops and diagnostic details to your server.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                TextField("Optional capture notes", text: $scanner.captureNotes, axis: .vertical)
+                                    .disabled(isProcessing)
+                            }
+                            Button("Recent Debug Captures") { showingRecentCaptures = true }
+                                .accessibilityIdentifier(ParityControlID.actionScannerDebugRecentCaptures)
                         }
-                        Toggle(isOn: $stagedHypothesesEnabled) {
-                            Label("Staged Crop Retries", systemImage: "square.stack.3d.up")
-                        }
-                        Toggle(isOn: $allowedIndexCacheEnabled) {
-                            Label("Cache Search Scope", systemImage: "internaldrive")
-                        }
-                        Toggle(isOn: $concurrentOrientationsEnabled) {
-                            Label("Parallel Orientation Check", systemImage: "arrow.triangle.branch")
-                        }
-                        Toggle(isOn: $batchedOrientationEnabled) {
-                            Label("Batched Orientation Check", systemImage: "rotate.right")
-                        }
-                        Toggle(isOn: $warmStartEnabled) {
-                            Label("Preload Scanner Models", systemImage: "bolt.badge.clock")
-                        }
-                        Toggle(isOn: $fastCaptureEnabled) {
-                            Label("Fast Shutter Capture", systemImage: "camera.badge.clock")
-                        }
-                        Toggle(isOn: $fastFooterOCREnabled) {
-                            Label("Fast Footer OCR", systemImage: "number.square")
-                        }
-                        Toggle(isOn: $leanOCRStripsEnabled) {
-                            Label("Lean OCR Strips", systemImage: "textformat.size.smaller")
-                        }
-                        Toggle(isOn: $footerFirstOCREnabled) {
-                            Label("Footer-First OCR", systemImage: "arrow.up.doc")
-                        }
-                    } header: {
-                        Text("Speed")
-                    } footer: {
-                        Text("Validated speedups are on by default; these dev-mode switches exist for A/B sessions. Changes apply to the next scan (model preloading takes effect the next time the scanner opens).")
                     }
                 }
             }
@@ -459,6 +427,92 @@ private struct ScannerOptionsPopover: View {
             }
         }
         .frame(idealWidth: 360, idealHeight: 560)
+        .sheet(isPresented: $showingRecentCaptures) {
+            RecentDebugCapturesSheet(color: .accentColor)
+        }
+    }
+}
+
+struct ScannerPerformanceSettings: View {
+    @AppStorage(ScannerPerfOptions.vectorizedANNDefaultsKey)
+    private var vectorizedANNEnabled = true
+    @AppStorage(ScannerPerfOptions.allowedIndexCacheDefaultsKey)
+    private var allowedIndexCacheEnabled = true
+    @AppStorage(ScannerPerfOptions.stagedHypothesesDefaultsKey)
+    private var stagedHypothesesEnabled = true
+    @AppStorage(ScannerPerfOptions.batchedOrientationDefaultsKey)
+    private var batchedOrientationEnabled = false
+    @AppStorage(ScannerPerfOptions.warmStartDefaultsKey)
+    private var warmStartEnabled = true
+    @AppStorage(ScannerPerfOptions.concurrentOrientationsDefaultsKey)
+    private var concurrentOrientationsEnabled = true
+    @AppStorage(ScannerPerfOptions.fastCaptureDefaultsKey)
+    private var fastCaptureEnabled = true
+    @AppStorage(ScannerEncoderVariant.defaultsKey)
+    private var encoderVariantRaw = ScannerEncoderVariant.arcface.rawValue
+    @AppStorage(ScannerPerfOptions.fastFooterOCRDefaultsKey)
+    private var fastFooterOCREnabled = true
+    @AppStorage(ScannerPerfOptions.leanOCRStripsDefaultsKey)
+    private var leanOCRStripsEnabled = true
+    @AppStorage(ScannerPerfOptions.footerFirstOCRDefaultsKey)
+    private var footerFirstOCREnabled = true
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(selection: $encoderVariantRaw) {
+                    ForEach(ScannerEncoderVariant.allCases) { variant in
+                        Text(variant.displayName).tag(variant.rawValue)
+                    }
+                } label: {
+                    Label("Recognition Model", systemImage: "brain")
+                }
+            } header: {
+                Text("Encoder")
+            } footer: {
+                Text("Switches the embedding model, its index, and its calibrated thresholds together. Applies the next time the scanner opens.")
+            }
+
+            Section {
+                Toggle(isOn: $vectorizedANNEnabled) {
+                    Label("Fast Index Search", systemImage: "bolt")
+                }
+                Toggle(isOn: $stagedHypothesesEnabled) {
+                    Label("Staged Crop Retries", systemImage: "square.stack.3d.up")
+                }
+                Toggle(isOn: $allowedIndexCacheEnabled) {
+                    Label("Cache Search Scope", systemImage: "internaldrive")
+                }
+                Toggle(isOn: $concurrentOrientationsEnabled) {
+                    Label("Parallel Orientation Check", systemImage: "arrow.triangle.branch")
+                }
+                Toggle(isOn: $batchedOrientationEnabled) {
+                    Label("Batched Orientation Check", systemImage: "rotate.right")
+                }
+                Toggle(isOn: $warmStartEnabled) {
+                    Label("Preload Scanner Models", systemImage: "bolt.badge.clock")
+                }
+                Toggle(isOn: $fastCaptureEnabled) {
+                    Label("Fast Shutter Capture", systemImage: "camera.badge.clock")
+                }
+                Toggle(isOn: $fastFooterOCREnabled) {
+                    Label("Fast Footer OCR", systemImage: "number.square")
+                }
+                Toggle(isOn: $leanOCRStripsEnabled) {
+                    Label("Lean OCR Strips", systemImage: "textformat.size.smaller")
+                }
+                Toggle(isOn: $footerFirstOCREnabled) {
+                    Label("Footer-First OCR", systemImage: "arrow.up.doc")
+                }
+            } header: {
+                Text("Speed")
+            } footer: {
+                Text("Compare scanner performance with individual optimizations on or off. Changes apply to the next scan. Reopen the scanner to change preloading.")
+            }
+        }
+        .navigationTitle("Scanner Performance")
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 }
 
@@ -563,6 +617,49 @@ private struct SharedWebSessionSettingsView: View {
     }
 }
 
+extension CardScanCandidate {
+    var printingLabel: String {
+        let identity = details.identity
+        let set = identity.setCode?.uppercased() ?? identity.setName ?? identity.game.displayName
+        guard let number = identity.collectorNumber ?? details.sourceCard?.collectorNumber,
+              !number.isEmpty else { return set }
+        return "\(set) · #\(number)"
+    }
+
+    func matchesPrintingSearch(_ query: String) -> Bool {
+        let identity = details.identity
+        let searchable = [printingLabel, identity.setName, identity.releaseDate]
+            .compactMap { $0 }.joined(separator: " ")
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy {
+            searchable.localizedStandardContains(String($0))
+        }
+    }
+
+    var scoreLabel: String {
+        if originatingStrategy == .manual { return "Manual match" }
+        return confidence.score.formatted(.percent.precision(.fractionLength(0))) + " match"
+    }
+}
+
+nonisolated enum ScannerTrayLayout: String {
+    case recent, latest
+
+    static let defaultsKey = "scanner.sessionTray.layout"
+    static let spacing: CGFloat = 6
+
+    func showsList(count: Int) -> Bool {
+        self == .recent && count > 1
+    }
+
+    // Fit whole cards between the leading edge and the pinned Review button.
+    // Large text or a narrow phone can reduce the strip to one card per swipe.
+    static func tileWidth(available: CGFloat, minimum: CGFloat, count: Int) -> CGFloat {
+        let slots = floor((available + spacing) / (minimum + spacing))
+        let visible = max(1, min(CGFloat(count), slots))
+        return max(0, (available - (visible - 1) * spacing) / visible)
+    }
+}
+
 struct ScannerSessionTray: View {
     let results: [CardScanResult]
     let pendingCardName: String?
@@ -573,204 +670,236 @@ struct ScannerSessionTray: View {
     let priceQuotes: [CardScanResult.ID: ScannerPriceQuote]
     let totalPriceText: String?
     let isLoadingPrices: Bool
+    let guidance: String?
     let onReview: () -> Void
     let onSelect: (CardScanResult) -> Void
     let onRemove: (CardScanResult.ID) -> Void
-    let onClear: () -> Void
+
+    @AppStorage(ScannerTrayLayout.defaultsKey) private var trayLayout: ScannerTrayLayout = .recent
+    @ScaledMetric(relativeTo: .caption) private var minimumTileWidth: CGFloat = 106
+    @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 42
+    @ScaledMetric(relativeTo: .caption) private var detailHeight: CGFloat = 17
 
     var body: some View {
-        adaptiveTray
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Scan session with \(results.count) cards")
-    }
-
-    @ViewBuilder
-    private var adaptiveTray: some View {
-        if #available(iOS 26.0, *) {
-            trayContent
-                .glassEffect(.regular, in: .capsule)
-        } else {
-            trayContent
-                .background(.ultraThinMaterial, in: Capsule())
-        }
-    }
-
-    private var trayContent: some View {
-        HStack(spacing: 10) {
-            Button(action: onReview) {
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Label("\(results.count)", systemImage: "rectangle.stack.fill")
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                    }
-                    if showsPrices {
-                        Text(totalPriceText ?? (isLoadingPrices ? "Pricing…" : "No prices"))
-                            .font(.caption2.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .monospacedDigit()
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .frame(height: showsPrices ? 48 : 42)
-                .background(color, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(results.isEmpty)
-            .accessibilityLabel("Review \(results.count) scanned cards")
-            .accessibilityHint("Select cards, correct matches, or add them to a binder")
-
-            if let pendingCardName, pendingCount > 0 {
+        HStack(spacing: 12) {
+            if trayLayout.showsList(count: results.count) {
+                recentCards
+            } else if let result = results.last {
+                latestCard(result)
+            } else if let pendingCardName, pendingCount > 0 {
                 VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 6) {
-                        Text("Hold steady")
-                            .font(.caption.weight(.semibold))
+                    HStack {
                         Text(pendingCardName)
-                            .font(.caption)
+                            .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text("\(pendingCount)/\(pendingRequired)")
-                            .font(.caption.monospacedDigit())
+                        Spacer(minLength: 0)
+                        Text("Hold steady")
+                            .font(.caption)
                     }
                     ProgressView(value: Double(pendingCount), total: Double(max(pendingRequired, 1)))
                         .tint(color)
                 }
-                .foregroundStyle(.white.opacity(0.9))
                 .accessibilityElement(children: .combine)
-            } else {
-                resultsScroller
+            } else if let guidance {
+                Label(guidance, systemImage: "viewfinder")
+                    .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
 
             if !results.isEmpty {
-                Button(action: onClear) {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .frame(width: 32, height: 32)
-                        .background(Color.white.opacity(0.14), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.white)
-                .accessibilityLabel("Clear scan session")
-                .accessibilityHint("Removes every card from this scan session")
+                Divider().frame(height: 34)
+                reviewButton
             }
         }
-        .frame(height: showsPrices ? 64 : 58)
-        .padding(.horizontal, 8)
+        // Reserve the same height for ready, confirming and captured states.
+        // The camera crop follows this tray, so a height jump would move the guide.
+        .frame(minHeight: cardHeight + (guidance == nil ? 0 : detailHeight))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .accessibilityElement(children: .contain)
+    }
+
+    private var reviewButton: some View {
+        Button(action: onReview) {
+            VStack(spacing: 2) {
+                HStack(spacing: 5) {
+                    Label("\(results.count)", systemImage: "rectangle.stack.fill")
+                        .font(.subheadline.bold())
+                    Image(systemName: "chevron.right").font(.caption2.bold())
+                }
+                Text(showsPrices ? totalPriceText ?? (isLoadingPrices ? "Pricing…" : "No prices") : "Review")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .monospacedDigit()
+            .frame(minWidth: 50, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .layoutPriority(1)
+        .accessibilityLabel("Review \(results.count) scanned cards")
+        .accessibilityValue(showsPrices ? totalPriceText ?? "" : "")
+        .accessibilityHint("Correct matches, add to a binder or clear this session")
+        .accessibilityIdentifier(ParityControlID.actionScannerReviewSession)
+    }
+
+    private var cardHeight: CGFloat {
+        max(44, rowHeight + (showsPrices ? detailHeight : 0))
+    }
+
+    private var recentCards: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: ScannerTrayLayout.spacing) {
+                        ForEach(results.reversed()) { result in
+                            recentCard(result)
+                                .containerRelativeFrame(.horizontal) { available, _ in
+                                    ScannerTrayLayout.tileWidth(
+                                        available: available, minimum: minimumTileWidth, count: results.count
+                                    )
+                                }
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .frame(height: cardHeight)
+                .onChange(of: results.last?.id) { _, newest in
+                    // Follow new captures, including another copy of the same
+                    // printing. Price and recognition updates leave browsing alone.
+                    if let newest { proxy.scrollTo(newest, anchor: .leading) }
+                }
+            }
+            if guidance != nil {
+                guidanceLine.frame(height: detailHeight)
+            }
+        }
+    }
+
+    private func recentCard(_ result: CardScanResult) -> some View {
+        let candidate = result.primary
+        let identity = candidate.details.identity
+        let code = identity.setCode?.uppercased() ?? identity.game.displayName
+        let score = candidate.confidence.score.formatted(.percent.precision(.fractionLength(0)))
+        let subtitle = result.printingStatus ?? (candidate.originatingStrategy == .manual
+            ? candidate.printingLabel : "\(code) · \(score)")
+        return resultButton(result) {
+            HStack(spacing: 6) {
+                Image(uiImage: UIImage(cgImage: result.capturedImage))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 26, height: 37)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(identity.name)
+                        .font(.caption.weight(.semibold))
+                    Text(subtitle)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .minimumScaleFactor(0.8)
+                    if showsPrices {
+                        Text(priceText(for: result))
+                            .font(.caption2.weight(.medium).monospacedDigit())
+                    }
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 5)
+            .frame(height: cardHeight)
+            .background(.quaternary, in: .rect(cornerRadius: 10))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(identity.name), \(candidate.printingLabel), \(result.printingStatus ?? candidate.scoreLabel)")
+        .accessibilityValue(showsPrices ? priceText(for: result) : "")
+        .accessibilityHint("Open scan details. Swipe horizontally to browse recent cards.")
+        .accessibilityIdentifier(result.id == results.last?.id
+            ? ParityControlID.actionScannerLatestResult : ParityControlID.actionScannerRecentResult)
     }
 
     @ViewBuilder
-    private var resultsScroller: some View {
-        if #available(iOS 26.0, *) {
-            resultsScrollView
-                .scrollEdgeEffectStyle(.soft, for: .horizontal)
-        } else {
-            resultsScrollView
-                .mask(legacyHorizontalEdgeMask)
+    private var guidanceLine: some View {
+        if let pendingCardName, pendingCount > 0 {
+            Text("Checking \(pendingCardName) · \(pendingCount)/\(pendingRequired)")
+                .font(.caption2.weight(.medium))
+                .lineLimit(1)
+        } else if let guidance {
+            Text(guidance)
+                .font(.caption2.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
     }
 
-    private var resultsScrollView: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 8) {
-                ForEach(Array(results.reversed())) { result in
-                    ScannerSessionCard(
-                        result: result,
-                        color: color,
-                        showsPrice: showsPrices,
-                        priceQuote: priceQuotes[result.id],
-                        isLoadingPrice: isLoadingPrices,
-                        onSelect: { onSelect(result) },
-                        onRemove: { onRemove(result.id) }
-                    )
-                }
-            }
-        }
+    private func priceText(for result: CardScanResult) -> String {
+        priceQuotes[result.id].map { $0.price.priceText(currency: $0.currency) }
+            ?? (isLoadingPrices ? "Pricing…" : "No price")
     }
 
-    private var legacyHorizontalEdgeMask: some View {
-        LinearGradient(
-            stops: [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: 0.06),
-                .init(color: .black, location: 0.94),
-                .init(color: .clear, location: 1),
-            ],
-            startPoint: .leading,
-            endPoint: .trailing
-        )
-    }
-}
-
-private struct ScannerSessionCard: View {
-    let result: CardScanResult
-    let color: Color
-    let showsPrice: Bool
-    let priceQuote: ScannerPriceQuote?
-    let isLoadingPrice: Bool
-    let onSelect: () -> Void
-    let onRemove: () -> Void
-
-    var body: some View {
-        Button(action: onSelect) {
-            HStack(spacing: 9) {
-                Image(uiImage: UIImage(cgImage: result.capturedImage))
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 28, height: 40)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(result.primary.details.identity.name)
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-
-                    HStack(spacing: 5) {
-                        Text(result.primary.details.identity.setCode ?? result.mode.displayName)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        Spacer(minLength: 2)
-                        if showsPrice {
-                            Text(priceText)
-                                .monospacedDigit()
-                                .foregroundStyle(priceQuote == nil ? Color.secondary : color)
+    private func resultButton<Content: View>(
+        _ result: CardScanResult, @ViewBuilder label: () -> Content
+    ) -> some View {
+        Button { onSelect(result) } label: { label() }
+            .buttonStyle(.plain)
+            .contextMenu {
+                if results.count > 1 {
+                    Button {
+                        trayLayout = trayLayout == .recent ? .latest : .recent
+                    } label: {
+                        if trayLayout == .recent {
+                            Label("Show Latest Card", systemImage: "rectangle")
                         } else {
-                            Text(result.primary.confidence.score, format: .percent.precision(.fractionLength(0)))
-                                .monospacedDigit()
-                                .foregroundStyle(color)
+                            Label("Show Recent Cards", systemImage: "rectangle.stack")
                         }
                     }
-                    .font(.caption2)
-                    if showsPrice, let source = priceQuote?.source {
-                        Text(source).font(.system(size: 8)).foregroundStyle(.secondary).lineLimit(3)
-                    }
                 }
-                .frame(width: 94, alignment: .leading)
+                Button(role: .destructive) { onRemove(result.id) } label: {
+                    Label("Remove from Session", systemImage: "trash")
+                }
             }
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button(role: .destructive, action: onRemove) {
-                Label("Remove from Session", systemImage: "trash")
-            }
-        }
-        .accessibilityLabel(
-            "\(result.primary.details.identity.name), " +
-            "\(Int(result.primary.confidence.score * 100)) percent match" +
-            (showsPrice ? ", \(priceText)" : "")
-        )
-        .accessibilityHint("Shows scan details")
     }
 
-    private var priceText: String {
-        if let priceQuote {
-            return priceQuote.price.priceText(currency: priceQuote.currency)
+    private func latestCard(_ result: CardScanResult) -> some View {
+        let candidate = result.primary
+        let quote = priceQuotes[result.id]
+        return resultButton(result) {
+            HStack(spacing: 10) {
+                Image(uiImage: UIImage(cgImage: result.capturedImage))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 32, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(candidate.details.identity.name)
+                        .font(.subheadline.weight(.semibold))
+                    HStack(spacing: 5) {
+                        Text(candidate.printingLabel)
+                        Text("·")
+                        Text(result.printingStatus ?? candidate.scoreLabel)
+                            .monospacedDigit()
+                            .layoutPriority(1)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    if showsPrices {
+                        Text([priceText(for: result), quote?.source].compactMap { $0 }.joined(separator: " · "))
+                            .monospacedDigit()
+                            .font(.caption)
+                    }
+                    guidanceLine
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .contentShape(Rectangle())
         }
-        return isLoadingPrice ? "Pricing…" : "—"
+        .accessibilityHint("Review the latest scan")
+        .accessibilityIdentifier(ParityControlID.actionScannerLatestResult)
     }
 }

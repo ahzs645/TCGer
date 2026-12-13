@@ -3,6 +3,25 @@ import XCTest
 @testable import TCGer
 
 final class CurrencyConversionTests: XCTestCase {
+    func testSearchByCodeNameSymbolAndWhitespace() {
+        let currencies = SupportedCurrency.fallback
+        XCTAssertEqual(SupportedCurrency.search("  cAd ", in: currencies).map(\.isoCode), ["CAD"])
+        XCTAssertEqual(SupportedCurrency.search("pouNd", in: currencies).map(\.isoCode), ["GBP"])
+        XCTAssertEqual(SupportedCurrency.search("¥", in: currencies).map(\.isoCode), ["JPY"])
+        XCTAssertEqual(SupportedCurrency.search("$", in: currencies).map(\.isoCode), ["USD", "CAD", "AUD"])
+        XCTAssertEqual(SupportedCurrency.search(" \n", in: currencies), currencies)
+        XCTAssertTrue(SupportedCurrency.search("unknown", in: currencies).isEmpty)
+    }
+
+    func testExactCurrencyCodePrecedesNameMatchAndSearchIgnoresAccents() {
+        let currencies = [
+            SupportedCurrency(isoCode: "XOF", name: "Franc CFA (Bénin)", symbol: nil),
+            SupportedCurrency(isoCode: "CFA", name: "Example", symbol: nil)
+        ]
+        XCTAssertEqual(SupportedCurrency.search("cfa", in: currencies).map(\.isoCode), ["CFA", "XOF"])
+        XCTAssertEqual(SupportedCurrency.search("benin", in: currencies).map(\.isoCode), ["XOF"])
+    }
+
     override func tearDown() {
         CurrencyURLProtocolStub.handler = nil
         CurrencyDisplayState.shared.configure(currencyCode: "USD", rate: nil)

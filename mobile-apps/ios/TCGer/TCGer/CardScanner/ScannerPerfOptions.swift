@@ -25,8 +25,7 @@ import Foundation
 /// 1. Environment variables (`SCANNER_PERF_*` = "1"/"true"/"0"/"false") so
 ///    xcodebuild test runs can drive a configuration via `TEST_RUNNER_`
 ///    passthrough without touching persisted state.
-/// 2. `UserDefaults` keys, surfaced as toggles in the Scanner Options
-///    popover's Speed section (visible only with Scanner Debug enabled).
+/// 2. UserDefaults keys in Settings → Developer Tools → Scanner Performance.
 ///
 /// The flags are read at call time on purpose: a benchmark can flip one
 /// between passes over the same warm coordinator and isolate that flag's

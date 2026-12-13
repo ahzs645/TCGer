@@ -37,7 +37,7 @@ enum ScannerTriggerMode: String, CaseIterable, Identifiable, Sendable {
 
     var displayName: String {
         switch self {
-        case .automatic: return "Auto-scan"
+        case .automatic: return "Continuous"
         case .manual: return "Tap Shutter"
         }
     }

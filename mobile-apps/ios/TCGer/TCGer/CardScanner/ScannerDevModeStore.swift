@@ -78,8 +78,8 @@ actor ScannerDevModeStore {
         UserDefaults.standard.set(enabled, forKey: enabledDefaultsKey)
     }
 
-    /// Manual corner adjustment is a developer-only rescue tool. Keep it off
-    /// for normal scanning unless a tester explicitly enables it.
+    /// Automatically launch the editor and retain sources for review during
+    /// testing. Normal shutter misses can still open it explicitly.
     nonisolated static var isCropRescueEnabled: Bool {
         UserDefaults.standard.bool(forKey: cropRescueEnabledDefaultsKey)
     }

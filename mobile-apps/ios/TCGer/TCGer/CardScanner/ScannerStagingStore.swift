@@ -21,6 +21,7 @@ import UniformTypeIdentifiers
 ///   every previously staged tray fail to decode wholesale.
 actor ScannerStagingStore {
     static let shared = ScannerStagingStore()
+    static let maxStagedScans = 100
 
     struct StagedCandidateRecord: Codable {
         let id: UUID
@@ -29,6 +30,7 @@ actor ScannerStagingStore {
         let game: String
         let setCode: String?
         let setName: String?
+        let collectorNumber: String?
         let recognitionFamilyID: String?
         let exactPrintingID: String?
         let releaseDate: String?
@@ -68,8 +70,6 @@ actor ScannerStagingStore {
     }
 
     private enum Limits {
-        /// Matches the in-memory session cap; oldest scans are dropped first.
-        static let maxStagedScans = 100
         static let jpegQuality: Double = 0.8
     }
 
@@ -118,7 +118,7 @@ actor ScannerStagingStore {
         guard write(image: result.capturedImage, to: directory.appendingPathComponent(imageFile))
         else { return }
         records.append(Self.record(from: result, imageFile: imageFile))
-        while records.count > Limits.maxStagedScans {
+        while records.count > Self.maxStagedScans {
             deleteImage(named: records.removeFirst().imageFile)
         }
         persist(records)
@@ -204,6 +204,7 @@ actor ScannerStagingStore {
             game: candidate.details.identity.game.rawValue,
             setCode: candidate.details.identity.setCode,
             setName: candidate.details.identity.setName,
+            collectorNumber: candidate.details.identity.collectorNumber,
             recognitionFamilyID: candidate.details.identity.recognitionFamilyID,
             exactPrintingID: candidate.details.identity.exactPrintingID,
             releaseDate: candidate.details.identity.releaseDate,
@@ -228,6 +229,7 @@ actor ScannerStagingStore {
                     game: TCGGame(rawValue: record.game) ?? .all,
                     setCode: record.setCode,
                     setName: record.setName,
+                    collectorNumber: record.collectorNumber,
                     recognitionFamilyID: record.recognitionFamilyID,
                     exactPrintingID: record.exactPrintingID,
                     releaseDate: record.releaseDate

@@ -195,9 +195,12 @@ final class CardScannerCoordinator: @unchecked Sendable {
         for strategy in eligibleStrategies {
             let start = Date()
             do {
+                // The margin outside the guide is local detector input only.
+                var strategyContext = context
+                if strategy.kind != .mlDetector { strategyContext.guidePhoto = nil }
                 if var result = try await strategy.scan(
                     image: image,
-                    context: context,
+                    context: strategyContext,
                     source: source,
                     apiService: apiService
                 ) {

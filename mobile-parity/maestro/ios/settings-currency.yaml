@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+name: "[settings.browse] iOS currency search and selection"
+tags: [ios, settings]
+properties:
+  featureId: "settings.browse"
+---
+- launchApp:
+    clearState: true
+    arguments:
+      tcgerParityTest: "true"
+- tapOn:
+    id: "nav.settings"
+- scrollUntilVisible:
+    element:
+      id: "option.settings.displayCurrency"
+- tapOn:
+    id: "option.settings.displayCurrency"
+- assertVisible: "Name, code or symbol"
+- tapOn: "Name, code or symbol"
+- inputText: "canadian"
+- assertVisible:
+    id: "displayCurrency.CAD"
+- assertNotVisible:
+    id: "displayCurrency.USD"
+- tapOn:
+    id: "displayCurrency.CAD"
+- assertVisible: "Current Display"
+- assertVisible: ".*CAD.*"
+- tapOn: "Name, code or symbol"
+- inputText: "usd"
+- tapOn:
+    id: "displayCurrency.USD"
+- assertVisible: "Market values are stored in USD, so no conversion is needed."

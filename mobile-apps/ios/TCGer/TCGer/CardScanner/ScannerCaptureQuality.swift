@@ -88,18 +88,40 @@ nonisolated struct ScannerCaptureQualityReport: Codable, Equatable, Sendable {
     }
     var allPass: Bool { focusPass && lightingPass && glarePass && framingPass && anglePass }
 
+    // Empty table surfaces can be low-detail. Only the intentional shutter
+    // press is evidence for a focus hint when no outline is visible.
+    var liveIssue: ScannerCaptureQualityIssue? {
+        fillRatio == nil && primaryIssue == .blur ? .noCard : primaryIssue
+    }
+
     var primaryIssue: ScannerCaptureQualityIssue? {
-        guard let fillRatio else { return .noCard }
-        if fillRatio < Self.minimumFillRatio { return .tooFar }
-        if fillRatio > Self.maximumFillRatio { return .tooClose }
         if meanLuma < Self.minimumLuma { return .tooDark }
         if meanLuma > Self.maximumLuma || clippedHighlightFraction > Self.maximumClippedFraction {
             return .tooBright
         }
         if glareFraction > Self.maximumGlareFraction { return .glare }
+        // Severe defocus can erase the outline itself. Flat, featureless
+        // backgrounds still get the centering prompt in the live view.
+        guard let fillRatio else {
+            return sharpness > 0 && !focusPass ? .blur : .noCard
+        }
+        if fillRatio < Self.minimumFillRatio { return .tooFar }
+        if fillRatio > Self.maximumFillRatio { return .tooClose }
         if !anglePass { return .angle }
         if !focusPass { return .blur }
         return nil
+    }
+}
+
+/// Debounce the live hint independently of the still photo report. Clear
+/// immediately when framing improves. Never gate the shutter on a hint.
+nonisolated struct ScannerLiveGuidance {
+    private var previous: ScannerCaptureQualityIssue?
+    private(set) var issue: ScannerCaptureQualityIssue?
+
+    mutating func observe(_ next: ScannerCaptureQualityIssue?) {
+        issue = next == previous ? next : nil
+        previous = next
     }
 }
 
@@ -366,11 +388,15 @@ nonisolated struct ScannerCropRescueRequest: Identifiable, Sendable {
     /// correction opened later from the session tray.
     let isDemo: Bool
 
-    init(image: CGImage, initialQuad: ScannerCropQuad, sourceResultID: CardScanResult.ID?, isDemo: Bool = false) {
+    let localRetry: Bool
+
+    init(image: CGImage, initialQuad: ScannerCropQuad, sourceResultID: CardScanResult.ID?,
+         isDemo: Bool = false, localRetry: Bool = false) {
         self.image = image
         self.initialQuad = initialQuad
         self.sourceResultID = sourceResultID
         self.isDemo = isDemo
+        self.localRetry = localRetry
     }
 }
 

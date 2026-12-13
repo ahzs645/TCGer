@@ -408,6 +408,12 @@ final class DevModeSessionReplayTests: XCTestCase {
                     engine: .localOnly
                 )
                 context.diagnostics = diagnostics
+                if frame.replaySource == .photoCapture, let recipe = frame.inputImageTransform,
+                   let original = ScannerRecordedImageLoader.load(
+                       imageFile: recipe.sourceImageFile, transform: nil, directory: session
+                   ) {
+                    context.guidePhoto = recipe.guidePhoto(original: original, input: image)
+                }
                 let result = await coordinator.scan(
                     image: image,
                     context: context,

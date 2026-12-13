@@ -4,60 +4,15 @@ struct CurrencySettingsView: View {
     @EnvironmentObject private var environmentStore: EnvironmentStore
     @State private var currencies = SupportedCurrency.fallback
     @State private var searchText = ""
+    @State private var searching = false
     @State private var isLoadingCurrencies = false
     @State private var currencyListError: String?
 
-    private var filteredCurrencies: [SupportedCurrency] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return currencies }
-        return currencies.filter {
-            $0.isoCode.localizedCaseInsensitiveContains(query) ||
-                $0.name.localizedCaseInsensitiveContains(query)
-        }
-    }
-
     var body: some View {
+        let matches = SupportedCurrency.search(searchText, in: currencies)
         List {
-            Section("Current Display") {
-                LabeledContent("Currency", value: environmentStore.displayCurrencyCode)
-
-                if environmentStore.displayCurrencyCode == "USD" {
-                    Text("Market values are stored in USD, so no conversion is needed.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else if let cached = environmentStore.exchangeRate {
-                    LabeledContent("Reference rate") {
-                        Text(referenceRateText(cached.exchangeRate))
-                            .monospacedDigit()
-                    }
-                    LabeledContent("Rate date", value: cached.exchangeRate.date)
-                    LabeledContent("Source", value: cached.providerName)
-
-                    Button {
-                        Task { await environmentStore.refreshExchangeRate(force: true) }
-                    } label: {
-                        if environmentStore.isRefreshingExchangeRate {
-                            HStack {
-                                ProgressView()
-                                Text("Refreshing…")
-                            }
-                        } else {
-                            Label("Refresh Exchange Rate", systemImage: "arrow.clockwise")
-                        }
-                    }
-                    .disabled(environmentStore.isRefreshingExchangeRate)
-                } else if environmentStore.isRefreshingExchangeRate {
-                    HStack {
-                        ProgressView()
-                        Text("Loading exchange rate…")
-                    }
-                }
-
-                if let error = environmentStore.exchangeRateError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
+            if !searching {
+                currentDisplay
             }
 
             Section {
@@ -69,15 +24,17 @@ struct CurrencySettingsView: View {
                     }
                 }
 
-                ForEach(filteredCurrencies) { currency in
+                ForEach(matches) { currency in
                     Button {
                         environmentStore.displayCurrencyCode = currency.isoCode
+                        searching = false
+                        searchText = ""
                     } label: {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(currency.name)
                                     .foregroundStyle(.primary)
-                                Text([currency.isoCode, currency.symbol]
+                                Text([currency.isoCode, currency.symbol == currency.isoCode ? nil : currency.symbol]
                                     .compactMap { $0 }
                                     .joined(separator: " · "))
                                     .font(.caption)
@@ -93,23 +50,76 @@ struct CurrencySettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(environmentStore.displayCurrencyCode == currency.isoCode ? .isSelected : [])
                     .accessibilityIdentifier("displayCurrency.\(currency.isoCode)")
                 }
 
-                if filteredCurrencies.isEmpty {
+                if matches.isEmpty && !isLoadingCurrencies {
                     ContentUnavailableView.search(text: searchText)
                 }
             } header: {
-                Text("Choose Currency")
+                Text(searching ? "Search Results" : "Choose Currency")
             } footer: {
                 Text(currencyListError ?? "Converted values are estimates for display only. Your saved prices remain in their original currency.")
             }
         }
         .navigationTitle("Display Currency")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, prompt: "Currency name or code")
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .searchable(
+            text: $searchText,
+            isPresented: $searching,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Name, code or symbol"
+        )
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
         .task {
             await loadCurrencies()
+        }
+    }
+
+    private var currentDisplay: some View {
+        Section("Current Display") {
+            LabeledContent("Currency", value: environmentStore.displayCurrencyCode)
+
+            if environmentStore.displayCurrencyCode == "USD" {
+                Text("Market values are stored in USD, so no conversion is needed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if let cached = environmentStore.exchangeRate {
+                LabeledContent("Reference rate") {
+                    Text(referenceRateText(cached.exchangeRate))
+                        .monospacedDigit()
+                }
+                LabeledContent("Rate date", value: cached.exchangeRate.date)
+                LabeledContent("Source", value: cached.providerName)
+
+                Button {
+                    Task { await environmentStore.refreshExchangeRate(force: true) }
+                } label: {
+                    if environmentStore.isRefreshingExchangeRate {
+                        HStack {
+                            ProgressView()
+                            Text("Refreshing…")
+                        }
+                    } else {
+                        Label("Refresh Exchange Rate", systemImage: "arrow.clockwise")
+                    }
+                }
+                .disabled(environmentStore.isRefreshingExchangeRate)
+            } else if environmentStore.isRefreshingExchangeRate {
+                HStack {
+                    ProgressView()
+                    Text("Loading exchange rate…")
+                }
+            }
+
+            if let error = environmentStore.exchangeRateError {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
         }
     }
 

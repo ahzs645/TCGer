@@ -1,3 +1,6 @@
+// @tcger-feature {"id":"scanner.debug.scanSounds","platform":"android","status":"planned","limitation":"Developer scan sounds and previews are pending."}
+// @tcger-feature {"id":"scanner.results.printingMode","platform":"android","status":"partial","limitation":"The Android scanner supports Quick Scan and Exact Printing. A searchable printing picker is pending."}
+// @tcger-feature {"id":"scanner.capture.gameRetry","platform":"android","status":"planned","limitation":"Switching games requires a new capture. The same-photo game retry is pending."}
 // @tcger-feature {"id":"scanner.identify","platform":"android","status":"partial","limitation":"Language-aware recognition and granular internal developer diagnostics remain incomplete."}
 // @tcger-feature {"id":"scanner.capture.manual","platform":"android","status":"implemented"}
 // @tcger-feature {"id":"scanner.capture.photo","platform":"android","status":"implemented"}

@@ -24,7 +24,7 @@ final class ScannerCaptureQualityTests: XCTestCase {
     }
 
     func testQualityHintUsesActionablePriority() {
-        let missingCard = ScannerCaptureQualityReport(
+        let lostFocus = ScannerCaptureQualityReport(
             sharpness: 0.01,
             meanLuma: 0.5,
             clippedHighlightFraction: 0,
@@ -33,7 +33,18 @@ final class ScannerCaptureQualityTests: XCTestCase {
             angleDeviationDegrees: nil,
             detectorConfidence: nil
         )
-        XCTAssertEqual(missingCard.primaryIssue, .noCard)
+        XCTAssertEqual(lostFocus.primaryIssue, .blur)
+        XCTAssertEqual(lostFocus.liveIssue, .noCard)
+        func missingOutline(mean: Double, sharpness: Double = 0) -> ScannerCaptureQualityIssue? {
+            ScannerCaptureQualityReport(
+                sharpness: sharpness, meanLuma: mean, clippedHighlightFraction: 0,
+                glareFraction: 0, fillRatio: nil, angleDeviationDegrees: nil, detectorConfidence: nil
+            ).primaryIssue
+        }
+        XCTAssertEqual(missingOutline(mean: 0.5), .noCard)
+        XCTAssertEqual(missingOutline(mean: 0.5, sharpness: 0.04), .noCard)
+        XCTAssertEqual(missingOutline(mean: 0.05), .tooDark)
+        XCTAssertEqual(missingOutline(mean: 0.96), .tooBright)
 
         let glare = ScannerCaptureQualityReport(
             sharpness: 0.01,

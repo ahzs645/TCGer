@@ -23,6 +23,7 @@ struct ScannerSessionReviewView: View {
     @State private var finishOverrides: [CardScanResult.ID: String] = [:]
     @State private var isLoadingCollections = true
     @State private var isAdding = false
+    @State private var confirmingClear = false
     @State private var isCreatingBinder = false
     @State private var errorMessage: String?
     @State private var sealedInventory: [SealedInventoryItem] = []
@@ -53,10 +54,7 @@ struct ScannerSessionReviewView: View {
         self.totalPriceText = totalPriceText
         self.onCardAdded = onCardAdded
         _selectedBinderID = State(initialValue: initialBinderID)
-        let resultIDs = Set(viewModel.sessionResults.map(\.id))
-        _selectedResultIDs = State(
-            initialValue: resultIDs.subtracting(viewModel.addedSessionResultIDs)
-        )
+        _selectedResultIDs = State(initialValue: viewModel.addableSessionResultIDs)
     }
 
     var body: some View {
@@ -108,6 +106,23 @@ struct ScannerSessionReviewView: View {
                                     }
                             }
                         }
+                        Section {
+                            Button("Clear Scan Session", role: .destructive) { confirmingClear = true }
+                                .accessibilityIdentifier(ParityControlID.actionScannerClearSession)
+                                .disabled(isAdding || isCreatingBinder)
+                                .confirmationDialog(
+                                    "Clear all scanned cards?",
+                                    isPresented: $confirmingClear,
+                                    titleVisibility: .visible
+                                ) {
+                                    Button("Clear Session", role: .destructive) {
+                                        viewModel.clearSession()
+                                        dismiss()
+                                    }
+                                } message: {
+                                    Text("This removes the scans from review. Cards already saved to binders stay there.")
+                                }
+                        }
                     }
                     .listStyle(.insetGrouped)
                 }
@@ -135,9 +150,9 @@ struct ScannerSessionReviewView: View {
         }
         .interactiveDismissDisabled(isAdding || isCreatingBinder)
         .task { await loadCollections() }
-        .onChange(of: viewModel.sessionResults.map(\.id), initial: false) { _, ids in
-            selectedResultIDs.formIntersection(ids)
-            selectedResultIDs.subtract(viewModel.addedSessionResultIDs)
+        .onChange(of: availableResultIDs) { previous, available in
+            selectedResultIDs.formIntersection(available)
+            selectedResultIDs.formUnion(available.subtracting(previous))
         }
         .sheet(item: $reviewedResult) { reference in
             ScannerMatchPickerView(
@@ -204,7 +219,7 @@ struct ScannerSessionReviewView: View {
                     .frame(width: 32, height: 44)
             }
             .buttonStyle(.plain)
-            .disabled(wasAdded || isAdding)
+            .disabled(wasAdded || isAdding || result.resolution == .nameOnly)
             .accessibilityLabel(wasAdded ? "Already added" : isSelected ? "Deselect card" : "Select card")
 
             Button {
@@ -223,17 +238,13 @@ struct ScannerSessionReviewView: View {
                             .foregroundStyle(.primary)
                             .lineLimit(1)
 
-                        Text(result.primary.details.identity.setName
-                            ?? result.primary.details.identity.setCode
-                            ?? result.mode.displayName)
+                        Text(result.primary.printingLabel)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
 
                         HStack(spacing: 5) {
-                            Text(result.primary.confidence.score, format: .percent.precision(.fractionLength(0)))
-                                .monospacedDigit()
-                            Text("match")
+                            Text(result.printingStatus ?? result.primary.scoreLabel).monospacedDigit()
                             if showsPrices {
                                 Text("·")
                                 Text(priceText(for: result))
@@ -256,8 +267,10 @@ struct ScannerSessionReviewView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(isAdding)
             .accessibilityLabel("Review match for \(result.primary.details.identity.name)")
-            .accessibilityHint("Shows up to five best card matches")
+            .accessibilityHint(result.resolution == .nameOnly
+                ? "Choose a printing before adding to a binder" : "Shows the best card matches")
             }
 
             HStack(spacing: 8) {
@@ -366,7 +379,7 @@ struct ScannerSessionReviewView: View {
     }
 
     private var availableResultIDs: Set<CardScanResult.ID> {
-        Set(viewModel.sessionResults.map(\.id)).subtracting(viewModel.addedSessionResultIDs)
+        viewModel.addableSessionResultIDs
     }
 
     private var selectionButtonTitle: String {
@@ -379,7 +392,7 @@ struct ScannerSessionReviewView: View {
     }
 
     private func toggleSelection(for resultID: CardScanResult.ID) {
-        guard !viewModel.addedSessionResultIDs.contains(resultID) else { return }
+        guard availableResultIDs.contains(resultID) else { return }
         if selectedResultIDs.contains(resultID) {
             selectedResultIDs.remove(resultID)
         } else {
@@ -484,6 +497,7 @@ struct ScannerSessionReviewView: View {
         guard !isAdding, let binderID = selectedBinderID, let token = requestToken else { return }
         let session = environmentStore.sessionIdentity
         guard session.configuration.isOnDevice || environmentStore.serverFeatures.atomicIntake else { return }
+        guard selectedResultIDs.isSubset(of: availableResultIDs) else { return }
         let results = viewModel.sessionResults.filter { selectedResultIDs.contains($0.id) }
         guard !results.isEmpty else { return }
         let scope = InventoryOperationJournal.scope(config: session.configuration, userID: environmentStore.currentUser?.id, token: token)
@@ -568,7 +582,7 @@ struct ScannerSessionReviewView: View {
             imageUrl: details.imageURL?.absoluteString,
             imageUrlSmall: details.imageURL?.absoluteString,
             price: details.price,
-            collectorNumber: nil,
+            collectorNumber: details.identity.collectorNumber,
             releasedAt: nil
         )
     }
@@ -586,24 +600,21 @@ private struct ScannerMatchPickerView: View {
                 if let result {
                     VStack(alignment: .leading, spacing: 20) {
                         capturedCard(result)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Top Matches")
-                                .font(.headline)
-                            Text("Choose the card that matches your scan. The first five results are shown.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                        ScannerPrintingPicker(
+                            result: result, selection: result.resolution == .nameOnly ? nil : result.primary
+                        ) { printing in
+                            viewModel.selectCandidate(printing, for: result.id)
                         }
-
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(alignment: .top, spacing: 12) {
-                                ForEach(Array(topCandidates.enumerated()), id: \.element.id) { index, candidate in
-                                    candidateButton(candidate, rank: index + 1, result: result)
-                                }
-                            }
-                            .padding(.vertical, 3)
+                        .disabled(viewModel.addedSessionResultIDs.contains(result.id))
+                        if topCandidates.count > 1 || result.printingChoices.isEmpty {
+                            matchSection(result)
+                                .disabled(viewModel.addedSessionResultIDs.contains(result.id))
+                        } else if let url = result.primary.details.imageURL {
+                            ScanCandidateArtwork(imageURL: url, contentMode: .fit)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 250)
+                                .accessibilityLabel("Catalog artwork")
                         }
-
                     }
                     .padding()
                 } else {
@@ -624,14 +635,36 @@ private struct ScannerMatchPickerView: View {
         }
     }
 
+    @ViewBuilder
+    private func matchSection(_ result: CardScanResult) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Top Matches")
+                .font(.headline)
+            Text(result.resolution == .nameOnly
+                ? "Check the set and number, then tap the matching printing."
+                : "Choose the card that matches your scan. The first five results are shown.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 12) {
+                ForEach(Array(topCandidates.enumerated()), id: \.element.id) { index, candidate in
+                    candidateButton(candidate, rank: index + 1, result: result)
+                }
+            }
+            .padding(.vertical, 3)
+        }
+    }
+
     private var result: CardScanResult? {
         viewModel.sessionResults.first { $0.id == resultID }
     }
 
     private var topCandidates: [CardScanCandidate] {
         guard let result else { return [] }
-        let candidates = [result.primary] + result.alternatives.filter { $0.id != result.primary.id }
-        return Array(candidates.sorted { $0.confidence.score > $1.confidence.score }.prefix(5))
+        if result.resolution == .nameOnly { return result.matchChoices }
+        return Array(result.matchChoices.prefix(5))
     }
 
     private func capturedCard(_ result: CardScanResult) -> some View {
@@ -644,7 +677,7 @@ private struct ScannerMatchPickerView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Current Match")
+                Text(result.resolution == .nameOnly ? "Suggested printing" : "Current match")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text(result.primary.details.identity.name)
@@ -654,6 +687,8 @@ private struct ScannerMatchPickerView: View {
                     ?? result.mode.displayName)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Text(result.primary.printingLabel)
+                    .font(.subheadline.monospacedDigit())
                 Text(result.primary.confidence.score, format: .percent.precision(.fractionLength(0)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(color)
@@ -667,7 +702,7 @@ private struct ScannerMatchPickerView: View {
         rank: Int,
         result: CardScanResult
     ) -> some View {
-        let isSelected = candidate.id == result.primary.id
+        let isSelected = result.resolution == .exactPrinting && candidate.id == result.primary.id
 
         return Button {
             viewModel.selectCandidate(candidate, for: resultID)
@@ -702,17 +737,25 @@ private struct ScannerMatchPickerView: View {
                         }
                     }
 
-                ScanCandidateSummary(
-                    candidate: candidate,
-                    style: .compact,
-                    tint: isSelected ? color : Color.secondary
-                )
+                if result.resolution == .nameOnly {
+                    Text(candidate.printingLabel)
+                        .font(.caption.weight(.semibold))
+                    Text(candidate.details.identity.setName ?? candidate.details.identity.name)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ScanCandidateSummary(
+                        candidate: candidate,
+                        style: .compact,
+                        tint: isSelected ? color : Color.secondary
+                    )
+                }
             }
             .frame(width: 116, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(
-            "Match \(rank), \(candidate.details.identity.name), " +
+            "Match \(rank), \(candidate.details.identity.name), \(candidate.printingLabel), " +
                 "\(Int(candidate.confidence.score * 100)) percent"
         )
         .accessibilityAddTraits(isSelected ? .isSelected : [])

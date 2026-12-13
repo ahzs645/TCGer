@@ -38,8 +38,8 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         /// where a stale footer reading could confirm the wrong printing — so
         /// the bar is deliberately strict, and misses just re-run OCR.
         static let ocrCacheMinimumCosine: Float = 0.97
-        /// And only within this window. Live analyses run ~1/s, so this
-        /// covers a handful of frames of one steady card, not a card swap.
+        /// Bound reuse in Quick Scan. Exact Printing reads every footer fresh
+        /// because a swap between reprints may leave the embedding unchanged.
         static let ocrCacheLifetime: TimeInterval = 3.0
     }
 
@@ -69,14 +69,10 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
     /// by game. Games without an entry run their built-in profile.
     private let declaredPolicies: [TCGGame: ScannerGameAcceptancePolicy]
 
-    /// Single-slot footer-OCR cache for "the card currently in front of the
-    /// camera". A steady card re-reads the same footer at ~1/s through an
-    /// `.accurate` Vision text request; the reading cannot change while the
-    /// crop's embedding hasn't, so live frames reuse it and skip the request.
-    /// Guarded by embedding cosine + a short lifetime rather than an
-    /// invalidation web: this strategy never sees the no-card frames between
-    /// two cards, so recency and similarity are the only trustworthy signals.
+    /// A single recent footer for Quick Scan. Embedding similarity can
+    /// identify steady artwork, but it cannot prove the physical printing.
     private struct FooterOCRCacheEntry {
+        let game: TCGGame
         let embedding: [Float]
         let reading: CollectorNumberOCR.FooterReading
         let readAt: Date
@@ -218,11 +214,10 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
             sawRejection = sawRejection || verdict.sawRejection
             if let result = verdict.result { return result }
         }
-        // Every geometry/orientation attempt abstained. Preserve the explicit
-        // open-set rejection if any attempt positively identified a non-card,
-        // so the coordinator does not let a looser fallback strategy answer.
-        if sawRejection { throw CardScannerError.rejectedInput }
-        return nil
+        let baseline = hypotheses.lazy.compactMap { $0.orientations.first }.first { $0.isBaseline }
+        return try await finishMiss(
+            baselineQuad: baseline?.quad, context: context, source: source, sawRejection: sawRejection
+        )
     }
 
     /// Staged variant (`ScannerPerfOptions.isStagedHypothesesEnabled`): crop
@@ -267,8 +262,73 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
             sawRejection = sawRejection || verdict.sawRejection
             if let result = verdict.result { return result }
         }
+        return try await finishMiss(
+            baselineQuad: candidates.first(where: { $0.isBaseline })?.quad,
+            context: context, source: source, sawRejection: sawRejection
+        )
+    }
+
+    /// One last geometry hypothesis for a clipped shutter photo. Both scan
+    /// schedules retain their normal fast path and use the same stricter
+    /// retry margin, gate, orientation arbitration and printing checks here.
+    private func finishMiss(
+        baselineQuad: [[Double]]?, context: CardScannerContext,
+        source: ScanInvocationKind, sawRejection: Bool
+    ) async throws -> CardScanResult? {
+        try Task.checkCancellation()
+        do {
+            if source == .photoCapture, context.purpose == .singleCard,
+               let photo = context.guidePhoto,
+               let recovery = ScannerGuideRecovery(
+                   imageSize: CGSize(width: photo.original.width, height: photo.original.height),
+                   guide: photo.guide, detectedQuad: baselineQuad
+               ),
+               let wider = photo.original.cropping(to: recovery.search),
+               let candidate = recoveredCrop(in: wider, recovery: recovery, context: context),
+               let hypothesis = try await makeHypothesis(
+                   for: candidate.image, kind: .expandedGuide, quad: candidate.quad, isBaseline: false
+               ) {
+                try Task.checkCancellation()
+                let verdict = try await evaluate(hypothesis, context: context, source: source)
+                if let result = verdict.result { return result }
+                if verdict.sawRejection { throw CardScannerError.rejectedInput }
+            }
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch where sawRejection {
+            // Even a failed retry must not open the server fallback after a
+            // positive rejection by the original card-face gate.
+            throw CardScannerError.rejectedInput
+        }
+        // Preserve the explicit open-set rejection after all geometries abstain.
         if sawRejection { throw CardScannerError.rejectedInput }
         return nil
+    }
+
+    private func recoveredCrop(
+        in image: CGImage, recovery: ScannerGuideRecovery, context: CardScannerContext
+    ) -> (image: CGImage, quad: [[Double]])? {
+        let intrinsics = recovery.adjustedIntrinsics(context.cameraIntrinsics)
+        let start = Date()
+        defer { context.diagnostics?.addStageTime("detect", milliseconds: Date().timeIntervalSince(start) * 1_000) }
+        guard let observations = try? cropper.detectRectangles(in: image, intrinsics: intrinsics)
+        else { return nil }
+        var match: (VNRectangleObservation, [[Double]])?
+        for observation in observations {
+            let tl = observation.topLeft, tr = observation.topRight
+            let bl = observation.bottomLeft, br = observation.bottomRight
+            guard let quad = recovery.recoveredQuad([tl, tr, br, bl]),
+                  CardCropper.isCardShaped(
+                      topLeft: tl, topRight: tr, bottomLeft: bl, bottomRight: br,
+                      imageSize: CGSize(width: image.width, height: image.height), intrinsics: intrinsics
+                  ) else { continue }
+            guard match == nil else { return nil } // Competing boundaries need review.
+            match = (observation, quad)
+        }
+        guard let (observation, quad) = match,
+              let crop = cropper.makeNormalizedCrop(from: image, observation: observation)
+        else { return nil }
+        return (crop, quad)
     }
 
     /// The staged path's crop candidates: the same crops the legacy
@@ -885,6 +945,7 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
             from: matches,
             game: context.mode.tcgGame,
             gateScore: gateScore,
+            setCode: context.setCode,
             deckScope: context.deckScope
         )
         evidenceCandidates = ranked.prefix(5).map {
@@ -996,8 +1057,7 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
 
         func matchCollectorNumber(
             in candidates: [CardScanCandidate],
-            reading: CollectorNumberOCR.FooterReading,
-            titleConstrained: Bool = false
+            reading: CollectorNumberOCR.FooterReading
         ) -> CollectorNumberMatch? {
             let options: [(candidate: CardScanCandidate, printing: CardDetails, number: String)] =
                 candidates.flatMap { candidate in
@@ -1012,21 +1072,16 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
                     collectorNumber: option.number
                 )
             }
-            // A three-digit number is not unique across a ten-card shortlist
-            // whose rows each represent many printings: "273" confirmed
-            // Cathedral of War over Forsaken Sanctuary at 0.595. When the
-            // reading matches printings of more than one family, only a
-            // title-constrained shortlist (one name) may resolve it.
+            // A title (or an artwork family) can be shared by several
+            // printings of the same number. Require one physical printing.
             func unambiguous(_ hits: [(candidate: CardScanCandidate, printing: CardDetails, number: String)]) -> CollectorNumberMatch? {
-                guard let first = hits.first else { return nil }
-                let families = Set(hits.map {
-                    $0.candidate.details.identity.recognitionFamilyID ?? $0.candidate.id.uuidString
-                })
-                guard families.count == 1 || titleConstrained else { return nil }
-                return match(first)
+                guard let index = ScannerPrintingEvidence.uniqueHit(hits.map { $0.printing }, mark: reading.setMark)
+                else { return nil }
+                return match(hits[index])
             }
             let pairNumbers = Set(reading.pairNumbers)
             if !pairNumbers.isEmpty {
+                if let number = reading.setMark?.number, pairNumbers != [number] { return nil }
                 let hits = options.filter { pairNumbers.contains($0.number) }
                 if !hits.isEmpty { return unambiguous(hits) }
             }
@@ -1045,15 +1100,29 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
                     CollectorNumberOCR.runsConfirm(number: $0.number, in: reading.digitRuns)
                 }
                 let distinctNumbers = Set(confirmed.map(\.number))
-                if distinctNumbers.count == 1, let hit = confirmed.first {
-                    return match(hit)
-                }
+                if distinctNumbers.count == 1 { return unambiguous(confirmed) }
             }
             return nil
         }
 
         var ocrVerified = false
-        var footerFirstReading: CollectorNumberOCR.FooterReading?
+        var footerReadingUsed: CollectorNumberOCR.FooterReading?
+        func needsPrintingRead() -> Bool {
+            ScannerPrintingEvidence.shouldReadFooter(
+                primary: primary, ranked: ranked, mode: context.printingMode,
+                source: source, margin: Configuration.ocrMargin
+            )
+        }
+        func footerCandidates(verifying: Bool) -> [CardScanCandidate] {
+            // A less similar row for the same known artwork can still share
+            // a number with the leader. Include it when testing uniqueness.
+            let identity = primary.details.identity
+            return ranked.filter {
+                verifying || primary.confidence.score - $0.confidence.score < Configuration.ocrMargin ||
+                    (identity.recognitionFamilyID?.contains(":legacy-name:") == false &&
+                     identity.sharesArtwork(with: $0.details.identity))
+            }
+        }
         let footerFirst = ocrEnabled && ScannerPerfOptions.isFooterFirstOCREnabled
 
         // Footer-first ordering: the collector number is both cheaper to read
@@ -1062,23 +1131,22 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         // is needed at all. The reading is kept for re-matching after a
         // title constraint — one Vision pass either way.
         if footerFirst {
-            let preTiebreak = ranked.count >= 2 &&
-                (ranked[0].confidence.score - ranked[1].confidence.score) < Configuration.ocrMargin
+            let preTiebreak = needsPrintingRead()
             let preVerification = gateRejected ||
                 primary.confidence.score < requiredScore
             if preTiebreak || preVerification {
-                let eligible = ranked.filter { candidate in
-                    preVerification ||
-                        (primary.confidence.score - candidate.confidence.score) < Configuration.ocrMargin
-                }
+                let eligible = footerCandidates(verifying: preVerification)
                 let footerStarted = Date()
-                var reading = footerReading(for: cropped, embedding: embedding, source: source)
+                var reading = footerReading(
+                    for: cropped, embedding: embedding, source: source,
+                    game: recognizedGame, printingMode: context.printingMode
+                )
                 if reading.usedFastPath, matchCollectorNumber(in: eligible, reading: reading) == nil {
                     // Fast read confirmed nothing — one accurate rescue read.
-                    reading = ocr.readFooterAccurate(from: cropped)
+                    reading = ocr.readFooterAccurate(from: cropped, game: recognizedGame)
                 }
                 footerOCRMs += Date().timeIntervalSince(footerStarted) * 1_000
-                footerFirstReading = reading
+                footerReadingUsed = reading
                 evidenceFooterPairs = reading.pairNumbers
                 if let matched = matchCollectorNumber(in: eligible, reading: reading) {
                     primary = ocrVerifiedCandidate(
@@ -1096,7 +1164,7 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         // be judged as agreeing with (or contradicting) the image.
         let visualLeaderName = primary.details.identity.name
         let visualLeaderScore = primary.confidence.score
-        let visualRival = initialRival
+        let visualRival = ranked.first { !primary.details.identity.sharesArtwork(with: $0.details.identity) }
 
         var titlePrintingCount = 0
         var titleRunnerScore: Double?
@@ -1143,6 +1211,7 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
                     game: recognizedGame,
                     gateScore: gateScore,
                     titleVerifiedName: titleMatch.name,
+                    setCode: context.setCode,
                     deckScope: context.deckScope
                 )
                 if let titlePrimary = titleRanked.first {
@@ -1174,34 +1243,30 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         // re-matches it against the title-constrained shortlist instead of
         // running a second Vision pass.
         if ocrEnabled && !ocrVerified {
-            let needsOCRTiebreak = ranked.count >= 2 &&
-                (ranked[0].confidence.score - ranked[1].confidence.score) < Configuration.ocrMargin
+            let needsOCRTiebreak = needsPrintingRead()
             let needsOCRVerification = gateRejected ||
                 primary.confidence.score < requiredScore
             if needsOCRTiebreak || needsOCRVerification {
-                let ocrEligibleCandidates = ranked.filter { candidate in
-                    needsOCRVerification ||
-                        (primary.confidence.score - candidate.confidence.score) < Configuration.ocrMargin
-                }
+                let ocrEligibleCandidates = footerCandidates(verifying: needsOCRVerification)
                 var reading: CollectorNumberOCR.FooterReading
-                if footerFirst, let cached = footerFirstReading {
+                if footerFirst, let cached = footerReadingUsed {
                     reading = cached
                 } else {
                     let footerStarted = Date()
-                    reading = footerReading(for: cropped, embedding: embedding, source: source)
+                    reading = footerReading(
+                        for: cropped, embedding: embedding, source: source,
+                        game: recognizedGame, printingMode: context.printingMode
+                    )
                     if reading.usedFastPath,
                        matchCollectorNumber(in: ocrEligibleCandidates, reading: reading) == nil {
                         // Fast read confirmed nothing — one accurate rescue read.
-                        reading = ocr.readFooterAccurate(from: cropped)
+                        reading = ocr.readFooterAccurate(from: cropped, game: recognizedGame)
                     }
                     footerOCRMs += Date().timeIntervalSince(footerStarted) * 1_000
                     evidenceFooterPairs = reading.pairNumbers
                 }
-                if let matched = matchCollectorNumber(
-                    in: ocrEligibleCandidates,
-                    reading: reading,
-                    titleConstrained: titleConstrained
-                ) {
+                footerReadingUsed = reading
+                if let matched = matchCollectorNumber(in: ocrEligibleCandidates, reading: reading) {
                     primary = ocrVerifiedCandidate(
                         matched.candidate,
                         printing: matched.printing,
@@ -1280,13 +1345,8 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         // or an exceptionally strong, well-separated visual printing match.
         // This prevents a modern Piplup frame, for example, from being labeled
         // as a visually similar 2007 Piplup simply because both share a title.
-        let primaryFamilyID = primary.details.identity.recognitionFamilyID
-        let familyHasMultiplePrintings = primaryFamilyID != nil && ranked.contains { candidate in
-            candidate.id != primary.id
-                && candidate.details.identity.recognitionFamilyID == primaryFamilyID
-                && (candidate.details.identity.exactPrintingID ?? candidate.details.identity.id)
-                    != (primary.details.identity.exactPrintingID ?? primary.details.identity.id)
-        }
+        let family = CardPrintingResolver.family(primary: primary, candidates: ranked)
+        let familyHasMultiplePrintings = family.count > 1
         // When the title merely CONTRADICTS nothing but the image did not
         // independently pick the same name, keep the strict bar. When the
         // image and the title agree on the name, the family is confirmed and
@@ -1318,45 +1378,48 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         // the embedding alone cannot tell the two apart on this frame. Without
         // OCR confirmation, abstain and let a cleaner frame decide.
         if !ocrVerified,
-           let rival = ranked.first(where: { $0.id != primary.id }),
-           primary.confidence.score - rival.confidence.score < ambiguityMargin,
-           (rival.details.identity.recognitionFamilyID == nil
-                || rival.details.identity.recognitionFamilyID != primary.details.identity.recognitionFamilyID) {
+           let rival = ranked.first(where: { !primary.details.identity.sharesArtwork(with: $0.details.identity) }),
+           primary.confidence.score - rival.confidence.score < ambiguityMargin {
             recordOutcome(.printingAmbiguous)
             return nil
         }
 
+        // A slash-less modern number must not override a conflicting fraction,
+        // or escape an explicitly representative-only model policy.
+        let mark = policy.collectorNumberScope == .family && footerReadingUsed?.pairNumbers.isEmpty == true
+            ? footerReadingUsed?.setMark : nil
+        let verifiedID = ocrVerified ? primary.details.identity.printingKey : mark?.verifiedPrinting(in: family)
+        if !ocrVerified, verifiedID != nil { evidenceOCRNumber = mark?.number }
         let printingDecision = CardPrintingResolver.resolve(
-            primary: primary,
-            candidates: ranked.filter { $0.id != primary.id },
-            mode: context.printingMode,
-            verifiedExactPrintingID: ocrVerified
-                ? (primary.details.identity.exactPrintingID ?? primary.details.identity.id)
-                : nil
+            primary: primary, orderedFamily: family, mode: context.printingMode,
+            verifiedExactPrintingID: verifiedID
         )
+        let suggested = printingDecision.selected ?? printingDecision.candidates.first ?? primary
+        let otherPrintings = printingDecision.candidates.filter { $0.id != suggested.id }
         if printingDecision.requiresSelection {
             recordOutcome(.titlePrintingUnresolved)
-            let resultMode = ScanMode.game(primary.details.identity.game)
+            let resultMode = ScanMode.game(suggested.details.identity.game)
             return CardScanResult(
                 mode: resultMode,
                 capturedImage: cropped,
-                primary: primary,
-                alternatives: printingDecision.candidates.filter { $0.id != primary.id },
+                primary: suggested,
+                alternatives: otherPrintings,
                 resolution: .nameOnly,
                 printingResolutionProvenance: .unresolved,
                 elapsed: 0
             )
         }
 
-        let resolvedPrimary = printingDecision.selected ?? primary
-        let alternatives = ranked.filter { $0.id != resolvedPrimary.id }
+        let alternatives = ranked.filter {
+            !suggested.details.identity.sharesArtwork(with: $0.details.identity)
+        } + otherPrintings
         recordOutcome(.accepted)
 
-        let resultMode = ScanMode.game(resolvedPrimary.details.identity.game)
+        let resultMode = ScanMode.game(suggested.details.identity.game)
         return CardScanResult(
             mode: resultMode,
             capturedImage: cropped,
-            primary: resolvedPrimary,
+            primary: suggested,
             alternatives: alternatives,
             printingResolutionProvenance: printingDecision.provenance,
             elapsed: 0
@@ -1421,25 +1484,28 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
             .requiresTitleConfirmation(purpose: purpose, source: source)
     }
 
-    /// Live-preview frames reuse the previous frame's footer reading when the
-    /// crop embedding says it is the same steady card; intentional captures
-    /// always read fresh. A cache hit only short-circuits the Vision request —
+    /// Quick Scan preview frames can reuse a steady card's footer reading.
+    /// Exact Printing and intentional captures always read fresh.
+    /// A cache hit only short-circuits the Vision request —
     /// every downstream confirmation rule runs unchanged on the reading.
     /// Internal (not private) so tests can exercise the cache policy directly.
     func footerReading(
         for cropped: CGImage,
         embedding: [Float],
-        source: ScanInvocationKind
+        source: ScanInvocationKind,
+        game: TCGGame = .all,
+        printingMode: ScannerPrintingMode = .quickLatest
     ) -> CollectorNumberOCR.FooterReading {
-        if source == .livePreview, let cached = cachedFooterReading(matching: embedding) {
+        if source == .livePreview,
+           let cached = cachedFooterReading(matching: embedding, game: game, printingMode: printingMode) {
             return cached
         }
-        let fresh = ocr.readFooter(from: cropped)
+        let fresh = ocr.readFooter(from: cropped, game: game)
         footerOCRCacheLock.lock()
         // The original read's timestamp is kept on reuse (see below), so a
         // steady card still re-reads every `ocrCacheLifetime` seconds.
         footerOCRCacheEntry = FooterOCRCacheEntry(
-            embedding: embedding,
+            game: game, embedding: embedding,
             reading: fresh,
             readAt: Date()
         )
@@ -1447,10 +1513,13 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         return fresh
     }
 
-    func cachedFooterReading(matching embedding: [Float]) -> CollectorNumberOCR.FooterReading? {
+    func cachedFooterReading(
+        matching embedding: [Float], game: TCGGame = .all, printingMode: ScannerPrintingMode = .quickLatest
+    ) -> CollectorNumberOCR.FooterReading? {
+        guard printingMode == .quickLatest else { return nil }
         footerOCRCacheLock.lock()
         defer { footerOCRCacheLock.unlock() }
-        guard let entry = footerOCRCacheEntry else { return nil }
+        guard let entry = footerOCRCacheEntry, entry.game == game else { return nil }
         guard Date().timeIntervalSince(entry.readAt) <= Configuration.ocrCacheLifetime else {
             footerOCRCacheEntry = nil
             return nil
@@ -1487,16 +1556,22 @@ nonisolated final class BoardCardEmbeddingScannerStrategy: ScanStrategy {
         game: TCGGame,
         gateScore: Double?,
         titleVerifiedName: String? = nil,
+        setCode: String? = nil,
         deckScope: CardScanDeckScope? = nil
     ) async -> [CardScanCandidate] {
         var candidates: [CardScanCandidate] = []
         for match in matches {
-            guard let details = await metadataStore.details(for: match.index),
-                  (game == .all || details.identity.game == game)
-            else { continue }
-            let printingAlternatives = await metadataStore.printingDetails(for: match.index)
             let score = scoreForDistance(match.distance)
-            guard score >= Configuration.minimumEvidenceScore else { continue }
+            guard score >= Configuration.minimumEvidenceScore,
+                  let representative = await metadataStore.details(for: match.index),
+                  game == .all || representative.identity.game == game else { continue }
+            let nested = await metadataStore.printingDetails(for: match.index, setCode: setCode)
+            // A compact index row can span sets and decks. Scope the actual
+            // choices before OCR or the newest-date sort can select one.
+            let printingAlternatives = CardPrintingResolver.eligiblePrintings(
+                representative: representative, nested: nested, setCode: setCode, deckScope: deckScope
+            )
+            guard let details = printingAlternatives.first else { continue }
             var debugInfo = [
                 "distance": String(format: "%.4f", match.distance),
                 "similarity": String(format: "%.4f", score),
