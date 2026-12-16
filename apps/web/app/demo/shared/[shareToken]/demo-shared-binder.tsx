@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { Eye, Layers3, LockKeyhole } from "lucide-react";
 
 import { CardImage } from "@/components/cards/card-image";

@@ -1,6 +1,6 @@
 // @tcger-feature {"id":"home.dashboard","platform":"web","status":"implemented"}
 
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
 

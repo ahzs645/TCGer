@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 import { SetupWizard } from "@/components/auth/setup-wizard";
 
 export const metadata: Metadata = {

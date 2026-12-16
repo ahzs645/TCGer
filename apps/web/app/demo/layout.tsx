@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   // Own template so demo pages compose as "<page> · TCGer Demo" instead of

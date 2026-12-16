@@ -2,6 +2,24 @@
 
 Follow more specific instructions in nested `AGENTS.md` files as well.
 
+## Workspace
+
+pnpm workspaces with one `pnpm-lock.yaml`. Versions shared by more than one
+workspace live in the `catalog` of `pnpm-workspace.yaml`; reference them with
+`catalog:`. pnpm forwards script arguments as written, so pass them without a
+`--` separator (`pnpm run parity:impact --base HEAD`).
+
+| Path | Package | What it is |
+| --- | --- | --- |
+| `apps/web` | `@tcg/web` | Vite React single-page app and its small Node server |
+| `apps/server` | `@tcg/server` | Express API |
+| `apps/mobile` | `@tcg/mobile` | Expo preview app |
+| `mobile-apps/ios`, `mobile-apps/android` | | Native SwiftUI and Compose apps |
+| `packages/*` | `@tcg/*` | Shared types, client runtime and UI; `pack-core` is a submodule |
+
+Root tasks run through the Vite+ runner (`vp run --filter '@tcg/*' build`).
+Target one workspace with `pnpm --filter <package> run <script>`.
+
 ## Cross-platform feature tracking
 
 TCGer has a web app (`apps/web`), a SwiftUI iOS app

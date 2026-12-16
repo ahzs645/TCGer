@@ -11,7 +11,6 @@ import type {
 } from "@/types/card";
 
 const cards = makeCardsApi(sessionTransport);
-const revalidate: RequestInit = { next: { revalidate: 30 } };
 
 export async function searchCardsApi(params: {
   query: string;
@@ -35,7 +34,6 @@ export async function searchCardsResultApi(params: {
       unique: "prints",
       limit: 1000,
     },
-    revalidate,
   );
 }
 
@@ -70,7 +68,7 @@ export async function fetchCardPrintsApi(params: {
         })),
       };
   }
-  return cards.getPrints(tcg, cardId, token, revalidate);
+  return cards.getPrints(tcg, cardId, token);
 }
 
 export async function fetchCardByIdApi(params: {
@@ -79,5 +77,5 @@ export async function fetchCardByIdApi(params: {
   token?: string | null;
 }): Promise<Card> {
   const { tcg, cardId, token } = params;
-  return cards.getCard(tcg, cardId, token, revalidate);
+  return cards.getCard(tcg, cardId, token);
 }

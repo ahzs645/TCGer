@@ -327,6 +327,9 @@ export function ScannerWorkbench() {
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   const [hydrated, setHydrated] = useState(false);
+  // Settles once the saved draft for this session has loaded (or failed to),
+  // so an early upload can wait for it rather than be overwritten by it.
+  const draftLoaded = useRef<Promise<void>>(new Promise(() => {}));
   const hydratedOwner = useRef<string | null>(null);
   const [manualQuery, setManualQuery] = useState("");
   const callbacks = useMemo(
@@ -397,6 +400,8 @@ export function ScannerWorkbench() {
     captureGeneration.current.invalidate();
     setHydrated(false);
     hydratedOwner.current = null;
+    let settle!: () => void;
+    draftLoaded.current = new Promise((resolve) => (settle = resolve));
     const { db, table } = sessionTable();
     void table
       .get(draftKey)
@@ -417,7 +422,10 @@ export function ScannerWorkbench() {
           setError(`Could not restore scanner review: ${errorText(e)}`);
         }
       })
-      .finally(() => db.close());
+      .finally(() => {
+        db.close();
+        settle();
+      });
     return () => {
       cancelled = true;
     };
@@ -627,7 +635,7 @@ export function ScannerWorkbench() {
     }
     return result;
   }
-  function addToSession(card: CardScanMatch, id = crypto.randomUUID()) {
+  function addToSession(card: CardScanMatch, id: string = crypto.randomUUID()) {
     setSession((previous) =>
       previous.some((row) => row.id === id && row.saved)
         ? previous
@@ -1232,7 +1240,9 @@ export function ScannerWorkbench() {
           Upload card or page
           <input
             aria-label="Upload scanner photo"
-            disabled={busy}
+            // The saved draft replaces the page state when it loads, so an
+            // upload accepted before then would be discarded.
+            disabled={busy || !hydrated}
             type="file"
             accept="image/*"
             onChange={(e) => {
@@ -1240,6 +1250,7 @@ export function ScannerWorkbench() {
               e.target.value = "";
               if (file)
                 void run(async () => {
+                  await draftLoaded.current;
                   const request = beginCapture();
                   setAutomatic(false);
                   const bitmap = await createImageBitmap(file);
@@ -1396,7 +1407,6 @@ export function ScannerWorkbench() {
             style={{ aspectRatio: `${dimensions.width}/${dimensions.height}` }}
           >
             {/* The captured image is deliberately local, with pixel coordinates preserved for crop review. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={sourceUrl!}
               alt="Captured binder page for corner correction"
@@ -2037,7 +2047,6 @@ export function ScannerWorkbench() {
           className="space-y-2 rounded-lg border p-4"
         >
           <h3 className="font-semibold">{detail.name}</h3>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {detail.imageUrl && (
             <img src={detail.imageUrl} alt={detail.name} className="max-h-80" />
           )}

@@ -1,6 +1,6 @@
 // @tcger-feature {"id":"codes.vault","platform":"web","status":"implemented"}
 
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 import { OnlineCodesContent } from "@/components/online-codes/online-codes-content";
 
 export const metadata: Metadata = {

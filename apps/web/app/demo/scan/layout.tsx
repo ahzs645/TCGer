@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Card Scan",

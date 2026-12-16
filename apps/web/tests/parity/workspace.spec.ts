@@ -969,7 +969,8 @@ test.describe("local packages", () => {
         if (path === "/cards/scan") uploads++;
         if (
           path.includes("ort-wasm") ||
-          path.startsWith("/_next/static/media/")
+          path.startsWith("/ocr/") ||
+          path.startsWith("/_app/")
         )
           return route.continue();
         path = path.replace(/^\/workspace(?=\/scan-index\/)/, "");
@@ -1021,7 +1022,8 @@ test.describe("local packages", () => {
       if (
         path.includes("/scan-index/") ||
         path.includes("/cards/scan") ||
-        path.includes("/_next/static/media/")
+        path.includes("/ocr/") ||
+        path.includes("ort-wasm")
       )
         offlineRequests.push(path);
     });

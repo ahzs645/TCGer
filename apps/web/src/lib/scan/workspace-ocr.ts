@@ -3,21 +3,20 @@ import { cropFooterRegion, FOOTER_REGIONS } from "./collector-ocr";
 import type { Game } from "./workspace-recognition";
 
 // Pin executable bytes as well as the language data. Never load scripts
-// specified by a catalog or delegate recognition to a CDN.
+// specified by a catalog or delegate recognition to a CDN. The files are
+// copied unmodified into public/ocr by scripts/sync-ocr-assets.mjs.
+const ocrRoot = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ocr`;
 export const ocrAssets = [
   {
-    url: new URL("tesseract.js/dist/worker.min.js", import.meta.url).href,
+    url: `${ocrRoot}/worker.min.js`,
     sha: "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc",
   },
   {
-    url: new URL(
-      "tesseract.js-core/tesseract-core-lstm.wasm.js",
-      import.meta.url,
-    ).href,
+    url: `${ocrRoot}/tesseract-core-lstm.wasm.js`,
     sha: "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa",
   },
   {
-    url: new URL("../../../../server/eng.traineddata", import.meta.url).href,
+    url: `${ocrRoot}/eng.traineddata`,
     sha: "5dc5d8d640a212c9d6184921ba103b186f50e0fed9ee716c53e6b312b400d747",
   },
 ];

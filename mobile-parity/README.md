@@ -1,6 +1,6 @@
 # Three-platform feature parity execution
 
-The release matrix covers the Next.js web app, the SwiftUI iOS app and the Jetpack Compose Android app. The [React Native preview](../docs/react-native-transition.md) shares screens with Next.js and reuses the generated selectors. Its Expo bundles, Node transport tests and separate Maestro flow cannot establish native release parity.
+The release matrix covers the Vite web app, the SwiftUI iOS app and the Jetpack Compose Android app. The [React Native preview](../docs/react-native-transition.md) shares screens with the web app and reuses the generated selectors. Its Expo bundles, Node transport tests and separate Maestro flow cannot establish native release parity.
 
 The evaluated framework options and the reasons for this hybrid are recorded in
 [`FRAMEWORK_DECISION.md`](FRAMEWORK_DECISION.md).
@@ -42,8 +42,6 @@ For iOS, use `MAESTRO_DEVICE_ID=<simulator-UUID>` or an unambiguous
 `IOS_DERIVED_DATA` reuses a build directory. The local fixture bootstrap is
 restricted to Debug simulator builds; Android's equivalent is Debug only.
 Finish XCTest before starting Maestro on the same simulator.
-`PARITY_WEBPACK=true` selects webpack for environments where dependencies live
-outside the repository and Turbopack cannot resolve them.
 
 The small shared backup, grading, and game-package fixtures are bundled into
 `TCGerTests/RepositoryFixtures.generated.json` by `pnpm run parity:generate`.

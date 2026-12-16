@@ -53,7 +53,7 @@ this gate. Export output is under ignored `mobile-parity/results/release/ios`.
 
 ## Associations and hosted fallback
 
-The normal Next.js app serves Android Digital Asset Links and Apple's association
+The normal web server (`apps/web/server`) serves Android Digital Asset Links and Apple's association
 JSON under `/.well-known/`. Public identity defaults come from the tracked JSON;
 `TCGER_ANDROID_CERT_SHA256` and `TCGER_IOS_APP_ID` override them. Multiple Android
 fingerprints are comma separated. Do not substitute Debug certificates.
@@ -69,7 +69,7 @@ produce an explicit unavailable state. Local routing tests do not prove OS domai
 ### Current canonical host: GitHub Pages
 
 `tcger.ahmadjalil.com` currently serves the marketing site plus `/demo`, built by
-`.github/workflows/pages.yml`. It is not the normal Next.js application server.
+`.github/workflows/pages.yml`. It is not the normal web application server.
 `tools/release/pages-app-links.mjs` writes both association files from the same
 tracked identities after copying the static demo. The Pages upload explicitly
 includes hidden files: upload-pages-artifact v5 otherwise excludes `.well-known`

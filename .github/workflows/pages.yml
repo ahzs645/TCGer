@@ -105,7 +105,7 @@ jobs:
           cp "$MANIFEST" marketing-site/dist/game-packages/codex-critters/manifest.json
           cp "$CATALOG" marketing-site/dist/game-packages/codex-critters/codex-critters.catalog.json
 
-      - name: Build frontend demo (static export)
+      - name: Build web demo (static)
         env:
           NEXT_PUBLIC_CATALOG_BASE_URL: https://assets.tcger.ahmadjalil.com/catalogs
           NEXT_PUBLIC_PACK_ASSET_BASE_URL: https://assets.tcger.ahmadjalil.com
@@ -115,14 +115,15 @@ jobs:
           if [ -z "$BASE_PATH" ]; then
             BASE_PATH=""
           fi
-          # Remove trailing slash for Next.js basePath (must not end with /)
+          # The build appends its own trailing slash to the base path.
           BASE_PATH="${BASE_PATH%/}"
           DEMO_EXPORT=true BASE_PATH="$BASE_PATH" pnpm --filter @tcg/web run build:demo
 
       - name: Copy demo pages into Pages artifact
         run: |
           cp -R apps/web/out/demo marketing-site/dist/demo
-          cp -R apps/web/out/_next marketing-site/dist/_next
+          cp -R apps/web/out/_app marketing-site/dist/_app
+          cp -R apps/web/out/ocr marketing-site/dist/ocr
           cp -R apps/web/out/icons marketing-site/dist/icons
           cp -R apps/web/out/card-backs marketing-site/dist/card-backs
           cp apps/web/out/manifest.webmanifest marketing-site/dist/manifest.webmanifest
@@ -150,9 +151,10 @@ jobs:
           test -f marketing-site/dist/card-backs/lorcana.png
           test -f marketing-site/dist/game-packages/codex-critters/manifest.json
           test -f marketing-site/dist/game-packages/codex-critters/codex-critters.catalog.json
-          test -f marketing-site/dist/demo/sets/magic/MH2/index.txt
-          test -f marketing-site/dist/demo/sets/magic/STA/index.txt
-          test -f marketing-site/dist/demo/sets/yugioh/LOB/index.txt
+          test -f marketing-site/dist/demo/sets/magic/MH2/index.html
+          test -f marketing-site/dist/demo/sets/magic/STA/index.html
+          test -f marketing-site/dist/demo/sets/yugioh/LOB/index.html
+          test -f marketing-site/dist/ocr/eng.traineddata
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

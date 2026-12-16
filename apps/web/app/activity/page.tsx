@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 import { ActivityPage } from "@/components/activity/activity-page";
 

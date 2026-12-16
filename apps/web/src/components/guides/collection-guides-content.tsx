@@ -1,8 +1,8 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/lib/navigation";
+import { usePathname } from "@/lib/navigation";
 import { useQuery } from "@tanstack/react-query";
 import type { Card as CardType, CollectionGuideResponse } from "@tcg/api-types";
 import {

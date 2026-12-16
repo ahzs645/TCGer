@@ -7,7 +7,7 @@ description: High-level structure of TCGer services and applications.
 
 - `apps/server/`: Express API gateway and compatibility service
 - `convex-backend/`: Convex data, Better Auth, and native feature implementation
-- `apps/web/`: Next.js 15 web app
+- `apps/web/`: Vite React web app
 - `services/`: optional cache services (`scryfall-bulk`, `ygo-cache`, `tcgdex-cache`, `pokemon-cache`)
 - `docker/`: compose files, nginx gateway, backup/restore scripts
 - `mobile-apps/`: iOS app (in progress) and Android placeholder
@@ -45,7 +45,7 @@ The frontend `SetSymbol` component renders the image when available and falls ba
 
 ## Frontend design
 
-- Next.js App Router structure with dashboard, cards, setup flow, collections sandbox, and wishlists.
+- File-based routes under `app/` with dashboard, cards, setup flow, collections sandbox, and wishlists.
 - Shared UI components under `apps/web/src/components`.
 - API hooks and client helpers under `apps/web/src/lib`.
 - Zustand stores for collections, wishlists, auth, and preferences.

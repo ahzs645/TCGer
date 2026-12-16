@@ -2,7 +2,7 @@
 
 import { gameLabel } from "@/lib/utils";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";

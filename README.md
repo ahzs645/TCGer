@@ -1,6 +1,6 @@
 # TCGer (TCG Collection Manager)
 
-TCGer is a multi-game trading card collection manager with a Node/Express API, a Next.js web client, SwiftUI and Android clients, and optional local cache services. Built-in adapters cover Pokémon, Magic: The Gathering, Yu-Gi-Oh!, Disney Lorcana, One Piece, and Dragon Ball Super; community game packages extend the catalogs. Some providers, including Dragon Ball search, require configured API credentials.
+TCGer is a multi-game trading card collection manager with a Node/Express API, a Vite React web client, SwiftUI and Android clients, and optional local cache services. Built-in adapters cover Pokémon, Magic: The Gathering, Yu-Gi-Oh!, Disney Lorcana, One Piece, and Dragon Ball Super; community game packages extend the catalogs. Some providers, including Dragon Ball search, require configured API credentials.
 
 The public browser demo uses sample/browser-local data. iOS phone-only data stays on the device. Connected clients share account data only when they use the same authenticated server. See [supported modes and upgrades](docs/backend-modes.md) for the capability boundaries and [audit remediation](docs/audit-remediation-2026-10-31.md) for implementation and verification evidence.
 
@@ -16,12 +16,12 @@ The public browser demo uses sample/browser-local data. iOS phone-only data stay
 
 ## Repo layout
 - `apps/server/` - Express + Prisma API service.
-- `apps/web/` - Next.js 16.4 web app (app router).
+- `apps/web/` - Vite React single-page web app with a small Node server for auth and asset proxies.
 - `services/` - Optional cache services (scryfall-bulk, ygo-cache, tcgdex-cache, pokemon-cache).
 - `docker/` - Compose files, nginx gateway, cache backup scripts.
 - `mobile-apps/` - iOS SwiftUI and Android Jetpack Compose clients plus the Expo React Native preview.
 - `packages/client-runtime/` - shared Effect services, session-aware HTTP and local collection logic.
-- `packages/client-ui/` - collection screens shared between React Native and Next.js via React Native Web.
+- `packages/client-ui/` - collection screens shared between React Native and the web app via React Native Web.
 - `docs/` - Starlight documentation site source + OpenAPI spec.
 
 ## Adding games
@@ -51,7 +51,7 @@ pnpm run dev:frontend
 Open the app at `http://localhost:3003`.
 
 This starts:
-- the frontend locally with normal Next.js hot reload
+- the frontend locally with Vite hot reload
 - the Dockerized backend on `http://localhost:3004`
 - Convex for account data, authentication, and atomic inventory operations
 
@@ -131,7 +131,7 @@ APP_ORIGIN=http://localhost:3003 \
 PORT=3004 pnpm run dev
 ```
 
-In a third terminal, point the Next.js frontend at Express:
+In a third terminal, point the web app at Express:
 ```bash
 cd apps/web
 NEXT_PUBLIC_SITE_URL=http://localhost:3003 \
@@ -192,7 +192,7 @@ Development fallbacks are defined in `apps/server/src/config/env.ts` and `convex
 
 Frontend:
 - `NEXT_PUBLIC_API_BASE_URL` (public API base; typically `http://localhost:3003/api` with nginx).
-- `BACKEND_API_ORIGIN` (internal API origin for server-side Next.js fetches).
+- `BACKEND_API_ORIGIN` (internal API origin the web server proxies `/health` and the optional local API path to).
 - `NEXT_PUBLIC_CATALOG_BASE_URL` (production R2 catalog root; local development defaults to `/catalog`).
 - `NEXT_PUBLIC_PACK_ASSET_BASE_URL` (production R2 origin for projected pack-opening wrappers; local development uses bundled assets).
 - Collection requests use the authenticated Express API exclusively. Do not configure browser-to-Convex collection HTTP calls or send `X-TCGER-*` identity headers from browser code.

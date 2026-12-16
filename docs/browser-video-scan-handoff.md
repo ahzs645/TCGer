@@ -164,7 +164,7 @@ From repo root:
 pnpm --filter @tcg/web run dev:host
 ```
 
-That starts Next.js on port `3003`.
+That starts the web dev server on port `3003`.
 
 ## Local Frontend Environment
 
@@ -217,7 +217,7 @@ This avoids browser-side CORS problems during local UI development.
 
 - Start command: `pnpm --filter @tcg/web run dev:host`
 - URL: `http://localhost:3003/scan`
-- Uses local Next.js frontend
+- Uses the local web dev server
 - Proxies REST traffic to the live backend
 - Uses single-user mode for easier testing
 

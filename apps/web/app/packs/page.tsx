@@ -1,6 +1,6 @@
 // @tcger-feature {"id":"packOpening.browse","platform":"web","status":"implemented"}
 
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { PackOpening } from "@/components/packs/pack-opening";

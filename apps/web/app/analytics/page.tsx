@@ -4,7 +4,7 @@
 
 import { gameLabel } from "@/lib/utils";
 
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {

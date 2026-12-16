@@ -6,7 +6,7 @@ import { cardSupportsPrintSelection } from "@tcg/api-types";
 import { gameLabel } from "@/lib/utils";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

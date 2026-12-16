@@ -1,6 +1,6 @@
 // @tcger-feature {"id":"scanner.debug.replay","platform":"web","status":"implemented"}
 
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 import { ScanReviewLab } from "@/components/scan/scan-review-lab";
 import { ScannerAssetDiagnostics } from "@/components/scan/scanner-asset-diagnostics";
 import { Badge } from "@/components/ui/badge";

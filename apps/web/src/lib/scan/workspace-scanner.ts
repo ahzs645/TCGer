@@ -1,3 +1,4 @@
+import runtimeUrl from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 import { isCardBack, rejectedBack } from "@tcg/client-runtime/card-backs";
 import { checkOcr, ocrAssets, offlineText } from "./workspace-ocr";
 import { packGallery } from "./packed-gallery.mjs";
@@ -35,10 +36,6 @@ import {
   type Game,
 } from "./workspace-recognition";
 
-const runtimeUrl = new URL(
-  "onnxruntime-web/ort-wasm-simd-threaded.wasm",
-  import.meta.url,
-).href;
 type Package = { index: ArrayBuffer; model: ArrayBuffer };
 type Status = Descriptor & { runtime: string; size: number };
 const db = new Dexie("tcger-workspace-scanner") as Dexie & {

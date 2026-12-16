@@ -14,7 +14,7 @@ APP_ICON_DIR = REPO_ROOT / "mobile-apps" / "ios" / "TCGer" / "TCGer" / "Assets.x
 SVG_TARGETS = [
     REPO_ROOT / "apps" / "web" / "public" / "logo.svg",
     REPO_ROOT / "apps" / "web" / "public" / "favicon.svg",
-    REPO_ROOT / "apps" / "web" / "app" / "icon.svg",
+    REPO_ROOT / "apps" / "web" / "public" / "icon.svg",
     REPO_ROOT / "docs" / "logo.svg",
     REPO_ROOT / "marketing-site" / "public" / "logo.svg",
     REPO_ROOT / "marketing-site" / "dist" / "logo.svg",
@@ -28,7 +28,7 @@ PNG_TARGETS = {
     APP_ICON_DIR / "icon-64.png": 64,
     APP_ICON_DIR / "icon-32.png": 32,
     APP_ICON_DIR / "icon-16.png": 16,
-    REPO_ROOT / "apps" / "web" / "app" / "icon.png": 32,
+    REPO_ROOT / "apps" / "web" / "public" / "icon.png": 32,
 }
 
 APP_ICON_PADDING = 176

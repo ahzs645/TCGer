@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/lib/navigation";
+import { usePathname } from "@/lib/navigation";
 import {
   Heart,
   LayoutDashboard,
@@ -235,7 +235,6 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
               className="flex shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-semibold coarse:min-h-11"
               data-oid="vv0.7_x"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.svg"
                 alt="TCGer logo"

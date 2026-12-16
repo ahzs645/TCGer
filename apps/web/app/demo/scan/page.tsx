@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ScannerWorkbench } from "@/components/scan/scanner-workbench";

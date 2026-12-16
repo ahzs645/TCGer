@@ -3,7 +3,7 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { Archive } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";

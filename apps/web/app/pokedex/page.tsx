@@ -1,6 +1,6 @@
 // @tcger-feature {"id":"pokedex.browse","platform":"web","status":"implemented"}
 
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { PokedexContent } from "@/components/pokedex/pokedex-content";

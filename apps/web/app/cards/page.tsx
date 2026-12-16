@@ -1,7 +1,7 @@
 // @tcger-feature {"id":"cards.search","platform":"web","status":"implemented"}
 
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { CardSearchPanel } from "@/components/cards/card-search-panel";
 

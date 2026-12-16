@@ -1,6 +1,6 @@
 # Cross-platform parity framework decision
 
-TCGer keeps three native presentation stacks: Next.js/React for web, SwiftUI for
+TCGer keeps three native presentation stacks: Vite/React for web, SwiftUI for
 iOS, and Jetpack Compose for Android. Parity is therefore defined as a product
 contract and verified at public UI boundaries; it is not inferred from shared
 source code.

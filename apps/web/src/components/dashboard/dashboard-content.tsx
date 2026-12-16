@@ -2,7 +2,7 @@
 
 "use client";
 
-import dynamic from "next/dynamic";
+import dynamic from "@/lib/dynamic";
 import { gameLabel } from "@/lib/utils";
 
 import { useEffect, useMemo, useState } from "react";
@@ -15,8 +15,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/lib/navigation";
+import { usePathname } from "@/lib/navigation";
 
 import { AchievementsSection } from "@/components/achievements/achievements-section";
 import {

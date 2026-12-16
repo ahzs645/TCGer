@@ -4,7 +4,7 @@
 
 import { gameLabel } from "@/lib/utils";
 
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,

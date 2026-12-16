@@ -39,7 +39,7 @@ Native login supplies the configured API origin. If native clients connect to a
 different host/port from `SITE_URL`, include that client-facing API origin and the
 website origin in `BETTER_AUTH_TRUSTED_ORIGINS`; do not disable origin validation.
 
-The frontend runs natively on your machine with full Next.js hot reload speed at `http://localhost:3003`. It connects to the backend directly at `http://localhost:3004` (no `/api` prefix — that path is only used when you run the nginx gateway in full Docker mode). Collection bridge requests always go through this authenticated Express API; browser code must not call Convex HTTP actions or send `X-TCGER-*` identity headers directly.
+The frontend runs natively on your machine with Vite hot reload at `http://localhost:3003`. It connects to the backend directly at `http://localhost:3004` (no `/api` prefix — that path is only used when you run the nginx gateway in full Docker mode). Collection bridge requests always go through this authenticated Express API; browser code must not call Convex HTTP actions or send `X-TCGER-*` identity headers directly.
 
 If the default ports are already in use, override `APP_PORT`, `BACKEND_PORT`, `CONVEX_PORT`, or `CONVEX_SITE_PORT` in `.env.docker` before starting the stack.
 
@@ -54,9 +54,9 @@ pnpm run docker:dev:full
 ```
 
 This additionally starts:
-- `frontend` running Next.js dev server in a container
+- `frontend` running the Vite dev server in a container
 - `gateway` (nginx) exposing the stack on `http://localhost:${APP_PORT:-3003}` and proxying `/api` traffic to the backend
-- `gateway` sends `/api/auth` through Express's auth proxy, which forwards auth traffic to Convex; host development uses the Next.js auth proxy.
+- `gateway` sends `/api/auth` through Express's auth proxy, which forwards auth traffic to Convex; host development uses the web server's auth proxy.
 
 ## Legacy Prisma Mode
 
@@ -142,7 +142,7 @@ Application and cache images use Node 24 LTS. Node 20 reached end of support on
 April 30, 2026; use Node 24 for local development too (Node 22.12 or newer remains supported).
 
 Set the public site, API and Convex URLs before building production images.
-Next.js embeds `NEXT_PUBLIC_*` values in the browser bundle during `next build`;
+The web build compiles `NEXT_PUBLIC_*` values into the browser bundle;
 changing container runtime variables alone will not change those URLs. Compose
 passes them as build arguments as well as runtime variables. Rebuild the frontend
 when changing a public URL. `BACKEND_API_ORIGIN` is also passed at build time for
@@ -172,7 +172,7 @@ docker compose -f docker/docker-compose.prod.yml --env-file .env.docker \
 docker compose -f docker/docker-compose.prod.yml --env-file .env.docker up --build -d
 ```
 
-Uses compiled TypeScript and Next.js standalone output with no development volumes. The frontend image runs as the non-root Node user and contains traced server dependencies plus public/static assets. It does not ship the development toolchain or native TensorFlow. Add `--profile bulk` for cache services in production.
+Uses compiled TypeScript and the built web bundle with no development volumes. The frontend image runs as the non-root Node user and contains only the static bundle and its dependency-free Node server. It does not ship the development toolchain or native TensorFlow. Add `--profile bulk` for cache services in production.
 
 Run the `convex-deploy` command again after changing Convex functions or any deployment environment value. It sets the environment before deploying, which is required because non-local TCGer deployments fail closed when either application secret is absent. `BETTER_AUTH_SECRET` and `TCGER_BRIDGE_SECRET` are passed to the deploy runner; they are not process environment variables on the official backend container. The CLI stores them as Convex deployment environment variables. The bridge secret is also passed to Express so both sides authenticate internal compatibility-route traffic with the same value.
 
@@ -201,7 +201,7 @@ The optional official dashboard was deliberately not added: it needs a separate 
 | `NEXT_PUBLIC_CONVEX_URL` | Browser's Convex WebSocket/API origin. | Frontend runtime/build environment; use the externally routed 3210 origin. |
 | `NEXT_PUBLIC_CONVEX_SITE_URL` | Browser-visible Convex HTTP Actions origin. | Frontend runtime environment; use the externally routed 3211 origin. |
 | `CONVEX_HTTP_ORIGIN` | Express auth/HTTP bridge target. | Backend process env; defaults to internal `http://convex-backend:3211`. |
-| `CONVEX_URL_INTERNAL` / `CONVEX_SITE_URL_INTERNAL` | Next.js server-side Convex and auth-proxy targets. | Frontend process env; default to internal ports 3210/3211. |
+| `CONVEX_URL_INTERNAL` / `CONVEX_SITE_URL_INTERNAL` | Web server auth-proxy targets. | Frontend process env; default to internal ports 3210/3211. |
 
 For legacy Prisma-backed production routes, also add `--profile legacy BACKEND_MODE=hybrid`.
 

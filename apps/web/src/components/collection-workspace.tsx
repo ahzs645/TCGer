@@ -1,8 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import dynamic from "@/lib/dynamic";
+import { Link } from "@/lib/navigation";
+import { useRouter } from "@/lib/navigation";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Display } from "@tcg/client-runtime";
 import { publishInventoryChange } from "@/lib/inventory-events";

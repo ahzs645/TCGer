@@ -2,9 +2,9 @@
 "use client";
 
 import { Download, ScanLine } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 import type {
   PackOpeningPull,
   PackOpeningPullSession,

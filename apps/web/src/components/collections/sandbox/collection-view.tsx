@@ -9,7 +9,7 @@ import {
 
 import { gameLabel } from "@/lib/utils";
 
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import {
   Fragment,
   useCallback,
@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import { Loader2, Sparkles, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";

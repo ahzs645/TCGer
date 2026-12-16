@@ -10,7 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { useTheme } from "next-themes";
 
 import { AccountSettingsDialog } from "@/components/account/account-settings-dialog";

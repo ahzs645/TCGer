@@ -1,39 +1,36 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import { notFound } from "next/navigation";
+import type { Metadata } from "@/lib/metadata";
+import Image from "@/components/ui/image";
+import { notFound } from "@/lib/navigation";
 import { Layers3 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GameBadge } from "@/components/cards/game-badge";
+import { useQuery } from "@tanstack/react-query";
 import { getPublicCollection } from "@/lib/api/public-collections";
-
-const STATIC_EXPORT_SHARE_TOKEN = "__static-export-placeholder__";
-
-// Empty params would cache a route that needs session headers at runtime.
-export const generateStaticParams =
-  process.env.DEMO_EXPORT === "true"
-    ? () => [{ shareToken: STATIC_EXPORT_SHARE_TOKEN }]
-    : undefined;
 
 export const metadata: Metadata = {
   title: "Shared Binder",
 };
 
-export default async function SharedCollectionPage({
+export default function SharedCollectionPage({
   params,
 }: {
-  params: Promise<{ shareToken: string }>;
+  params: { shareToken: string };
 }) {
-  const { shareToken } = await params;
-  if (
-    process.env.DEMO_EXPORT === "true" &&
-    shareToken === STATIC_EXPORT_SHARE_TOKEN
-  ) {
-    notFound();
+  const { shareToken } = params;
+  const { data: collection, isPending } = useQuery({
+    queryKey: ["public-collection", shareToken],
+    queryFn: () => getPublicCollection(shareToken).catch(() => null),
+    retry: false,
+  });
+  if (isPending) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading shared binder…
+      </main>
+    );
   }
-
-  const collection = await getPublicCollection(shareToken).catch(() => null);
   if (!collection) notFound();
 
   return (

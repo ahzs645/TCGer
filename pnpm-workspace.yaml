@@ -32,6 +32,7 @@ catalog:
   tsx: ^4.21.0
   typescript: ^5.9.3
   vite: ^8.3.4
+  vite-plus: 1.11.0
   vitest: ~4.1.11
   wrangler: ^4.148.0
   zod: ^3.25.76
@@ -77,3 +78,16 @@ enablePrePostScripts: true
 permissions:
   expo-sqlite:
     skills: false
+
+minimumReleaseAgeExclude:
+  - "@voidzero-dev/vite-plus-core@8.4.4000"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.11.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.11.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0"
+  - react-router@8.5.5
+  - vite-plus@1.11.0

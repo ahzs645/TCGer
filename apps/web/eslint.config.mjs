@@ -1,22 +1,23 @@
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import prettier from "eslint-config-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
+import tseslint from "typescript-eslint";
 
 const eslintConfig = [
   {
-    ignores: [
-      "node_modules/**",
-      ".next/**",
-      "out/**",
-      "next-env.d.ts",
-      "public/**",
-    ],
+    ignores: ["node_modules/**", "dist/**", "out/**", "public/**", "test-results/**", "playwright-report/**"],
   },
-  ...nextCoreWebVitals,
+  {
+    files: ["**/*.{ts,tsx,mjs,js}"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+  reactHooks.configs.flat.recommended,
   prettier,
   {
-    // New opinionated rules introduced by react-hooks v6 (via
-    // eslint-config-next 16). Surfaced as warnings until the existing code
-    // is migrated case by case.
+    // Opinionated rules introduced by react-hooks v6. Surfaced as warnings
+    // until the existing code is migrated case by case.
     rules: {
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/refs": "warn",

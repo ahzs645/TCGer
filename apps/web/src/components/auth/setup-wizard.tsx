@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { useRouter } from "@/lib/navigation";
+import Image from "@/components/ui/image";
 import { authClient, signUp, signIn } from "@/lib/auth-client";
 import { beginAuthAction } from "@/lib/auth-lifecycle";
 import { toAuthUser } from "@/lib/auth-helpers";

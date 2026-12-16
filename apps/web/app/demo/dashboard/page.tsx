@@ -4,7 +4,7 @@ import { DashboardContent } from "@/components/dashboard/dashboard-content";
 /**
  * Demo dashboard — renders the same dashboard as the root page so that the
  * demo stays inside the /demo/* path.  The GitHub Pages deployment only
- * includes /demo and /_next from the Next.js static export; redirecting to
+ * includes /demo and the bundle from the static demo build; redirecting to
  * "/" would land on the marketing site instead of the app dashboard.
  */
 export default function DemoDashboardPage() {

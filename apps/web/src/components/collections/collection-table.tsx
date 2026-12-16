@@ -2,7 +2,7 @@
 
 import { gameLabel } from "@/lib/utils";
 
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import {
   useCallback,
   useEffect,
@@ -11,7 +11,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import {
   Download,
   Filter,

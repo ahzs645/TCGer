@@ -91,7 +91,7 @@ Local fallback values live in `apps/server/src/config/env.ts` and `convex-backen
 ### Frontend
 
 - `NEXT_PUBLIC_API_BASE_URL` (for browser requests)
-- `BACKEND_API_ORIGIN` (for server-side Next.js requests)
+- `BACKEND_API_ORIGIN` (origin the web server proxies `/health` to)
 
 ## Backend modes and capabilities
 

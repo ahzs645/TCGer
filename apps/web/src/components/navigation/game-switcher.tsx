@@ -33,7 +33,6 @@ function GameIcon({
     return <Layers className="h-4 w-4" aria-hidden="true" />;
   }
   return (
-    /* eslint-disable-next-line @next/next/no-img-element */
     <img
       src={icon}
       alt=""

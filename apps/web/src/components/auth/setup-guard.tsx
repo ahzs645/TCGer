@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { useRouter, usePathname } from "next/navigation";
+import Image from "@/components/ui/image";
+import { useRouter, usePathname } from "@/lib/navigation";
 import { LogIn } from "lucide-react";
 import { checkSetupRequired } from "@/lib/api/auth";
 import { useSession } from "@/lib/auth-client";

@@ -284,7 +284,6 @@ export function PackCardCloseUp({
                   />
                 </CardFace>
                 <CardFace back hidden={!showingBack}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={getCardBackImage(pull.tcg)}
                     alt={`Back of ${pull.name}`}

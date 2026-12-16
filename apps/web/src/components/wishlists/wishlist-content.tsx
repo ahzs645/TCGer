@@ -4,8 +4,8 @@
 
 import { gameLabel } from "@/lib/utils";
 
-import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import Image from "@/components/ui/image";
+import { useSearchParams } from "@/lib/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
