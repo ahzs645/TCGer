@@ -35,10 +35,10 @@ function routePath(directory: string): string {
 /** Layout files between the root layout and the page, outermost first. */
 function layoutLoaders(directory: string) {
   const segments = directory.split("/").filter(Boolean);
-  const loaders: Array<() => Promise<LayoutModule>> = [];
+  const loaders: Array<{ depth: number; load: () => Promise<LayoutModule> }> = [];
   for (let depth = 1; depth <= segments.length; depth++) {
-    const loader = layouts[`${APP}/${segments.slice(0, depth).join("/")}/layout.tsx`];
-    if (loader) loaders.push(loader);
+    const file = `${APP}/${segments.slice(0, depth).join("/")}/layout.tsx`;
+    if (file in layouts) loaders.push({ depth, load: layouts[file] });
   }
   return loaders;
 }
@@ -62,9 +62,12 @@ const pageRoutes: RouteObject[] = Object.entries(pages).map(([file, loadPage]) =
     path: routePath(directory),
     ErrorBoundary: RouteError,
     lazy: async () => {
-      const [page, ...wrappers] = await Promise.all([loadPage(), ...loadLayouts.map((load) => load())]);
+      const [page, ...wrappers] = await Promise.all([loadPage(), ...loadLayouts.map(({ load }) => load())]);
       const Page = page.default;
-      const title = resolveTitle([...wrappers.map((layout) => layout.metadata), page.metadata]);
+      const title = resolveTitle(
+        wrappers.map((layout, index) => ({ depth: loadLayouts[index].depth, metadata: layout.metadata })),
+        { depth: directory.split("/").filter(Boolean).length, metadata: page.metadata },
+      );
       function Component() {
         const params = useParams() as RouteParams;
         const content = wrappers.reduceRight<ReactNode>(

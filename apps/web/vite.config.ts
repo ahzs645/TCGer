@@ -37,7 +37,12 @@ function serverRoutes(env: Record<string, string | undefined>): Plugin {
           if (!response) return next();
           await sendWebResponse(res, response);
         } catch (error) {
-          next(error);
+          // An unreachable upstream is a bad gateway, as in production, not a
+          // dev-server failure to cover the page with.
+          server.config.logger.warn(`[server routes] ${req.method} ${req.url}: ${String(error)}`);
+          if (res.headersSent) return void res.end();
+          res.writeHead(502, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Upstream request failed");
         }
       });
     },
