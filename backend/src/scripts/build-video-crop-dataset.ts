@@ -11,7 +11,7 @@
  * buffer zone absorbs transition frames on window edges.
  *
  * Usage:
- *   npm run tsx src/scripts/build-video-crop-dataset.ts -- \
+ *   pnpm run tsx src/scripts/build-video-crop-dataset.ts -- \
  *     --video <video.mp4> \
  *     --ground-truth fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json \
  *     --out-dir /tmp/tcger-video-crops

@@ -5,17 +5,17 @@
   "type": "module",
   "scripts": {
     "prepare:openapi": "node scripts/sync-openapi.mjs",
-    "dev": "npm run prepare:openapi && vite",
-    "build": "npm run prepare:openapi && vite build",
-    "build:local": "npm run prepare:openapi && vite build",
-    "preview": "npm run prepare:openapi && vite preview"
+    "dev": "pnpm run prepare:openapi && vite",
+    "build": "pnpm run prepare:openapi && vite build",
+    "build:local": "pnpm run prepare:openapi && vite build",
+    "preview": "pnpm run prepare:openapi && vite preview"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.6.0",
-    "vite": "^7.1.5"
+    "@vitejs/plugin-react": "catalog:",
+    "vite": "catalog:"
   }
 }

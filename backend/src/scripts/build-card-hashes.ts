@@ -54,7 +54,7 @@ function parseSupportedTcg(value: string | undefined): SupportedTcg {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run build:hashes -- --tcg pokemon [--force] [--limit 1000] [--set-code sv7] [--library-dir /tmp/card-library]
+  pnpm run build:hashes --tcg pokemon [--force] [--limit 1000] [--set-code sv7] [--library-dir /tmp/card-library]
 
 Environment fallbacks:
   CARD_HASH_BUILD_TCG

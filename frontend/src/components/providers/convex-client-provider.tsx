@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
+import {
+  ConvexBetterAuthProvider,
+  type AuthClient,
+} from "@convex-dev/better-auth/react";
 import { ConvexReactClient } from "convex/react";
 
 import { authClient, useSession } from "@/lib/auth-client";
@@ -96,7 +99,9 @@ export function ConvexClientProvider({
   return (
     <ConvexBetterAuthProvider
       client={convexClient}
-      authClient={authClient}
+      // The adapter derives its AuthClient from a generic plugin list, which
+      // collapses useSession().data to never once its own type imports resolve.
+      authClient={authClient as unknown as AuthClient}
       initialToken={initialToken}
       data-oid="40dpbt1"
     >

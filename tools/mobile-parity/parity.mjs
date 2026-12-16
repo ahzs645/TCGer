@@ -356,7 +356,7 @@ function checkGenerated(manifest) {
   const errors = [];
   for (const [file, expected] of expectedFiles(manifest)) {
     if (!fs.existsSync(file)) errors.push(`missing generated file ${path.relative(rootDir, file)}`);
-    else if (fs.readFileSync(file, "utf8") !== expected) errors.push(`stale generated file ${path.relative(rootDir, file)}; run npm run parity:generate`);
+    else if (fs.readFileSync(file, "utf8") !== expected) errors.push(`stale generated file ${path.relative(rootDir, file)}; run pnpm run parity:generate`);
   }
   return errors;
 }

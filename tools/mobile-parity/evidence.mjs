@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const digest = data => createHash('sha256').update(data).digest('hex');
 export function sourceIdentity() {
-  const candidates = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', '--', 'frontend', 'mobile-apps', 'backend', 'convex-backend', 'packages', 'mobile-parity', 'tools/mobile-parity', 'package.json', 'package-lock.json', '.github/workflows/mobile-parity.yml'], {cwd: root, encoding: 'utf8'}).split('\0').filter(Boolean);
+  const candidates = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', '--', 'frontend', 'mobile-apps', 'backend', 'convex-backend', 'packages', 'mobile-parity', 'tools/mobile-parity', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/mobile-parity.yml'], {cwd: root, encoding: 'utf8'}).split('\0').filter(Boolean);
   const files = [...new Set(candidates)].filter(file => /\.(swift|kt|kts|ts|tsx|mjs|cjs|js|sh|json|yaml|yml|pbxproj|xcconfig|plist|properties|xml)$/.test(file) && !/\/(results|build|node_modules|\.next|Resources|assets|public|test-results)\//.test(file));
   const hash = createHash('sha256');
   for (const file of files.sort()) {

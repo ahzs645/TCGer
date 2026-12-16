@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "frontend-demo",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev:host"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@tcg/frontend", "run", "dev:host"],
       "port": 3003
     },
     {

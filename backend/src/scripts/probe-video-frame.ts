@@ -99,7 +99,7 @@ function parseOptions(argv: string[]): ProbeOptions {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run probe:video-frame -- --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/tcger-video-frame-probe`);
+  pnpm run probe:video-frame --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/tcger-video-frame-probe`);
 }
 
 function scoreVideoResult(result: ScanResult): number {

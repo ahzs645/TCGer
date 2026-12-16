@@ -2,9 +2,9 @@
  * Build artwork fingerprint database from card images.
  *
  * Two modes:
- *   Local:    CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon npm run build:artwork -- --tcg pokemon
+ *   Local:    CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon pnpm run build:artwork --tcg pokemon
  *   API:      CARD_SCAN_DATA_DIR=/var/lib/tcger-card-scan POKEMON_API_BASE_URL=http://tcger-tcgdex:4040 \
- *             npm run build:artwork -- --tcg pokemon --from-api
+ *             pnpm run build:artwork --tcg pokemon --from-api
  *
  * Local mode reads images from {dataDir}/images/{setCode}/*.png
  * API mode fetches card list + images from the TCGdex/Scryfall/YGO API

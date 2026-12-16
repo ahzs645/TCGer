@@ -1,5 +1,5 @@
 // Opt-in release smoke test. Run from the monorepo root with
-// npx tsx tools/scanner-workspace-probe.ts
+// pnpm exec tsx tools/scanner-workspace-probe.ts
 // Downloads the published web packages and three pinned catalog controls.
 // Optional --sessions reads labeled photos locally. No photos are uploaded.
 import { recoverOrientation } from "../packages/client-runtime/src/scanner";

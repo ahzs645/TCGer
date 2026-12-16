@@ -13,21 +13,21 @@ cp frontend/.env.local.example frontend/.env.local
 # Use different random values of at least 32 characters.
 
 # Start the primary supported Convex and Express services
-npm run docker:dev
+pnpm run docker:dev
 
 # In a separate terminal, run the frontend on your host
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 This starts:
 - `convex-backend` serving Convex functions and Better Auth
-- `backend` running `npm run dev` with hot reload (code mounted from your host), exposed on `localhost:3004`
+- `backend` running `pnpm run dev` with hot reload (code mounted from your host), exposed on `localhost:3004`
 
 The default uses public catalog provider URLs and does not require Postgres or
-bulk workers. Run `npm ci` from the repository root before starting the host
+bulk workers. Run `pnpm install --frozen-lockfile` from the repository root before starting the host
 frontend. Clone with `--recurse-submodules` so the pack-core dependency is present.
 
-Development runs `npm run dev:local` inside the Convex service. This local-only
+Development runs `pnpm run dev:local` inside the Convex service. This local-only
 bootstrap applies the declared authentication, bridge, origin, and provider
 settings to the deployment environment before the service becomes healthy.
 It preserves the selected local database and verifies the authenticated bridge.
@@ -50,7 +50,7 @@ Run everything in Docker (frontend hot reload is slightly slower due to containe
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-npm run docker:dev:full
+pnpm run docker:dev:full
 ```
 
 This additionally starts:
@@ -67,7 +67,7 @@ Use this only for still-unmigrated Prisma routes. See the operation-level
 backend's atomic sales, intake, linked purchases, or trade settlement.
 
 ```bash
-npm run docker:dev:legacy
+pnpm run docker:dev:legacy
 ```
 
 This adds:
@@ -84,10 +84,10 @@ Enable card data cache services with the `bulk` profile:
 
 ```bash
 # Backend-only + bulk caches
-npm run docker:dev:bulk
+pnpm run docker:dev:bulk
 
 # Full stack + bulk caches
-npm run docker:dev:full:bulk
+pnpm run docker:dev:full:bulk
 ```
 
 - `scryfall-bulk` — Magic card cache. Set `SCRYFALL_API_BASE_URL=http://scryfall-bulk:4010`.
@@ -112,7 +112,7 @@ Use the separate card-scan compose file when you want to build a standalone loca
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-CARD_HASH_BUILD_FORCE=true npm run docker:hash:pokemon
+CARD_HASH_BUILD_FORCE=true pnpm run docker:hash:pokemon
 ```
 
 This starts only:
@@ -241,16 +241,16 @@ docker run --rm --mount "type=volume,src=$volume_name,dst=/target" \
 $compose start
 ```
 
-Keep `INSTANCE_NAME` and `INSTANCE_SECRET` with the backup. Changing the root secret invalidates existing admin keys and sessions. For version-to-version migration, also take a logical `npx convex export`, save `npx convex env list`, and use `npx convex import --replace-all` as described by Convex's upgrade guide.
+Keep `INSTANCE_NAME` and `INSTANCE_SECRET` with the backup. Changing the root secret invalidates existing admin keys and sessions. For version-to-version migration, also take a logical `pnpm exec convex export`, save `pnpm exec convex env list`, and use `pnpm exec convex import --replace-all` as described by Convex's upgrade guide.
 
 ## Notes
-- Node modules live inside the container; each start runs `npm install` to sync dependencies.
+- Node modules live inside the container; the backend service runs `pnpm install --frozen-lockfile` on start to sync dependencies. Each workspace keeps its own `node_modules`, so the compose file preserves one per mounted package.
 - Development Convex state is persisted at `/app/convex-backend/.convex`; production self-hosted state uses the same named volume at the official image path `/convex/data`.
 - In full Docker mode, access the frontend at `http://localhost:${APP_PORT:-3003}`. API requests are served at `http://localhost:${APP_PORT:-3003}/api`.
 - In host frontend mode, the backend is exposed on `localhost:${BACKEND_PORT:-3004}`.
 - Postgres is only started when the `legacy` profile is enabled. When active, the database is accessible on `localhost:5432` with credentials from `.env.docker`.
 
 ## Common Commands
-- `npm run docker:down` — stop and remove containers.
-- `npm run docker:down:volumes` — stop containers and delete volumes.
+- `pnpm run docker:down` — stop and remove containers.
+- `pnpm run docker:down:volumes` — stop containers and delete volumes.
 - `docker compose -f docker/docker-compose.yml --env-file .env.docker logs -f backend` — tail backend logs.

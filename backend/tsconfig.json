@@ -4,6 +4,7 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "moduleResolution": "node",
+    "lib": ["ES2022"],
     "types": ["node"],
     "paths": {
       "@tcg/api-types": ["packages/api-types/dist/index.d.ts"],

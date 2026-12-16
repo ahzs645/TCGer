@@ -2,7 +2,8 @@
 module.exports = {
   preset: "ts-jest",
   testEnvironment: "node",
-  transformIgnorePatterns: ["/node_modules/(?!(effect|@standard-schema)/)"],
+  // pnpm nests packages under node_modules/.pnpm/<id>/node_modules/<name>.
+  transformIgnorePatterns: ["/node_modules/(?!(\\.pnpm|effect|@standard-schema)/)"],
   transform: {
     "^.+\\.js$": "<rootDir>/jest-esm.cjs",
     "^.+\\.tsx?$": [

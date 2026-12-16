@@ -13,7 +13,7 @@
  * the current index, which can require many hours and substantial storage.
  *
  * Usage:
- *   npx tsx src/scripts/evaluate-full-card-embeddings.ts \
+ *   pnpm exec tsx src/scripts/evaluate-full-card-embeddings.ts \
  *     --evaluation /path/to/tcger-recognition-gate-final.json \
  *     --index ../frontend/public/scan-index/pokemon-embeddings.json \
  *     --output-dir /path/to/output \

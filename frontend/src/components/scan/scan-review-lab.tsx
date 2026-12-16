@@ -17,7 +17,7 @@
  *  - optionally a ground-truth fixture (video-recognition-ground-truth)
  *
  * Preprocess example (1 fps, full-res crops, gate, fast native backend):
- *   npm --prefix backend run scan:video-live-stream -- \
+ *   pnpm --filter @tcg/backend run scan:video-live-stream \
  *     --video <video.mp4> --sample-seconds 1 \
  *     --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
  *     --full-res-crops --native-backend --out-dir /tmp/scan-review

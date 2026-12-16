@@ -28,7 +28,7 @@ const RECOGNITION_CONTRACT = "tcger-two-stage-recognition-v2";
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-ios-scan-pack -- \\
+  pnpm run assets:r2:publish-ios-scan-pack \\
     --game yugioh --version 1 \\
     --model-package /path/CardEmbeddings-arcface.mlpackage \\
     --vectors /path/CardsIndexVectors-arcface.bin \\

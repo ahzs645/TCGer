@@ -13,17 +13,19 @@
     "format": "prettier --write \"convex/**/*.ts\" \"*.{ts,js,json,md}\""
   },
   "dependencies": {
-    "@tcg/api-types": "*",
-    "@convex-dev/better-auth": "^0.12.5",
+    "@convex-dev/better-auth": "catalog:",
     "@opentelemetry/api": "^1.9.1",
-    "better-auth": "~1.6.33",
-    "convex": "^1.34.1"
+    "@tcg/api-types": "workspace:*",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
-    "@types/node": "^20.8.10",
+    "@types/node": "catalog:",
     "convex-test": "^0.0.60",
-    "typescript": "^5.2.2",
-    "vitest": "~4.1.11"
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

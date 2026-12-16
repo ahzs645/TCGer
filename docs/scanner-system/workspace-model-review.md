@@ -96,10 +96,10 @@ Local rebuilds with released Pokémon and Magic data passed the three-platform c
 
 ## Repeat the release check
 
-After `npm ci` at the repository root, run the following on a connected development machine with Node 24 and ONNX Runtime for Node. The command downloads the public release and three hash-pinned catalog controls. It does not require a paid Hugging Face job.
+After `pnpm install --frozen-lockfile` at the repository root, run the following on a connected development machine with Node 24 and ONNX Runtime for Node. The command downloads the public release and three hash-pinned catalog controls. It does not require a paid Hugging Face job.
 
 ```sh
-npx tsx tools/scanner-workspace-probe.ts > scanner-probes.jsonl
+pnpm exec tsx tools/scanner-workspace-probe.ts > scanner-probes.jsonl
 ```
 
 Each game has one artifact record followed by 11 probes. Compare the artifact hashes before comparing results. `correctTop` measures the top candidate for a positive example. `eligible` evaluates one frame before focus filtering or the three-frame stability rule. The command fails if an eligible pick is wrong, a clean control disappears from the results, an input changes unexpectedly, or verification fails. Inspect incorrect first choices even when the scanner abstains.
@@ -107,7 +107,7 @@ Each game has one artifact record followed by 11 probes. Compare the artifact ha
 For the seven reference sessions, point the tool at the parent of the extracted `scan-session-*/frame-*.jpg` directories. Only labeled frames are read. The command downloads the released model assets, reads photos locally and outputs aggregate JSON per game.
 
 ```sh
-npx tsx tools/scanner-workspace-probe.ts --sessions /path/to/reference-sessions
+pnpm exec tsx tools/scanner-workspace-probe.ts --sessions /path/to/reference-sessions
 ```
 
 ## Browser verification

@@ -40,8 +40,8 @@ const CONTENT_TYPES = new Map([
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-pack-assets -- --projected-dir <Google Drive folder> [--dry-run] [--wrangler]
-  npm run assets:r2:publish-pack-assets -- --source-manifest <manifest.json> [--dry-run] [--wrangler]
+  pnpm run assets:r2:publish-pack-assets --projected-dir <Google Drive folder> [--dry-run] [--wrangler]
+  pnpm run assets:r2:publish-pack-assets --source-manifest <manifest.json> [--dry-run] [--wrangler]
 
 Options:
   --projected-dir  Folder containing the studio's projected cover exports.

@@ -32,7 +32,7 @@ const ONNX_TYPE = "application/octet-stream";
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-scan-index -- [--dry-run [--manifest-out PATH]] [--wrangler]
+  pnpm run assets:r2:publish-scan-index [--dry-run [--manifest-out PATH]] [--wrangler]
 
 Options:
   --source-dir  Generated artifact directory (default: frontend/public/scan-index).

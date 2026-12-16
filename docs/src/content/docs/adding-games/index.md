@@ -18,7 +18,7 @@ These pages describe the current repository implementation. They do not establis
 The fixture generator, run from the repository root, reproduces the example files and their hashes:
 
 ```sh
-npx tsx tools/game-packages/build-future-game-fixture.ts
+pnpm exec tsx tools/game-packages/build-future-game-fixture.ts
 ```
 
 This regenerates the Star Garden example; it is not a converter for your own game. Its prices are fictional and expire on October 1, 2026. It includes no scanner model.

@@ -467,7 +467,7 @@ cd /Users/ahmadjalil/github/TCGer/backend
 # Scan a single video segment
 NODE_ENV=test BACKEND_MODE=convex CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video '/path/to/video.mp4' \
   --tcg pokemon \
   --fps 1 \
@@ -481,12 +481,12 @@ npm run scan:video -- \
 
 # Build artwork fingerprints from local images
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run build:artwork -- --tcg pokemon
+pnpm run build:artwork --tcg pokemon
 
 # Build artwork fingerprints from API
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
 POKEMON_API_BASE_URL=http://localhost:4040 \
-npm run build:artwork -- --tcg pokemon --from-api
+pnpm run build:artwork --tcg pokemon --from-api
 ```
 
 ### CLI Flags for scan:video

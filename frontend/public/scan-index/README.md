@@ -46,13 +46,13 @@ service; port-forward it to `127.0.0.1:4040`).
 ```bash
 cd backend
 # Build the Pokémon index (DINOv2-small, int8). ~8–15 min over ~21.9k cards.
-npx tsx src/scripts/build-embedding-index.ts \
+pnpm exec tsx src/scripts/build-embedding-index.ts \
   --tcg pokemon --api-url http://127.0.0.1:4040 \
   --model onnx-community/dinov2-small --encoder dinov2 \
   --out ../frontend/public/scan-index/pokemon-embeddings.json
 
 # Build one ArcFace web index from trainer outputs (no image API needed).
-npx tsx src/scripts/build-arcface-web-index.ts \
+pnpm exec tsx src/scripts/build-arcface-web-index.ts \
   --bin <path-to>/CardsIndexVectors-arcface.bin \
   --metadata <path-to>/CardsIndexMetadata.json \
   --tcg magic \
@@ -61,15 +61,15 @@ npx tsx src/scripts/build-arcface-web-index.ts \
 
 # Refresh the versioned manifest the loader checks (arcface preferred by
 # default; --prefer dinov2 to roll the fleet back).
-npx tsx src/scripts/update-scan-index-manifest.ts
+pnpm exec tsx src/scripts/update-scan-index-manifest.ts
 
 # Validate and preview the exact R2 upload plan (no credentials needed).
 cd ../
-npm run assets:r2:publish-scan-index -- --dry-run
+pnpm run assets:r2:publish-scan-index --dry-run
 
 # Publish with the current Cloudflare/Wrangler login. S3 credentials are also
 # supported by omitting --wrangler; see cloudflare/README.md.
-npm run assets:r2:publish-scan-index -- --wrangler
+pnpm run assets:r2:publish-scan-index --wrangler
 ```
 
 The loader (`use-video-scan-data.ts`) fetches `manifest.json` first and only

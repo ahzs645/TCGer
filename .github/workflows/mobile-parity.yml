@@ -22,7 +22,8 @@ on:
       - "services/card-geometry/**"
       - "tools/release/**"
       - "backend/jest.config.cjs"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "package.json"
       - ".github/workflows/mobile-parity.yml"
   push:
@@ -46,7 +47,8 @@ on:
       - "services/card-geometry/**"
       - "tools/release/**"
       - "backend/jest.config.cjs"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "package.json"
       - ".github/workflows/mobile-parity.yml"
 
@@ -66,11 +68,12 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm run parity:check
-      - run: npm run release:test
+      - run: pnpm run parity:check
+      - run: pnpm run release:test
       - run: node --test frontend/src/lib/app-links.test.mjs frontend/src/lib/app-associations.test.mjs
       - name: Summarize affected features
         env:
@@ -79,7 +82,7 @@ jobs:
           if ! git cat-file -e "${PARITY_BASE_REF}^{commit}" 2>/dev/null; then
             PARITY_BASE_REF=HEAD
           fi
-          npm --silent run parity:impact -- --base "$PARITY_BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+          pnpm --silent run parity:impact --base "$PARITY_BASE_REF" >> "$GITHUB_STEP_SUMMARY"
 
   geometry-service:
     needs: contract
@@ -114,32 +117,30 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Use workspace-compatible npm
-        run: npm install --global npm@11.19.0 --no-audit --no-fund
+          cache: pnpm
       - name: Install workspace dependencies
         env:
           # These suites never execute native ONNX inference; avoid the optional CUDA download.
           ONNXRUNTIME_NODE_INSTALL: skip
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: Build shared API types
-        run: npm --workspace=@tcg/api-types run build
+        run: pnpm --filter @tcg/api-types run build
       - name: Generate Prisma client for route imports
-        run: npx prisma generate --schema backend/prisma/schema.prisma
+        run: pnpm --filter @tcg/backend exec prisma generate
       - name: Verify capture geometry transport and local-only behavior
         run: |
-          npm exec --workspace=@tcg/backend -- jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
-          npm --prefix frontend run test:geometry
+          pnpm --filter @tcg/backend exec jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
+          pnpm --filter @tcg/frontend run test:geometry
       - name: Check shared clients and React Native contract fixtures
-        run: npm run clients:check
+        run: pnpm run clients:check
       - name: Verify web consumers and Express routes
-        run: npm run api-contracts:js
+        run: pnpm run api-contracts:js
       - name: Verify Convex HTTP actions and persistence
-        run: npm run api-contracts:convex
+        run: pnpm run api-contracts:convex
       - name: Upload API contract evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -161,6 +162,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -173,7 +175,7 @@ jobs:
       - name: Verify Android capability, link and lock regressions
         run: mobile-apps/android/gradlew -p mobile-apps/android testDebugUnitTest --tests '*ServerCapabilityStoreTest' --tests '*AppLinkTest' --tests '*DeviceAppLockStateTest' --tests '*ScannerServerGeometryTest' --tests '*ScannerGeometryTransportTest' --no-daemon
       - name: Verify Android API serialization and decoding
-        run: npm run api-contracts:android
+        run: pnpm run api-contracts:android
       - name: Upload Android API evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -220,7 +222,7 @@ jobs:
           disable-animations: true
           script: |
             mobile-apps/android/gradlew -p mobile-apps/android connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ahmadjalil.tcger.ui.screens.ScannerServerGeometryCropTest --no-daemon
-            npm run parity:android
+            pnpm run parity:android
       - name: Upload Android results
         if: always()
         uses: actions/upload-artifact@v7
@@ -237,24 +239,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Use workspace-compatible npm
-        run: npm install --global npm@11.19.0 --no-audit --no-fund
+          cache: pnpm
       - name: Install workspace dependencies
         env:
           # These suites never execute native ONNX inference; avoid the optional CUDA download.
           ONNXRUNTIME_NODE_INSTALL: skip
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: Build shared API types
-        run: npm --prefix packages/api-types run build
+        run: pnpm --filter @tcg/api-types run build
       - name: Install Playwright browsers
-        run: npm --prefix frontend exec -- playwright install --with-deps chromium
+        run: pnpm --filter @tcg/frontend exec playwright install --with-deps chromium
       - name: Run authoritative web parity suite
-        run: npm run parity:web
+        run: pnpm run parity:web
       - name: Upload web results
         if: always()
         uses: actions/upload-artifact@v7
@@ -279,6 +279,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -292,7 +293,7 @@ jobs:
       - name: Require web and Android UI evidence (iOS runs locally)
         run: |
           parity_exit=0
-          npm run parity:report -- --require-platforms web,android || parity_exit=$?
+          pnpm run parity:report --require-platforms web,android || parity_exit=$?
           cat mobile-parity/results/REPORT.md >> "$GITHUB_STEP_SUMMARY"
           exit "$parity_exit"
       - name: Download API contract evidence
@@ -307,7 +308,7 @@ jobs:
         if: always()
         run: |
           api_contract_exit=0
-          npm --silent run api-contracts:report -- --require-targets web,android,express,convex > mobile-parity/results/api-summary.md || api_contract_exit=$?
+          pnpm --silent run api-contracts:report --require-targets web,android,express,convex > mobile-parity/results/api-summary.md || api_contract_exit=$?
           cat mobile-parity/results/api-summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$api_contract_exit"
       - uses: actions/upload-artifact@v7

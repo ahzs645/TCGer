@@ -161,7 +161,7 @@ the shared live backend stack without going through the normal sign-in flow.
 From repo root:
 
 ```bash
-npm --prefix frontend run dev:host
+pnpm --filter @tcg/frontend run dev:host
 ```
 
 That starts Next.js on port `3003`.
@@ -215,7 +215,7 @@ This avoids browser-side CORS problems during local UI development.
 
 ### Local Frontend Against Live Backend
 
-- Start command: `npm --prefix frontend run dev:host`
+- Start command: `pnpm --filter @tcg/frontend run dev:host`
 - URL: `http://localhost:3003/scan`
 - Uses local Next.js frontend
 - Proxies REST traffic to the live backend

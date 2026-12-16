@@ -6,19 +6,19 @@ The Expo preview installs as **TCGer Preview** (`com.ahmadjalil.tcger.preview`).
 
 ## Laptop setup
 
-Use Node 24 LTS and npm 11.19.0. Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received the shared runtime archive, follow its README to choose the patch for your checkout.
+Use Node 24 LTS and pnpm 12.29.0 (`corepack enable`). Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received the shared runtime archive, follow its README to choose the patch for your checkout.
 
 ```sh
 git submodule update --init --recursive
-npm ci
-npm run clients:check
+pnpm install --frozen-lockfile
+pnpm run clients:check
 ```
 
-The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and Next.js, then exercises the shared client and its recorded HTTP interactions. A [loopback test](../tools/library-sync.test.mjs) also connects two clients for one account and a third for another. It checks updates in both directions, suspension, account isolation and the exact write count using local fixtures. On a client-only machine, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` skips the optional ONNX Runtime download. Server recognition tests need their own model and backend setup.
+The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and Next.js, then exercises the shared client and its recorded HTTP interactions. A [loopback test](../tools/library-sync.test.mjs) also connects two clients for one account and a third for another. It checks updates in both directions, suspension, account isolation and the exact write count using local fixtures. On a client-only machine, `pnpm install --frozen-lockfile` leaves dependency install scripts off, so the optional ONNX Runtime download never runs. Server recognition tests need their own model and backend setup.
 
 ### Browser
 
-1. Run `npm run dev:frontend` and visit [the local demo](http://localhost:3003/demo).
+1. Run `pnpm run dev:frontend` and visit [the local demo](http://localhost:3003/demo).
 2. Choose **Enter Demo** and then **Collection workspace** on the dashboard. The demo uses the browser's existing sample data and persists changes locally.
 3. Use **Return to dashboard** for the original web routes. Sign in to a test server through the usual web login to test [the connected workspace](http://localhost:3003/workspace).
 
@@ -27,8 +27,8 @@ The client check builds the shared API types, checks TypeScript for the runtime,
 For the full iOS preview, use a Mac with Xcode and an iOS 26 or newer simulator, CocoaPods and the local TCGer sources. Run these commands from the repository root.
 
 ```sh
-npm run mobile:ios:prepare
-npm run mobile:ios
+pnpm run mobile:ios:prepare
+pnpm run mobile:ios
 ```
 
 The first command regenerates the ignored Expo iOS project and checks its sources, widget dependency, app group, privacy files and resources. Keep custom changes in [the Expo plugin](../mobile-apps/react-native/apple/withTCGer.js) and Swift sources. Re-run preparation after changes to those sources or the plugin. The project check runs without Xcode. The second command installs native dependencies and compiles the app on the Mac.
@@ -41,12 +41,12 @@ Open **On this device → Open local library** and choose **More**. Seeing **iOS
 
 | Command | Use |
 | --- | --- |
-| `npm run dev:mobile` | Start Metro for a compatible SDK 58 Expo Go client. Expo Go uses SQLite and has no custom Swift screens, widgets or native Face ID configuration. |
-| `npm run mobile:ios` | Build and launch on macOS with Xcode, CocoaPods and a simulator. |
-| `npm run mobile:android` | Build and launch with Android Studio, the Android SDK, JDK and a running emulator or USB device. |
-| `npm run mobile:bundle` | Export the iOS and Android JavaScript bundles without installing apps. |
-| `npm run mobile:ios:smoke` | On a fresh preview simulator with the device lock disabled, run the Maestro test that creates one binder per renderer and checks both, then opens a wishlist link. The test adds local data. |
-| `npm run mobile:smoke` | Run the preview demo on one connected device using the Maestro CLI. Install the preview build first and keep Metro running for debug builds. Expo Go has a different application ID. |
+| `pnpm run dev:mobile` | Start Metro for a compatible SDK 58 Expo Go client. Expo Go uses SQLite and has no custom Swift screens, widgets or native Face ID configuration. |
+| `pnpm run mobile:ios` | Build and launch on macOS with Xcode, CocoaPods and a simulator. |
+| `pnpm run mobile:android` | Build and launch with Android Studio, the Android SDK, JDK and a running emulator or USB device. |
+| `pnpm run mobile:bundle` | Export the iOS and Android JavaScript bundles without installing apps. |
+| `pnpm run mobile:ios:smoke` | On a fresh preview simulator with the device lock disabled, run the Maestro test that creates one binder per renderer and checks both, then opens a wishlist link. The test adds local data. |
+| `pnpm run mobile:smoke` | Run the preview demo on one connected device using the Maestro CLI. Install the preview build first and keep Metro running for debug builds. Expo Go has a different application ID. |
 
 The preview opens with three choices.
 
@@ -112,7 +112,7 @@ Use test data and compare each result after **Return to workspace**. React Nativ
 | Photo review | On a server with recognition enabled, choose a game and a test photo or take a photo. The image goes to that server. Review the printing and destination before saving. Test denial of camera access, cancellation and a second photo with the same filename. |
 | Failure recovery | Stop the test server during a read. Check for an error and retry after restarting. After an ambiguous write failure, refresh and inspect the account before submitting again. |
 
-For the browser and API suites, run `npx playwright install chromium`, `npx prisma generate --schema backend/prisma/schema.prisma`, `npm run parity:check`, `npm run parity:web` and `npm run api-contracts:test`. The preview flow is separate from the existing [release checks](../mobile-parity/README.md). Run `npm run verify:ios:local` on macOS and the existing Android suites on a configured Android host. Keep the source and run identity unchanged when merging evidence.
+For the browser and API suites, run `pnpm --filter @tcg/frontend exec playwright install chromium`, `pnpm --filter @tcg/backend exec prisma generate`, `pnpm run parity:check`, `pnpm run parity:web` and `pnpm run api-contracts:test`. The preview flow is separate from the existing [release checks](../mobile-parity/README.md). Run `pnpm run verify:ios:local` on macOS and the existing Android suites on a configured Android host. Keep the source and run identity unchanged when merging evidence.
 
 ## Architecture and remaining work
 

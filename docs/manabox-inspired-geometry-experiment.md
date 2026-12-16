@@ -192,7 +192,7 @@ regression parity; add MTG and physical-device recordings before changing the
 production policy.
 
 ```bash
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/backend run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \
@@ -201,7 +201,7 @@ npm --prefix backend run scan:video-live-stream -- \
   --rectify-mode none \
   --out-dir /tmp/tcger-geometry-none
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/backend run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \
@@ -210,7 +210,7 @@ npm --prefix backend run scan:video-live-stream -- \
   --rectify-mode rescue \
   --out-dir /tmp/tcger-geometry-rescue
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/backend run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \

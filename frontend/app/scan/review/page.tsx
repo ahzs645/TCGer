@@ -26,7 +26,7 @@ export default function ScanReviewPage() {
           identification timeline against a ground-truth fixture to spot missed
           cards. Preprocess with{" "}
           <code className="rounded bg-muted px-1 py-0.5 text-xs">
-            npm --prefix backend run scan:video-live-stream
+            pnpm --filter @tcg/backend run scan:video-live-stream
           </code>{" "}
           and load the resulting JSON here.
         </p>

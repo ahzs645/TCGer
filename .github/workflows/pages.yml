@@ -11,7 +11,8 @@ on:
       - "packages/**"
       - "tools/release/**"
       - "package.json"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - ".gitmodules"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -35,33 +36,25 @@ jobs:
         with:
           submodules: recursive
 
+      - uses: pnpm/action-setup@v4
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            marketing-site/package-lock.json
-            docs/package-lock.json
+          cache: pnpm
 
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
 
-      - name: Use workspace-compatible npm
-        run: npm install --global npm@11.19.0 --no-audit --no-fund
-
       - name: Install dependencies
         env:
           ONNXRUNTIME_NODE_INSTALL: skip
         run: |
-          npm ci
-          npm ci --prefix marketing-site
-          npm ci --prefix docs
+          pnpm install --frozen-lockfile
 
       - name: Build shared API types
-        run: npm --prefix packages/api-types run build
+        run: pnpm --filter @tcg/api-types run build
 
       - name: Build marketing site
         run: |
@@ -72,7 +65,7 @@ jobs:
           if [ "${BASE_PATH%/}" = "$BASE_PATH" ]; then
             BASE_PATH="${BASE_PATH}/"
           fi
-          npm --prefix marketing-site run build -- --base "$BASE_PATH"
+          pnpm --filter @tcg/marketing-site run build --base "$BASE_PATH"
 
       - name: Create static legal and support routes
         run: |
@@ -90,7 +83,7 @@ jobs:
             BASE_PATH="${BASE_PATH}/"
           fi
           DOCS_BASE="${BASE_PATH}docs/"
-          npm --prefix docs run build -- --base "$DOCS_BASE"
+          pnpm --filter @tcg/docs run build --base "$DOCS_BASE"
 
       - name: Copy docs into Pages artifact
         run: |
@@ -124,7 +117,7 @@ jobs:
           fi
           # Remove trailing slash for Next.js basePath (must not end with /)
           BASE_PATH="${BASE_PATH%/}"
-          DEMO_EXPORT=true BASE_PATH="$BASE_PATH" npm --prefix frontend run build:demo
+          DEMO_EXPORT=true BASE_PATH="$BASE_PATH" pnpm --filter @tcg/frontend run build:demo
 
       - name: Copy demo pages into Pages artifact
         run: |

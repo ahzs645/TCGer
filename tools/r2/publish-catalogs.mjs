@@ -39,7 +39,7 @@ const POKEMON_ARTWORK_DIRECTORIES = [
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-catalogs -- [--bucket tcger-assets] [--prefix catalogs] [--data-dir data/catalog] [--require-games pokemon,magic,...] [--pokemon-vectors] [--wrangler] [--allow-unsigned] [--check] [--dry-run]
+  pnpm run assets:r2:publish-catalogs [--bucket tcger-assets] [--prefix catalogs] [--data-dir data/catalog] [--require-games pokemon,magic,...] [--pokemon-vectors] [--wrangler] [--allow-unsigned] [--check] [--dry-run]
 
 Options:
   --pokemon-vectors  Publish imported Pokémon SVG artwork and PNG fallbacks.

@@ -153,7 +153,7 @@ function parseArgs() {
 
 function printUsage() {
   console.log(`Usage:
-  npm run scan:video-live-stream -- --video <video.mp4> [options]
+  pnpm run scan:video-live-stream --video <video.mp4> [options]
 
 Options:
   --sample-seconds <n>  seconds between sampled live frames (default: 5)

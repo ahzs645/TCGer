@@ -145,7 +145,7 @@ use the pinned npm installer, set distinct authentication and bridge secrets,
 deploy Convex functions, and then create the first administrator through setup.
 The administrator-exists check and promotion occur inside one mutation.
 
-Local development uses `npm run dev:local` in `convex-backend`. The bootstrap
+Local development uses `pnpm run dev:local` in `convex-backend`. The bootstrap
 applies authentication, bridge, origin and declared provider settings to the
 Convex deployment environment, then reports readiness after a strict function
 push and an authenticated bridge check. The same bootstrap runs in development
@@ -218,5 +218,5 @@ UI parity. See [the contract boundaries](../mobile-parity/api-contracts/README.m
 and [the remediation evidence](audit-remediation-2026-10-31.md). Native camera,
 biometrics, signed app links, physical-device recovery, and installed-PWA
 offline/update behavior require their actual release artifacts and devices.
-Run iOS checks locally with `npm run verify:ios:local`; no GitHub iOS runner is
+Run iOS checks locally with `pnpm run verify:ios:local`; no GitHub iOS runner is
 substituted for the repository's local execution policy.

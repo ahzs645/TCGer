@@ -26,7 +26,7 @@ const MANIFEST_CACHE = "public, max-age=0, must-revalidate";
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-android-scan-pack -- \\
+  pnpm run assets:r2:publish-android-scan-pack \\
     --game yugioh --version 1 \\
     --model /path/card-embeddings-arcface-fp32.onnx \\
     --vectors /path/CardsIndexVectors-arcface.bin \\

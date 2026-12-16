@@ -26,7 +26,7 @@ storage, browsing, search, and declarative filters.
 From the repository root:
 
 ```bash
-npm run game-packages:fixture
+pnpm run game-packages:fixture
 ```
 
 Then import this URL in the web client or iOS Simulator:

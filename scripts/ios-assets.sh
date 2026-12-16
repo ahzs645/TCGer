@@ -52,7 +52,7 @@ print_web_index_instructions() {
   cat <<'EOF'
 [ios-assets] The source web embedding index is missing. With the catalog image API on 127.0.0.1:4040, generate it with:
   cd backend
-  npx --no-install tsx src/scripts/build-embedding-index.ts \
+  pnpm exec tsx src/scripts/build-embedding-index.ts \
     --tcg pokemon --api-url http://127.0.0.1:4040 \
     --model onnx-community/dinov2-small --encoder dinov2 \
     --out ../frontend/public/scan-index/pokemon-embeddings.json

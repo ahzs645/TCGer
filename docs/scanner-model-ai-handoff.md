@@ -218,7 +218,7 @@ Reproduce:
 
 ```bash
 cd backend
-npx tsx src/scripts/eval-recognition.ts --images /path/to/pocket-crops \
+pnpm exec tsx src/scripts/eval-recognition.ts --images /path/to/pocket-crops \
   --labels /path/to/labels.json --no-ocr --out /tmp/eval-manifest.json
 ```
 
@@ -1080,14 +1080,14 @@ cd /Users/ahmadjalil/github/TCGer
 # serve the YOLO model (any static server on 3003 works)
 (cd frontend/public && python3 -m http.server 3003 &)
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/backend run scan:video-live-stream \
   --video "/Users/ahmadjalil/Downloads/YTDown_YouTube_Sinnoh-Pokemon-TCG-First-Partner-Pack-Op_Media_wH1JUdnkKHA_001_1080p60.mp4" \
   --sample-seconds 10 \
   --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
   --full-res-crops \
   --out-dir /tmp/tcger-live-fullres
 
-npm --prefix backend run eval:video-stream -- \
+pnpm --filter @tcg/backend run eval:video-stream \
   --ground-truth /Users/ahmadjalil/github/TCGer/backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.v2.json \
   --results /tmp/tcger-live-fullres/live-stream-results.json \
   --exclude-tags jumbo --tolerance-seconds 5 \
@@ -1526,7 +1526,7 @@ Example full live-stream scan:
 ```bash
 cd /Users/ahmadjalil/github/TCGer
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/backend run scan:video-live-stream \
   --video "/Users/ahmadjalil/Downloads/YTDown_YouTube_Sinnoh-Pokemon-TCG-First-Partner-Pack-Op_Media_wH1JUdnkKHA_001_1080p60.mp4" \
   --sample-seconds 10 \
   --out-dir /tmp/tcger-live-video-full-10s
@@ -1535,7 +1535,7 @@ npm --prefix backend run scan:video-live-stream -- \
 Then evaluate:
 
 ```bash
-npm --prefix backend run eval:video-stream -- \
+pnpm --filter @tcg/backend run eval:video-stream \
   --ground-truth backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json \
   --results /tmp/tcger-live-video-full-10s/live-stream-results.json \
   --exclude-tags jumbo \
@@ -1545,7 +1545,7 @@ npm --prefix backend run eval:video-stream -- \
 Useful evaluator options:
 
 ```bash
-npm --prefix backend run eval:video-stream -- --help
+pnpm --filter @tcg/backend run eval:video-stream --help
 ```
 
 Use `--include-proposals` only when intentionally scoring every proposal. The
@@ -1671,7 +1671,7 @@ Local frontend:
 
 ```bash
 cd /Users/ahmadjalil/github/TCGer
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 Default local frontend URL:
@@ -1686,14 +1686,14 @@ Frontend typecheck:
 
 ```bash
 cd /Users/ahmadjalil/github/TCGer/frontend
-npx tsc --noEmit --pretty false --incremental false
+pnpm exec tsc --noEmit --pretty false --incremental false
 ```
 
 Backend focused script typecheck:
 
 ```bash
 cd /Users/ahmadjalil/github/TCGer/backend
-npx tsc --noEmit \
+pnpm exec tsc --noEmit \
   --target ES2021 \
   --module commonjs \
   --moduleResolution node \

@@ -46,7 +46,7 @@ case "${1:-}" in
     set +e
     (
       cd "$repo_root/frontend"
-      PLAYWRIGHT_JUNIT_OUTPUT_FILE="$web_raw_results" npm exec -- playwright test \
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE="$web_raw_results" pnpm exec playwright test \
         --config=playwright.parity.config.ts \
         --reporter=junit
     )

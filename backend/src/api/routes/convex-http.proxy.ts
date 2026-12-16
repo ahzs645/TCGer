@@ -5,7 +5,7 @@ import { proxy, serve, requestExternal } from '../../utils/service-runtime';
 import { env } from '../../config/env';
 import type { AuthRequest } from '../middleware/auth';
 
-export function buildProxyHeaders(req: AuthRequest) {
+export function buildProxyHeaders(req: AuthRequest): Headers {
   const headers = new Headers();
   const user = req.user;
 
@@ -35,7 +35,7 @@ export function buildProxyHeaders(req: AuthRequest) {
   return headers;
 }
 
-export function buildAuthProxyHeaders(req: Request) {
+export function buildAuthProxyHeaders(req: Request): Headers {
   const headers = new Headers();
   const authorization = req.header('authorization');
   const cookie = req.header('cookie');

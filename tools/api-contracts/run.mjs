@@ -34,12 +34,12 @@ if (command === "report") {
   let success = false;
   if (command === "js") {
     fs.rmSync(file("js.xml"), { force: true });
-    success = run("npm", ["exec", "--workspace=@tcg/convex-backend", "--", "vitest", "run", "--config", "../tools/api-contracts/vitest.config.mts", "--reporter=default", "--reporter=junit", "--outputFile", file("js.xml")]);
+    success = run("pnpm", ["--filter", "@tcg/convex-backend", "exec", "vitest", "run", "--config", "../tools/api-contracts/vitest.config.mts", "--reporter=default", "--reporter=junit", "--outputFile", file("js.xml")]);
     const results = xmlResults("js.xml");
     for (const target of targets) save(target, results[target] ?? {}, success);
   } else if (command === "convex") {
     fs.rmSync(file("convex.xml"), { force: true });
-    success = run("npm", ["exec", "--", "vitest", "run", "convex/serverApiContracts.test.ts", "--reporter=default", "--reporter=junit", "--outputFile", file("convex.xml")], path.join(root, "convex-backend"));
+    success = run("pnpm", ["exec", "vitest", "run", "convex/serverApiContracts.test.ts", "--reporter=default", "--reporter=junit", "--outputFile", file("convex.xml")], path.join(root, "convex-backend"));
     save("convex", xmlResults("convex.xml").convex ?? {}, success);
   } else if (command === "android") {
     const output = path.join(root, "mobile-apps/android/app/build/test-results/testDebugUnitTest/TEST-com.ahmadjalil.tcger.data.remote.ServerAPIContractTest.xml");

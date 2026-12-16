@@ -61,14 +61,14 @@ To regenerate only the catalog packs, the underlying command is:
 
 ```bash
 cd backend
-npx --no-install tsx src/scripts/build-catalog-packs.ts --sync
+pnpm exec tsx src/scripts/build-catalog-packs.ts --sync
 ```
 
 After the card manifest exists, build the optional TCGCSV-backed product packs
 from the repository root:
 
 ```bash
-npm run catalogs:build-sealed
+pnpm run catalogs:build-sealed
 ```
 
 The sealed builder reads TCGCSV sequentially at a polite rate, filters card
@@ -99,8 +99,8 @@ versions to offer updates.
 Production packs are published to Cloudflare R2 after generation:
 
 ```bash
-npm run assets:r2:publish-catalogs -- --dry-run
-npm run assets:r2:publish-catalogs
+pnpm run assets:r2:publish-catalogs --dry-run
+pnpm run assets:r2:publish-catalogs
 ```
 
 See [`cloudflare/README.md`](../cloudflare/README.md) for initial bucket, custom

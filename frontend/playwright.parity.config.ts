@@ -23,7 +23,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run dev --${process.env.PARITY_WEBPACK === "true" ? " --webpack" : ""} --hostname 127.0.0.1 --port ${port}`,
+    command: `pnpm run dev${process.env.PARITY_WEBPACK === "true" ? " --webpack" : ""} --hostname 127.0.0.1 --port ${port}`,
     // Compile the heavy scanner route within server startup, before the
     // unchanged per-test behavior deadline begins on a cold dev server.
     url: `${baseURL}/demo/scan`,

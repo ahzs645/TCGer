@@ -11,18 +11,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tcg/api-types": "*",
-    "@tcg/client-runtime": "*",
-    "react-native-svg": "15.16.0",
+    "@tcg/api-types": "workspace:*",
+    "@tcg/client-runtime": "workspace:*",
+    "react-native-svg": "catalog:",
     "lucide-react-native": "1.90.0",
-    "lucide-react": "^1.31.0"
+    "lucide-react": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.3.0",
     "react-native": "0.88.x"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "typescript": "^5.9.3"
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
   }
 }

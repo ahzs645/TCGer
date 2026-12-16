@@ -10,7 +10,7 @@ Document reproducible video-frame debugging work for the card scan pipeline, wit
 
 The backend now includes:
 
-- `npm run probe:video-frame -- --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/dir`
+- `pnpm run probe:video-frame --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/dir`
 
 Entry point:
 
@@ -54,7 +54,7 @@ NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run probe:video-frame -- \
+pnpm run probe:video-frame \
   --frame /tmp/tcger-video-retest/frame-75.jpg \
   --tcg pokemon \
   --output-dir /tmp/tcger-video-probe-frame75
@@ -98,7 +98,7 @@ NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npx tsx src/scripts/scan-video.ts \
+pnpm exec tsx src/scripts/scan-video.ts \
   --video '/Users/ahmadjalil/Downloads/Untitled design.mp4' \
   --tcg pokemon \
   --offset 75 \
@@ -130,7 +130,7 @@ NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video /tmp/tcger-track-test/exact-card.mp4 \
   --tcg pokemon \
   --fps 1 \
@@ -162,7 +162,7 @@ NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video '/Users/ahmadjalil/Downloads/Untitled design.mp4' \
   --tcg pokemon \
   --fps 1 \
@@ -360,7 +360,7 @@ NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run probe:detector-handoff -- \
+pnpm run probe:detector-handoff \
   --summary /tmp/tcger-cardcaptor-video/cardcaptor-summary.json \
   --frames-dir /tmp/tcger-cardcaptor-video/frames \
   --tcg pokemon \

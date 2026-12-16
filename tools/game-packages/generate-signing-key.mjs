@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 function usage() {
   console.log(`Usage:
-  npm run game-packages:keygen -- --out /secure/path/tcger-game-packages.pem --key-id tcger-release-1
+  pnpm run game-packages:keygen --out /secure/path/tcger-game-packages.pem --key-id tcger-release-1
 
 Creates a new Ed25519 PKCS#8 private key with owner-only permissions. The
 destination must not already exist. Keep it outside the repository and store a

@@ -28,24 +28,24 @@ The public browser demo uses sample/browser-local data. iOS phone-only data stay
 
 Start with the [future-game authoring guide](docs/src/content/docs/adding-games/index.md). The documentation site's **Adding Games** section has separate pages for catalogs, search and collections, decks, printings and finishes, legality, symbols, pricing, packs, scanning, sealed-product limits, and publishing. The [Star Garden example](docs/scanner-system/examples/star-garden/README.md) supplies a complete v2 package.
 
-Run `npm --prefix docs run dev` to browse the linked guides locally. Specialized Pokédex collection views remain deferred.
+Run `pnpm --filter @tcg/docs run dev` to browse the linked guides locally. Specialized Pokédex collection views remain deferred.
 
 ## Quick start (recommended: frontend on host, services in Docker)
 ```bash
 git clone --recurse-submodules https://github.com/ahzs645/TCGer.git
 cd TCGer
-npm install --global npm@11.19.0
-npm ci
+corepack enable
+pnpm install --frozen-lockfile
 cp .env.docker.example .env.docker
 cp frontend/.env.local.example frontend/.env.local
 # Set different random BETTER_AUTH_SECRET and TCGER_BRIDGE_SECRET values (32+ characters).
-npm run docker:dev
+pnpm run docker:dev
 ```
 
 In a second terminal:
 
 ```bash
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 Open the app at `http://localhost:3003`.
@@ -71,7 +71,7 @@ Open the app at `http://localhost:3003` (or `APP_PORT`). The API is exposed at `
 
 Optional cache services:
 ```bash
-npm run docker:dev:full:bulk
+pnpm run docker:dev:full:bulk
 ```
 
 Notes:
@@ -79,11 +79,11 @@ Notes:
 - The first run should go to `/setup` to create the initial admin account.
 
 ## Local development (without Docker)
-Prereqs: Node 24 LTS recommended (Node 22.12 or newer supported), and npm 11.19.0 or newer. The default Convex development path does not require Postgres. npm 11.19.0 is the verified installer; older npm versions can ignore workspace overrides and reject the patched lockfile.
+Prereqs: Node 24 LTS recommended (Node 22.12 or newer supported), and pnpm 12.29.0, which `packageManager` pins and Corepack installs. The default Convex development path does not require Postgres. One `pnpm-lock.yaml` covers every workspace, including the marketing site and docs; shared versions live in the `catalog` section of `pnpm-workspace.yaml`.
 
 ```bash
-npm install --global npm@11.19.0
-npm ci
+corepack enable
+pnpm install --frozen-lockfile
 ```
 
 See the [dependency security review](docs/dependency-security-review-2026-10-08.md)
@@ -107,7 +107,7 @@ BETTER_AUTH_USE_SECURE_COOKIES=false
 Start the local Convex backend first and leave it running:
 ```bash
 cd convex-backend
-npm run dev:local
+pnpm run dev:local
 ```
 
 The bootstrap writes these settings into the selected local deployment, starts
@@ -128,7 +128,7 @@ BACKEND_MODE=convex \
 CONVEX_HTTP_ORIGIN=http://127.0.0.1:3211 \
 TCGER_BRIDGE_SECRET='<your-second-random-secret>' \
 APP_ORIGIN=http://localhost:3003 \
-PORT=3004 npm run dev
+PORT=3004 pnpm run dev
 ```
 
 In a third terminal, point the Next.js frontend at Express:
@@ -139,7 +139,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:3004 \
 BACKEND_API_ORIGIN=http://localhost:3004 \
 CONVEX_URL_INTERNAL=http://127.0.0.1:3210 \
 CONVEX_SITE_URL_INTERNAL=http://127.0.0.1:3211 \
-npm run dev -- --port 3003
+pnpm run dev --port 3003
 ```
 
 Open `http://localhost:3003`. Browser-facing REST requests must go through Express; do not call Convex HTTP routes directly or send `X-TCGER-*` bridge headers from browser code.
@@ -150,11 +150,11 @@ and website use different hosts or ports, include both client-facing origins in
 hostname/IP in that list and in the app configuration. Keep origin checks enabled.
 
 Docker-backed local development shortcuts from the repo root:
-- `npm run docker:dev:legacy` - backend stack + Postgres for hybrid/legacy routes.
-- `npm run docker:dev:legacy:bulk` - backend stack + Postgres + cache services.
-- `npm run docker:dev:full` - full Docker stack including the frontend and nginx gateway.
-- `npm run docker:hash:pokemon` - one-shot Pokemon card hash-map build into `tcger_card_scan_data`.
-- `npm run docker:down` - stop the Docker development stack.
+- `pnpm run docker:dev:legacy` - backend stack + Postgres for hybrid/legacy routes.
+- `pnpm run docker:dev:legacy:bulk` - backend stack + Postgres + cache services.
+- `pnpm run docker:dev:full` - full Docker stack including the frontend and nginx gateway.
+- `pnpm run docker:hash:pokemon` - one-shot Pokemon card hash-map build into `tcger_card_scan_data`.
+- `pnpm run docker:down` - stop the Docker development stack.
 
 ## Environment variables
 Express backend (see `backend/src/config/env.ts`):
@@ -239,7 +239,7 @@ Use the dedicated card-scan stack when you want to build a large standalone Poke
 
 ```bash
 cp .env.docker.example .env.docker
-CARD_HASH_BUILD_FORCE=true npm run docker:hash:pokemon
+CARD_HASH_BUILD_FORCE=true pnpm run docker:hash:pokemon
 ```
 
 This produces:
@@ -256,7 +256,7 @@ The generated artifacts are written to the named Docker volume `tcger_card_scan_
 
 ## Mobile apps
 
-To try the [shared React Native workspace](docs/react-native-transition.md), run `npm run clients:check` after installing the monorepo dependencies. Use `npm run dev:mobile` for Expo or open **Collection workspace** on the web dashboard. The preview has its own application ID and storage.
+To try the [shared React Native workspace](docs/react-native-transition.md), run `pnpm run clients:check` after installing the monorepo dependencies. Use `pnpm run dev:mobile` for Expo or open **Collection workspace** on the web dashboard. The preview has its own application ID and storage.
 
 - iOS SwiftUI client with dashboard, collections, scanner, and API service layers lives in `mobile-apps/ios/TCGer` (in progress).
 - Android client is in `mobile-apps/android`, with local Room storage and server-backed collections, scanner, account, and backup workflows.
@@ -266,26 +266,26 @@ To try the [shared React Native workspace](docs/react-native-transition.md), run
 Feature support is declared beside each web, Swift, and Kotlin implementation.
 The product registry in `mobile-parity/features.definitions.json` binds those
 source declarations to feature policies and tests. Generate the joined matrix
-and typed app metadata with `npm run parity:generate`; check them with
-`npm run parity:check`. Use `npm run parity:impact -- --base origin/main` to
+and typed app metadata with `pnpm run parity:generate`; check them with
+`pnpm run parity:check`. Use `pnpm run parity:impact --base origin/main` to
 review affected features and application paths without direct coverage.
 See [the parity workflow](mobile-parity/README.md) for limitations, supported
 modes, source registration syntax, and execution evidence.
 
 Shared [API contracts](mobile-parity/api-contracts/README.md) exercise the real
 web, iOS, and Android clients against reviewed REST interactions, with matching
-Express/Convex provider checks. Run `npm run api-contracts:test` for web/provider
+Express/Convex provider checks. Run `pnpm run api-contracts:test` for web/provider
 coverage, the native API commands for client coverage, and
-`npm run api-contracts:report -- --require-pass` for the separate API matrix.
+`pnpm run api-contracts:report --require-pass` for the separate API matrix.
 
 ## Docs and scripts
 - Starlight docs source: `docs/src/content/docs/`
 - OpenAPI spec: `docs/openapi.yaml`
 - Run docs locally:
-  - `npm --prefix docs install`
-  - `npm run docs:dev`
+  - `pnpm install`
+  - `pnpm run docs:dev`
 - Build docs:
-  - `npm run docs:build`
+  - `pnpm run docs:build`
 - Marketing site source (React + Vite): `marketing-site/`
 - Docker setup: `docker/README.md`
 - Cache backup/restore: `docker/CACHE_BACKUP_GUIDE.md`, `docker/backup-caches.sh`, `docker/restore-caches.sh`
@@ -297,14 +297,14 @@ The product page source lives in `marketing-site/` and is deployed by GitHub Act
 Local development:
 
 ```bash
-npm --prefix marketing-site install
-npm --prefix marketing-site run dev
+pnpm install
+pnpm --filter @tcg/marketing-site run dev
 ```
 
 Build locally:
 
 ```bash
-npm run build:marketing
+pnpm run build:marketing
 ```
 
 Automated deployment workflow:

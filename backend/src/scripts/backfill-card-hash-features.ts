@@ -89,7 +89,7 @@ function parseBoolean(value: string | undefined, fallback = false): boolean {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run backfill:hash-features -- --tcg pokemon --data-dir /data/card-scan --library-index /data/card-library/pokemon/index.json [--force] [--limit 500]
+  pnpm run backfill:hash-features --tcg pokemon --data-dir /data/card-scan --library-index /data/card-library/pokemon/index.json [--force] [--limit 500]
 
 Environment fallbacks:
   CARD_HASH_BACKFILL_TCG

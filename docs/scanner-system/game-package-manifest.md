@@ -13,7 +13,7 @@ The first release makes unknown games useful for catalog download, offline stora
 3. Record the catalog's exact byte count and SHA-256 in the package manifest.
 4. Serve the manifest and assets over HTTPS. Web hosts must also return suitable CORS headers.
 5. Give new releases a monotonically increasing `update.sequence` and keep `update.manifestUrl` stable. `packageVersion` remains a publisher-facing display version and does not need to be SemVer.
-6. Sign public releases with `npm run game-packages:sign -- --manifest ... --private-key ... --key-id ...`. Keep the private key outside the repository.
+6. Sign public releases with `pnpm run game-packages:sign --manifest ... --private-key ... --key-id ...`. Keep the private key outside the repository.
 7. Start with the two-card conformance example in
    [`examples/community-demo.game-package.json`](examples/community-demo.game-package.json),
    then test the full import experience with the fictional
@@ -103,7 +103,7 @@ installed library. Packages contain data, never executable extensions.
 
 The [Star Garden fixture](examples/star-garden/README.md) is a complete example.
 The structural contracts are generated with
-`npx tsx tools/game-packages/build-schema.ts` into `schemas/`. Clients also check
+`pnpm exec tsx tools/game-packages/build-schema.ts` into `schemas/`. Clients also check
 cross-field invariants that JSON Schema does not express, including unique IDs,
 reference integrity, checksum agreement, and effective-date ordering.
 

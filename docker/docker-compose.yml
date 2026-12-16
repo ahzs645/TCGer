@@ -32,9 +32,9 @@ services:
       - -ec
       - |
         cd /app
-        npm run --workspace=packages/api-types build
+        pnpm --filter @tcg/api-types run build
         cd /app/convex-backend
-        exec npm run dev:local
+        exec pnpm run dev:local
     environment:
       NODE_ENV: development
       TCGER_CONVEX_DEV_TARGET: ${TCGER_CONVEX_DEV_TARGET:-anonymous}
@@ -56,7 +56,10 @@ services:
       - convex_data:/app/convex-backend/.convex
       - ../packages/api-types:/app/packages/api-types
       - ../tools/dev:/app/tools/dev:ro
+      # pnpm links each workspace's dependencies from its own node_modules.
       - /app/node_modules
+      - /app/convex-backend/node_modules
+      - /app/packages/api-types/node_modules
       - ../tsconfig.base.json:/app/tsconfig.base.json:ro
     healthcheck:
       test:
@@ -194,12 +197,12 @@ services:
       - -ec
       - |
         cd /app
-        ONNXRUNTIME_NODE_INSTALL=skip npm ci --workspace=@tcg/backend --workspace=@tcg/api-types --include-workspace-root=false --no-audit --no-fund
-        npm run --workspace=packages/api-types build
+        ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/backend...'
+        pnpm --filter @tcg/api-types run build
         cd /app/backend
-        npx prisma generate
-        if [ "$${BACKEND_MODE:-convex}" != "convex" ]; then npx prisma migrate deploy; fi
-        exec npm run dev
+        pnpm exec prisma generate
+        if [ "$${BACKEND_MODE:-convex}" != "convex" ]; then pnpm exec prisma migrate deploy; fi
+        exec pnpm run dev
     environment:
       NODE_ENV: development
       PORT: 3000
@@ -259,6 +262,7 @@ services:
       - ../backend:/app/backend
       - /app/backend/node_modules
       - ../packages:/app/packages
+      - /app/packages/api-types/node_modules
       - ../data/catalog:/app/data/catalog:ro
       - /app/node_modules
       - ../tsconfig.base.json:/app/tsconfig.base.json:ro
@@ -276,7 +280,7 @@ services:
       dockerfile: docker/frontend.Dockerfile
       target: dev
     container_name: tcg-frontend
-    command: sh -c "cd /app && npm run --workspace=packages/api-types build && cd /app/frontend && npm run dev -- --hostname 0.0.0.0 --port 3000"
+    command: sh -c "cd /app && pnpm --filter @tcg/api-types run build && cd /app/frontend && pnpm run dev --hostname 0.0.0.0 --port 3000"
     environment:
       NODE_ENV: development
       NEXT_DIST_DIR: ${NEXT_DIST_DIR:-.next-docker}
@@ -289,8 +293,12 @@ services:
       CONVEX_SITE_URL_INTERNAL: ${CONVEX_SITE_URL_INTERNAL:-http://convex-backend:3211}
     volumes:
       - ../frontend:/app/frontend
+      - /app/frontend/node_modules
       - ../packages:/app/packages
+      - /app/packages/api-types/node_modules
       - /app/packages/client-runtime/node_modules
+      - /app/packages/client-ui/node_modules
+      - /app/packages/pack-core/node_modules
       - /app/node_modules
       - ../tsconfig.base.json:/app/tsconfig.base.json:ro
     depends_on:

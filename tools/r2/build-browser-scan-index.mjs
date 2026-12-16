@@ -12,7 +12,7 @@ import {
 
 function usage() {
   console.log(`Usage:
-  npm run scanner:build-browser-index -- \\
+  pnpm run scanner:build-browser-index \\
     --game pokemon --version 4 \\
     --metadata /path/CardsIndexMetadata.json \\
     --vectors /path/CardsIndexVectors-arcface.bin \\

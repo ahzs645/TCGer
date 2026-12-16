@@ -10,7 +10,7 @@
  * Use --include-proposals to also score every proposal-level match.
  *
  * Usage:
- *   npm run eval:video-stream -- \
+ *   pnpm run eval:video-stream \
  *     --ground-truth fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json \
  *     --results /tmp/scan-results.json
  */
@@ -125,7 +125,7 @@ function parseArgs(argv: string[]): EvalOptions {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run eval:video-stream -- --ground-truth <ground-truth.json> --results <scanner-results.json> [options]
+  pnpm run eval:video-stream --ground-truth <ground-truth.json> --results <scanner-results.json> [options]
 
 Options:
   --out <path>            write the JSON report to a file

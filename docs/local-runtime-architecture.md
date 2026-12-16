@@ -241,7 +241,7 @@ executable before the implementation moves.
 
 ## 6a. How this was verified
 
-The demo ships as a **static export** to GitHub Pages (`npm run build:demo`,
+The demo ships as a **static export** to GitHub Pages (`pnpm run build:demo`,
 `output: 'export'`), so a dev-server-only check would not have covered the
 artifact that actually deploys. Both were run.
 
@@ -266,7 +266,7 @@ unit suite could see: `frontend/tsconfig.json` mapped `@tcg/api-types` at
 to type checking. A declaration file has no runtime exports, so every import
 from the package compiled to `(void 0)` in the browser bundle — `entityId()`,
 `addCopies()`, `PORTABLE_INDEXES`, all of it. Node resolves the package through
-`node_modules` and ignores `paths`, so `tsc`, `npm test` and the Convex suite
+`node_modules` and ignores `paths`, so `tsc`, `pnpm test` and the Convex suite
 were green while every collection mutation in a real browser threw. The mapping
 now points at `dist/index`. Nothing had caught it because no browser harness had
 ever *created* a row.

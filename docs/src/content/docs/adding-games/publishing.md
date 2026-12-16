@@ -20,7 +20,7 @@ Runtime contracts live in `packages/api-types/src/game-packages.ts` and `game-ca
 When changing the contracts themselves, regenerate the schemas from the repository root:
 
 ```sh
-npx tsx tools/game-packages/build-schema.ts
+pnpm exec tsx tools/game-packages/build-schema.ts
 ```
 
 ## Hash final files
@@ -65,9 +65,9 @@ The repository's fictional fixture has regression coverage. These commands run e
 
 ```sh
 node --test tools/game-packages/future-game-browser.test.mjs
-npm --prefix frontend test
-npm --prefix backend test -- --runInBand src/modules/decks src/modules/collections/future-game-storage.test.ts src/modules/collections/import.service.test.ts
-npm --prefix convex-backend run test:once -- convex/decks.test.ts convex/collectionImport.test.ts
+pnpm --filter @tcg/frontend test
+pnpm --filter @tcg/backend test -- --runInBand src/modules/decks src/modules/collections/future-game-storage.test.ts src/modules/collections/import.service.test.ts
+pnpm --filter @tcg/convex-backend run test:once convex/decks.test.ts convex/collectionImport.test.ts
 mobile-apps/android/gradlew -p mobile-apps/android :app:testDebugUnitTest --tests '*FutureGameTest'
 ```
 
@@ -78,9 +78,9 @@ For iOS, run `TCGerTests/FutureGameTests.swift` through the app's test target wi
 From the repository root:
 
 ```sh
-npm --prefix docs run dev
-npm --prefix docs run check
-npm --prefix docs run build
+pnpm --filter @tcg/docs run dev
+pnpm --filter @tcg/docs run check
+pnpm --filter @tcg/docs run build
 ```
 
 Open the local Astro URL and select **Adding Games**. Building the documentation does not publish it or deploy the app, database migration, or Convex functions.

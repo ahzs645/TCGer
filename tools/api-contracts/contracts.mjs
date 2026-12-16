@@ -72,7 +72,7 @@ export function main(command) {
   if (errors.length) throw new Error(errors.join("\n"));
   if (command === "generate") fs.writeFileSync(swiftFixture, fs.readFileSync(contractPath));
   else if (command === "check") {
-    if (!fs.existsSync(swiftFixture) || !fs.readFileSync(swiftFixture).equals(fs.readFileSync(contractPath))) throw new Error("iOS API fixture is stale; run npm run api-contracts:generate");
+    if (!fs.existsSync(swiftFixture) || !fs.readFileSync(swiftFixture).equals(fs.readFileSync(contractPath))) throw new Error("iOS API fixture is stale; run pnpm run api-contracts:generate");
   } else throw new Error("Usage: contracts.mjs generate|check");
   console.log(`API contracts valid: ${registry.interactions.length} interactions, ${new Set(registry.interactions.map(item => item.featureId)).size} features, 3 consumers and 2 providers.`);
 }

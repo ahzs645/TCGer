@@ -316,7 +316,7 @@ function parseOptions(argv: string[]): VideoScanOptions {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run scan:video -- --video /path/to/video.mp4 --tcg pokemon --fps 1 --offset 0 --duration 60 --max-windows 24 --max-proposals 3 --track-ttl 3 --min-stable 2
+  pnpm run scan:video --video /path/to/video.mp4 --tcg pokemon --fps 1 --offset 0 --duration 60 --max-windows 24 --max-proposals 3 --track-ttl 3 --min-stable 2
 
 Environment fallbacks:
   CARD_SCAN_VIDEO_PATH

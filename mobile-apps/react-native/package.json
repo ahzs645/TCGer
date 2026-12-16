@@ -10,14 +10,14 @@
     "android": "expo run:android",
     "bundle": "expo export --platform ios --platform android --max-workers 2",
     "typecheck": "tsc --noEmit",
-    "prestart": "npm --prefix ../../packages/api-types run build",
-    "preios": "npm --prefix ../../packages/api-types run build",
-    "preandroid": "npm --prefix ../../packages/api-types run build",
-    "prebundle": "npm --prefix ../../packages/api-types run build"
+    "prestart": "pnpm --filter @tcg/api-types run build",
+    "preios": "pnpm --filter @tcg/api-types run build",
+    "preandroid": "pnpm --filter @tcg/api-types run build",
+    "prebundle": "pnpm --filter @tcg/api-types run build"
   },
   "dependencies": {
-    "@tcg/client-runtime": "*",
-    "@tcg/client-ui": "*",
+    "@tcg/client-runtime": "workspace:*",
+    "@tcg/client-ui": "workspace:*",
     "expo": "~58.1.3",
     "expo-camera": "~58.0.14",
     "expo-crypto": "~58.0.9",
@@ -30,14 +30,14 @@
     "expo-sharing": "~58.0.24",
     "expo-sqlite": "~58.0.19",
     "expo-system-ui": "~58.0.7",
-    "react": "19.3.0",
-    "react-native": "0.88.2",
+    "react": "catalog:",
+    "react-native": "catalog:",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "catalog:"
   },
   "devDependencies": {
     "@expo/plist": "^0.10.2",
-    "@types/react": "^19.2.18",
+    "@types/react": "catalog:",
     "typescript": "~6.0.3",
     "xcode": "^4.0.0"
   }

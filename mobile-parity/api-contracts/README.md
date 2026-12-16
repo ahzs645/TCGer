@@ -82,12 +82,12 @@ identity and printing metadata, not cross-platform price presentation.
 ## Commands
 
 ```sh
-npm run parity:generate        # includes refreshing the iOS test fixture
-npm run parity:check           # validates bindings, fixture drift and tooling
-npm run api-contracts:test     # executes web + Express + Convex suites
-npm run api-contracts:android  # JVM client tests; no emulator required
-npm run api-contracts:ios      # XCTest on an iOS simulator
-npm run api-contracts:report -- --require-pass
+pnpm run parity:generate        # includes refreshing the iOS test fixture
+pnpm run parity:check           # validates bindings, fixture drift and tooling
+pnpm run api-contracts:test     # executes web + Express + Convex suites
+pnpm run api-contracts:android  # JVM client tests; no emulator required
+pnpm run api-contracts:ios      # XCTest on an iOS simulator
+pnpm run api-contracts:report --require-pass
 ```
 
 JavaScript execution uses the existing workspace dependencies. Android requires
@@ -126,6 +126,6 @@ GitHub CI runs web, Android and the two provider suites on Linux. Its explicit
 `--require-targets web,android,express,convex` gate rejects missing, failed,
 skipped or stale evidence for those targets; the matrix still shows iOS Not run
 and full compatibility incomplete. iOS XCTest runs locally only through
-`npm run verify:ios:local` (regression/API tests followed by Maestro) or
-`npm run api-contracts:ios`. The default `--require-pass` still requires every
+`pnpm run verify:ios:local` (regression/API tests followed by Maestro) or
+`pnpm run api-contracts:ios`. The default `--require-pass` still requires every
 consumer and applicable provider. CI subset success never proves iOS compatibility.

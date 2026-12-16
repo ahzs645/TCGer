@@ -35,14 +35,13 @@ jobs:
         with:
           submodules: recursive
 
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      - name: Use workspace-compatible npm
-        run: npm install --global npm@11.19.0 --no-audit --no-fund
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Prepare package signing key
         shell: bash
@@ -67,16 +66,16 @@ jobs:
           fi
 
       - name: Build content-addressed catalogs
-        run: npm run catalogs:build
+        run: pnpm run catalogs:build
 
       - name: Validate package release
         shell: bash
         run: |
           if [[ "$STRICT_GAME_PACKAGE_RELEASE" == "true" ]]; then
-            npm run assets:r2:publish-catalogs -- --check \
+            pnpm run assets:r2:publish-catalogs --check \
               --require-games pokemon,magic,yugioh,onepiece,lorcana,dragonball
           else
-            npm run assets:r2:publish-catalogs -- --check --allow-unsigned \
+            pnpm run assets:r2:publish-catalogs --check --allow-unsigned \
               --require-games pokemon,magic,yugioh,onepiece,lorcana
           fi
 
@@ -84,7 +83,7 @@ jobs:
         shell: bash
         run: |
           if [[ "$STRICT_GAME_PACKAGE_RELEASE" == "true" ]]; then
-            npm run assets:r2:publish-catalogs
+            pnpm run assets:r2:publish-catalogs
           else
-            npm run assets:r2:publish-catalogs -- --allow-unsigned
+            pnpm run assets:r2:publish-catalogs --allow-unsigned
           fi

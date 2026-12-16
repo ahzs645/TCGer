@@ -10,7 +10,7 @@ an association declaration alone is insufficient.
 With JDK 17 and the Android SDK configured:
 
 ```sh
-npm run release:apk
+pnpm run release:apk
 ```
 
 The first run creates a private RSA signing key and private configuration in
@@ -35,7 +35,7 @@ cannot pass signed-artifact readiness.
 
 ## iOS testing location
 
-Run `npm run verify:ios:local` on the local Mac for regression/API XCTest and
+Run `pnpm run verify:ios:local` on the local Mac for regression/API XCTest and
 Maestro, sequentially on one simulator. GitHub workflows use Linux only; there
 is no automatic or manual GitHub macOS/iOS runner. Source contract checks still
 validate iOS registrations and fixtures. Full parity/API gates still require
@@ -109,8 +109,8 @@ the deployed commit, origin and browser and require real installation, offline
 launch and service-worker update. Evidence expires after 30 days.
 
 ```sh
-npm run release:test
-npm run release:check -- --base-url https://tcger.ahmadjalil.com \
+pnpm run release:test
+pnpm run release:check --base-url https://tcger.ahmadjalil.com \
   --android-apk mobile-parity/results/release/android/TCGer.apk \
   --ios-ipa <exported-ipa> --device-evidence <recorded-evidence.json>
 ```

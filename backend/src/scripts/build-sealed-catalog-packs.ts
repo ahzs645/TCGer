@@ -164,7 +164,7 @@ const CARD_IDENTITY_FIELDS = [
 
 function printUsage(): void {
   console.log(`Usage:
-  npx tsx src/scripts/build-sealed-catalog-packs.ts [--game pokemon|magic|yugioh|onepiece|lorcana|dragonball] [--out <dir>] [--max-groups <n>] [--sync]
+  pnpm exec tsx src/scripts/build-sealed-catalog-packs.ts [--game pokemon|magic|yugioh|onepiece|lorcana|dragonball] [--out <dir>] [--max-groups <n>] [--sync]
 
 Defaults:
   --game all

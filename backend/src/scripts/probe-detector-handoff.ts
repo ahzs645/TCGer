@@ -153,7 +153,7 @@ function parseOptions(argv: string[]): ProbeOptions {
 
 function printUsage(): void {
   console.log(`Usage:
-  npm run probe:detector-handoff -- \
+  pnpm run probe:detector-handoff \
     --summary /tmp/tcger-cardcaptor-video/cardcaptor-summary.json \
     --frames-dir /tmp/tcger-cardcaptor-video/frames \
     --tcg pokemon \

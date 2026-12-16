@@ -27,7 +27,7 @@ and compares approaches used by other projects.
 ### Workflow for a feature change
 
 1. Inspect the product record and all three platform registrations before
-   changing behavior. Run `npm run parity:impact -- --base <revision>` using a
+   changing behavior. Run `pnpm run parity:impact --base <revision>` using a
    real comparison revision; use `HEAD` for current uncommitted work. Review
    uncovered application paths and consider all three clients for backend or
    shared-package changes. The impact report matches paths and cannot discover
@@ -48,7 +48,7 @@ and compares approaches used by other projects.
    flow with `properties.featureId`. Use generated feature/control IDs in app
    selectors. Assert equivalent outcomes across platforms, with branches only
    for genuine UI differences.
-5. Run `npm run parity:generate`, then `npm run parity:check`. Run the relevant
+5. Run `pnpm run parity:generate`, then `pnpm run parity:check`. Run the relevant
    behavior suites (`parity:web`, `parity:ios`, `parity:android`) for the change
    and `parity:report -- --require-pass` to require fresh core evidence. Run all
    three against unchanged source and the same `PARITY_RUN_ID` when explicitly
@@ -61,7 +61,7 @@ and compares approaches used by other projects.
 ### Execution location policy
 
 Run iOS regression, API and Maestro tests locally only using
-`npm run verify:ios:local`, or the separate local commands above. Do not add
+`pnpm run verify:ios:local`, or the separate local commands above. Do not add
 GitHub-hosted macOS jobs, manual GitHub iOS fallbacks or self-hosted GitHub iOS
 runners. Web, Android and provider checks run on Linux in GitHub Actions.
 CI explicitly gates web/Android UI and web/Android/provider API evidence; retain
@@ -78,9 +78,9 @@ server-backed capability. Update the shared interaction and consumer/provider
 assertions together. Retain failure cases, metadata, and equivalent outcomes;
 do not widen response matchers merely to hide a regression.
 
-Run `npm run api-contracts:test` for web and provider coverage, plus
-`npm run api-contracts:android` and `npm run api-contracts:ios` for affected native
-clients. `npm run api-contracts:report -- --require-pass` requires every declared
+Run `pnpm run api-contracts:test` for web and provider coverage, plus
+`pnpm run api-contracts:android` and `pnpm run api-contracts:ios` for affected native
+clients. `pnpm run api-contracts:report --require-pass` requires every declared
 consumer/provider interaction to pass. Missing, skipped, failed, or stale
 evidence is insufficient. These checks validate API compatibility within the
 documented test boundaries; they do not verify UI flows or live authentication.
@@ -191,7 +191,7 @@ simulation history; actual owned-card intake must be explicitly reviewed.
 ### Release evidence and APK distribution
 
 Android currently ships as a directly installed APK; Play Store publishing is not
-required. `npm run release:apk` reuses the persistent local key outside Git and
+required. `pnpm run release:apk` reuses the persistent local key outside Git and
 copies the signed artifact into ignored release results. Preserve that key for
 future updates. Never commit signing secrets or silently rotate an existing key.
 `frontend/src/lib/release-identities.json` contains only public association IDs;

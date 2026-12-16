@@ -152,7 +152,7 @@ local full-text search matches Convex on *membership* but not on BM25 ranking.
 
 Correctness is held by a **three-engine conformance harness** — `MemoryDb`, `LocalStoreDb`, and
 `convex-test` against a real Convex `ctx.db` — run in CI by
-`.github/workflows/portable-conformance.yml` and via `npm run test:portable-*`
+`.github/workflows/portable-conformance.yml` and via `pnpm run test:portable-*`
 (`package.json:113-116`).
 
 ### 1.6 Convex side

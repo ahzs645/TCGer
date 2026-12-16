@@ -14,13 +14,13 @@ From the repository root:
 ```bash
 cp .env.docker.example .env.docker
 cp frontend/.env.local.example frontend/.env.local
-npm run docker:dev:legacy:bulk
+pnpm run docker:dev:legacy:bulk
 ```
 
 In a second terminal:
 
 ```bash
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 Open:
@@ -37,7 +37,7 @@ On a fresh database, open `http://localhost:3003/setup` and create the initial a
 To start optional bulk/cache services:
 
 ```bash
-npm run docker:dev:legacy:bulk
+pnpm run docker:dev:legacy:bulk
 ```
 
 Notes:
