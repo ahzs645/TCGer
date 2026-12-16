@@ -678,3 +678,70 @@ test("wishlist color and name persist through creation, patch and a new read", a
     "Renamed",
   );
 });
+
+test("random discover draws distinct sample cards for the requested game", async () => {
+  const response = await handleDemoRequest(
+    "GET",
+    "/cards/discover?count=6&tcg=pokemon",
+  );
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    cards: Array<{ id: string; tcg: string; name: string }>;
+    total: number;
+  };
+  assert.equal(body.cards.length, 6);
+  assert.equal(body.total, 6);
+  assert.ok(body.cards.every((card) => card.tcg === "pokemon" && card.name));
+  assert.equal(new Set(body.cards.map((card) => card.id)).size, 6);
+
+  const all = await handleDemoRequest("GET", "/cards/discover?count=3");
+  assert.equal(((await all.json()) as { cards: unknown[] }).cards.length, 3);
+
+  // A game outside the sample set is an empty hand, not a failure.
+  const none = await handleDemoRequest(
+    "GET",
+    "/cards/discover?count=6&tcg=lorcana",
+  );
+  assert.equal(none.status, 200);
+  assert.deepEqual(await none.json(), { cards: [], total: 0 });
+
+  const invalid = await handleDemoRequest("GET", "/cards/discover?count=99");
+  assert.equal(invalid.status, 400);
+});
+
+test("card quotes offer the sample price only for an unspecified printing", async () => {
+  const discovered = await handleDemoRequest(
+    "GET",
+    "/cards/discover?count=1&tcg=magic",
+  );
+  const [card] = ((await discovered.json()) as {
+    cards: Array<{ id: string; tcg: string }>;
+  }).cards;
+  assert.ok(card);
+
+  const plain = await handleDemoRequest(
+    "GET",
+    `/prices/${card.tcg}/${encodeURIComponent(card.id)}?source=automatic&compare=true`,
+  );
+  assert.equal(plain.status, 200);
+  const quotes = (await plain.json()) as Array<{
+    source: string;
+    price: number;
+    currency: string;
+  }>;
+  assert.equal(quotes.length, 1);
+  assert.equal(quotes[0].source, "Demo sample (not live)");
+  assert.equal(quotes[0].currency, "USD");
+  assert.ok(quotes[0].price > 0);
+
+  // A named finish has no sample quote, and an unknown card has none either:
+  // both are an empty list the UI words as "No provider quotes available."
+  for (const path of [
+    `/prices/${card.tcg}/${encodeURIComponent(card.id)}?finish=foil&source=automatic&compare=true`,
+    "/prices/pokemon/not-a-demo-card?source=automatic&compare=true",
+  ]) {
+    const response = await handleDemoRequest("GET", path);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), []);
+  }
+});

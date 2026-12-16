@@ -79,6 +79,8 @@ import { fetchCardPrintsApi } from "@/lib/api-client";
 import { getCatalogCorrections } from "@/lib/api/catalog-corrections";
 import { getCurrentYugiohBanlist } from "@/lib/api/banlists";
 import {
+  conditionCode,
+  conditionDraft,
   conditionRangeLabel,
   formatCurrency,
   CONDITION_ORDER,
@@ -325,6 +327,10 @@ export function CollectionView() {
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [selectedCopyId, setSelectedCopyId] = useState<string | null>(null);
+  // Identity of the selected row that survives a change of row id.
+  const lastSelection = useRef<{ cardId: string; binderId?: string } | null>(
+    null,
+  );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const mobileEditorTriggerRef = useRef<HTMLElement | null>(null);
   const [draftBinderId, setDraftBinderId] = useState<string>(
@@ -593,9 +599,8 @@ export function CollectionView() {
         const matchesCondition =
           card.copies?.some(
             (copy) =>
-              copy.condition &&
               activeConditions.includes(
-                copy.condition as (typeof CONDITION_ORDER)[number],
+                conditionCode(copy.condition) as (typeof CONDITION_ORDER)[number],
               ),
           ) ?? false;
         if (!matchesCondition) {
@@ -646,17 +651,53 @@ export function CollectionView() {
       setSelectedCopyId(null);
       return;
     }
-    setSelectedCardId((current) =>
-      current && sortedCards.some((card) => card.id === current)
-        ? current
-        : (sortedCards[0]?.id ?? null),
+    if (selectedCardId && sortedCards.some((card) => card.id === selectedCardId)) {
+      return;
+    }
+    // A row's id is the id of its first copy, so it changes when that copy is
+    // removed or moved, or when the data is re-read. Stay with the copy being
+    // edited, or failing that the same printing, before falling back to the
+    // first row: the editor must not land on a card the user never selected.
+    const previous = lastSelection.current;
+    const sameCopy = selectedCopyId
+      ? sortedCards.find((card) =>
+          card.copies?.some((copy) => copy.id === selectedCopyId),
+        )
+      : undefined;
+    const samePrinting = previous
+      ? sortedCards.find(
+          (card) =>
+            card.cardId === previous.cardId &&
+            card.binderId === previous.binderId,
+        )
+      : undefined;
+    setSelectedCardId(
+      (sameCopy ?? samePrinting ?? sortedCards[0])?.id ?? null,
     );
-  }, [sortedCards]);
+  }, [sortedCards, selectedCardId, selectedCopyId]);
 
   const selectedCard = useMemo(
-    () => sortedCards.find((card) => card.id === selectedCardId) ?? null,
-    [sortedCards, selectedCardId],
+    () =>
+      sortedCards.find((card) => card.id === selectedCardId) ??
+      // The row id can change under an open editor (see the effect above).
+      // Resolve through the copy in the same render, so the editor never
+      // drops its copy while the selected id catches up.
+      (selectedCopyId
+        ? sortedCards.find((card) =>
+            card.copies?.some((copy) => copy.id === selectedCopyId),
+          )
+        : undefined) ??
+      null,
+    [sortedCards, selectedCardId, selectedCopyId],
   );
+  useEffect(() => {
+    if (selectedCard) {
+      lastSelection.current = {
+        cardId: selectedCard.cardId,
+        binderId: selectedCard.binderId,
+      };
+    }
+  }, [selectedCard]);
   const currentGameLabel = selectedCard
     ? (gameLabel(selectedCard.tcg as TcgCode) ?? "this card")
     : "this card";
@@ -718,10 +759,7 @@ export function CollectionView() {
 
   useEffect(() => {
     if (selectedCopy) {
-      setDraftCondition(
-        ((selectedCopy.condition as (typeof CONDITION_ORDER)[number]) ??
-          "NM") as (typeof CONDITION_ORDER)[number],
-      );
+      setDraftCondition(conditionDraft(selectedCopy.condition));
       setDraftNotes(selectedCopy.notes ?? "");
       setDraftCopyTags(selectedCopy.tags.map((tag) => tag.id));
       setDraftFinishCode(
@@ -988,7 +1026,12 @@ export function CollectionView() {
       return null;
     }
     const updates: UpdateCollectionCardInput = {};
-    if ((draftCondition ?? null) !== (selectedCopy.condition ?? null)) {
+    // Compare meanings, not spellings: "Near Mint" and "NM" are the same
+    // condition and must not turn every save into a condition change.
+    const storedCondition = selectedCopy.condition
+      ? conditionDraft(selectedCopy.condition)
+      : null;
+    if (draftCondition !== storedCondition) {
       updates.condition = draftCondition;
     }
     if (draftNotes !== (selectedCopy.notes ?? "")) {
@@ -1090,10 +1133,7 @@ export function CollectionView() {
 
   const resetSelectedCopyDrafts = () => {
     if (!selectedCopy) return;
-    setDraftCondition(
-      ((selectedCopy.condition as (typeof CONDITION_ORDER)[number]) ??
-        "NM") as (typeof CONDITION_ORDER)[number],
-    );
+    setDraftCondition(conditionDraft(selectedCopy.condition));
     setDraftNotes(selectedCopy.notes ?? "");
     setDraftCopyTags(selectedCopy.tags.map((tag) => tag.id));
     setDraftFinishCode(

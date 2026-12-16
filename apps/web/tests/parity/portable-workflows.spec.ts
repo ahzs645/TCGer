@@ -57,6 +57,50 @@ test("[data.portableBackup] repeated imports preserve each physical copy and unk
       .cards,
   ).toHaveLength(3);
 });
+test("[collections.copies] the copy editor stays on its card through a save and a delete", async ({
+  page,
+}) => {
+  await enterDemo(page);
+  // In-app navigation: the first edit after entering the demo is where the
+  // editor used to jump to the first row of the list.
+  await page.locator('header a[href="/demo/collections"]').first().click();
+  await expect(page).toHaveURL(/\/demo\/collections$/);
+  await page.getByRole("button", { name: /^Expand Lightning Bolt/ }).click();
+  await page
+    .getByRole("button", { name: /^Edit Lightning Bolt copy 1/ })
+    .click();
+  const notes = page.getByPlaceholder(/Add personal notes/);
+  const condition = page.getByRole("combobox", { name: "Condition" });
+  await expect(condition).toHaveText("Near Mint");
+  await notes.fill("parity note");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Copy updated successfully")).toBeVisible();
+  await expect(notes).toHaveValue("parity note");
+  await expect(
+    page.getByRole("button", {
+      name: /^Edit Lightning Bolt copy 1/,
+      pressed: true,
+    }),
+  ).toBeVisible();
+
+  // Removing a row's first copy changes the row's id. The editor must stay
+  // with the same card rather than open another card's copy.
+  await page.getByRole("button", { name: "Delete this copy" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete this physical copy?" })
+    .getByRole("button", { name: "Delete this copy" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: /^Edit Lightning Bolt/, pressed: true }).first(),
+  ).toBeVisible();
+  await expect(notes).not.toHaveValue("Demo graded copy");
+  await expect(
+    page.getByRole("button", {
+      name: /^Edit Blue-Eyes White Dragon/,
+      pressed: true,
+    }),
+  ).toHaveCount(0);
+});
 test("[scanner.binderCorners] grid crops can be corrected and survive reload", async ({
   page,
 }) => {

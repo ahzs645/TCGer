@@ -6695,6 +6695,11 @@
             "runner": "playwright",
             "id": "collections.copies",
             "path": "apps/web/tests/parity/workspace.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "collections.copies",
+            "path": "apps/web/tests/parity/portable-workflows.spec.ts"
           }
         ]
       },

@@ -809,6 +809,9 @@ function EditForm({
                       {CONDITION_COPY[condition].label}
                     </SelectItem>
                   ))}
+                  {!CONDITION_ORDER.includes(draftCondition) && (
+                    <SelectItem value={draftCondition}>{draftCondition}</SelectItem>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -1023,6 +1026,9 @@ function EditForm({
                     {CONDITION_COPY[condition].label}
                   </SelectItem>
                 ))}
+                {!CONDITION_ORDER.includes(draftCondition) && (
+                  <SelectItem value={draftCondition}>{draftCondition}</SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>

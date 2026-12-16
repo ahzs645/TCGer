@@ -1256,8 +1256,12 @@ export function setDemoPersistence(next: DemoPersistence): void {
  * identity, and a second write would break that.
  */
 function seededState() {
-  const binders = seedBinders();
-  const collectionRows = toPortableRows(binders);
+  const seed = seedBinders();
+  const collectionRows = toPortableRows(seed);
+  // Read the seed back through the projection every later publication uses.
+  // A projected row takes its id from its first copy; publishing the seed's own
+  // row ids instead would change every id on the visitor's first edit.
+  const binders = toDemoBinders(collectionRows, indexDemoCards(seed));
   const wishlistRows = toWishlistRows(seedWishlists());
   const portfolio = seedPortfolio();
   localDb.load({

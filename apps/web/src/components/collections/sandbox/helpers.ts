@@ -14,15 +14,45 @@ export const CONDITION_COPY: Record<
   DMG: { label: "Damaged", color: "#A855F7" },
 };
 
+export type ConditionCode = (typeof CONDITION_ORDER)[number];
+
+// Stored conditions use any spelling the API accepts ("Near Mint", "LP",
+// "Heavily Played"). These are the ones with an equivalent editor code.
+const CONDITION_SPELLINGS: Record<string, ConditionCode> = {
+  MINT: "MINT",
+  M: "MINT",
+  "NEAR MINT": "NM",
+  NM: "NM",
+  "LIGHTLY PLAYED": "LP",
+  "LIGHT PLAYED": "LP",
+  LP: "LP",
+  "MODERATE PLAY": "MP",
+  "MODERATELY PLAYED": "MP",
+  MP: "MP",
+  "HEAVY PLAY": "HP",
+  "HEAVILY PLAYED": "HP",
+  HP: "HP",
+  DAMAGED: "DMG",
+  DMG: "DMG",
+};
+
+/** The editor code for a stored condition, or null when it has no equivalent. */
+export function conditionCode(value?: string | null): ConditionCode | null {
+  return value ? (CONDITION_SPELLINGS[value.trim().toUpperCase()] ?? null) : null;
+}
+
+/**
+ * What the condition control should show for a stored value. A spelling with
+ * no equivalent code (such as "Excellent") is kept as written, so saving an
+ * unrelated field never rewrites it.
+ */
+export function conditionDraft(value?: string | null): ConditionCode {
+  return (conditionCode(value) ?? value?.trim() ?? "NM") as ConditionCode;
+}
+
 export function conditionScore(value?: string | null) {
-  if (!value) {
-    return CONDITION_ORDER.length;
-  }
-  const normalized = value.trim().toUpperCase();
-  const index = CONDITION_ORDER.indexOf(
-    normalized as (typeof CONDITION_ORDER)[number],
-  );
-  return index === -1 ? CONDITION_ORDER.length : index;
+  const code = conditionCode(value);
+  return code ? CONDITION_ORDER.indexOf(code) : CONDITION_ORDER.length;
 }
 
 export function conditionRangeLabel(copies: { condition?: string | null }[]) {

@@ -539,3 +539,34 @@ test("portfolio edit and lifecycle actions update row-backed read models", async
     false,
   );
 });
+
+test("seeded rows keep their ids when a copy is edited", async () => {
+  setDemoPersistence(createFakePersistence({}));
+  await whenDemoStoreHydrated();
+  useDemoStore.getState().resetDemo();
+  await flush();
+
+  const rows = () =>
+    useDemoStore.getState().binders.flatMap((binder) =>
+      binder.cards.map((card) => ({ binder: binder.id, card })),
+    );
+  // The collection contract identifies a row by its first copy. The seed must
+  // already follow it, or every id would change on the first publication.
+  for (const { card } of rows()) {
+    assert.equal(card.id, card.copies?.[0]?.id, card.name);
+  }
+
+  const target = rows().find(({ card }) => (card.copies?.length ?? 0) > 1);
+  assert.ok(target, "the seed has a multi-copy row");
+  const before = rows().map(({ card }) => card.id);
+  const updated = await useDemoStore
+    .getState()
+    .updateCardInBinder(target.binder, target.card.copies![0]!.id, {
+      notes: "edited",
+    });
+  assert.equal(updated?.id, target.card.id);
+  assert.deepEqual(
+    rows().map(({ card }) => card.id),
+    before,
+  );
+});

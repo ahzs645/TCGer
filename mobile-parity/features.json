@@ -520,7 +520,7 @@
           "path": "apps/web/src/components/cards/card-search-panel.tsx",
           "line": 1
         },
-        "limitation": "Search previews support manual authenticated server quote comparison and downloaded package price snapshots; automatic visible-result free-provider refresh matching iOS remains outstanding."
+        "limitation": "Search previews support manual authenticated server quote comparison and downloaded package price snapshots; automatic visible-result free-provider refresh matching iOS remains outstanding. The demo has no providers, so its comparison lists no quotes for a chosen finish."
       },
       "ios": {
         "sources": [
@@ -8714,6 +8714,11 @@
             "runner": "playwright",
             "id": "collections.copies",
             "path": "apps/web/tests/parity/workspace.spec.ts"
+          },
+          {
+            "runner": "playwright",
+            "id": "collections.copies",
+            "path": "apps/web/tests/parity/portable-workflows.spec.ts"
           }
         ],
         "status": "implemented",

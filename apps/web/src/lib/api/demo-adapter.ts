@@ -73,6 +73,7 @@ import {
   updateWishlistSchema,
   updateSettingsSchema,
   collectionImportRequestSchema,
+  discoverCardsQuerySchema,
   trackedPricesRequestSchema,
 } from "@tcg/api-types";
 import { systemGuideDefinitions } from "@/lib/guides/system-guides.generated";
@@ -1557,6 +1558,36 @@ export async function handleDemoRequest(
     });
   }
 
+  // GET /prices/:tcg/:cardId — the quotes the card explorer compares.
+  if (
+    segments[0] === "prices" &&
+    segments.length === 3 &&
+    method === "GET"
+  ) {
+    const params = new URLSearchParams(queryString || "");
+    const tcg = decodeURIComponent(segments[1]).toLowerCase();
+    const cardId = decodeURIComponent(segments[2]);
+    const card = DEMO_CARDS.find(
+      (candidate) => candidate.tcg === tcg && candidate.id === cardId,
+    );
+    // Same rule as the tracked prices above: the sample price belongs to an
+    // unspecified printing, so it is never offered as the quote for a finish
+    // the caller named. With nothing to compare, the list is simply empty.
+    const quotes =
+      card && !params.get("finish") && (params.get("source") ?? "automatic") === "automatic"
+        ? [
+            {
+              source: "Demo sample (not live)",
+              price: card.price,
+              currency: "USD",
+              // The sample has no market date; the epoch marks that.
+              updatedAt: new Date(0).toISOString(),
+            },
+          ]
+        : [];
+    return json(quotes);
+  }
+
   // ── Setup ───────────────────────────────────────────────────────
   if (segments[0] === "setup") {
     if (segments[1] === "setup-required" && method === "GET") {
@@ -2859,6 +2890,27 @@ async function handleCards(
   segments: string[],
   queryString?: string,
 ): Promise<Response> {
+  // GET /cards/discover?count=&tcg= — a random handful from the sample cards.
+  if (segments[0] === "discover" && segments.length === 1 && method === "GET") {
+    const params = new URLSearchParams(queryString || "");
+    const query = discoverCardsQuerySchema.safeParse({
+      tcg: params.get("tcg") ?? undefined,
+      count: params.get("count") ?? undefined,
+    });
+    if (!query.success) return json({ message: "Invalid discover request" }, 400);
+    // The sample set covers Pokémon, Magic and Yu-Gi-Oh!; any other game has
+    // nothing to draw from and answers with an empty hand rather than an error.
+    const pool = DEMO_CARDS.filter(
+      (card) => query.data.tcg === "all" || card.tcg === query.data.tcg,
+    );
+    for (let index = pool.length - 1; index > 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [pool[index], pool[swap]] = [pool[swap], pool[index]];
+    }
+    const cards = pool.slice(0, query.data.count).map(demoCardToSearchResult);
+    return json({ cards, total: cards.length });
+  }
+
   if (
     segments[0] === "search" &&
     segments[1] === "artist" &&
