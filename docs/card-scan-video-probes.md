@@ -49,7 +49,7 @@ Frame used:
 Command used:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
@@ -93,7 +93,7 @@ The important point is not that OCR is broken globally. It is that on this speci
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
@@ -125,7 +125,7 @@ Source image:
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
@@ -157,7 +157,7 @@ This confirms the track manager behaves correctly when the underlying matcher is
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
@@ -355,7 +355,7 @@ The warp variants use the OBB polygon directly as a quadrilateral and apply a pe
 Command used:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \

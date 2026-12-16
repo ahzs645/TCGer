@@ -1685,14 +1685,14 @@ http://localhost:3003/scan
 Frontend typecheck:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/frontend
+cd /Users/ahmadjalil/github/TCGer/apps/web
 pnpm exec tsc --noEmit --pretty false --incremental false
 ```
 
 Backend focused script typecheck:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 pnpm exec tsc --noEmit \
   --target ES2021 \
   --module commonjs \

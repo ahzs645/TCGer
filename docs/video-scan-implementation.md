@@ -462,7 +462,7 @@ Testing showed ORB produces very few matches (3-4) on compressed video, so this 
 ### Local Testing
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 
 # Scan a single video segment
 NODE_ENV=test BACKEND_MODE=convex CARD_SCAN_STORE=file \
