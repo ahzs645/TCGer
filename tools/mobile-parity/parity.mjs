@@ -18,7 +18,7 @@ export const manifestPath = path.join(rootDir, "mobile-parity/features.json");
 export const definitionsPath = path.join(rootDir, "mobile-parity/features.definitions.json");
 const swiftPath = path.join(rootDir, "mobile-apps/ios/TCGer/TCGer/Generated/ParityFeatureIDs.generated.swift");
 const kotlinPath = path.join(rootDir, "mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/generated/ParityFeatureIDs.generated.kt");
-const typescriptPath = path.join(rootDir, "frontend/src/generated/parity.generated.ts");
+const typescriptPath = path.join(rootDir, "apps/web/src/generated/parity.generated.ts");
 const reportPath = path.join(rootDir, "mobile-parity/REPORT.md");
 const validStatuses = new Set(["implemented", "partial", "planned", "unavailable", "not_applicable", "waived"]);
 const idPattern = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/;
@@ -356,7 +356,7 @@ function checkGenerated(manifest) {
   const errors = [];
   for (const [file, expected] of expectedFiles(manifest)) {
     if (!fs.existsSync(file)) errors.push(`missing generated file ${path.relative(rootDir, file)}`);
-    else if (fs.readFileSync(file, "utf8") !== expected) errors.push(`stale generated file ${path.relative(rootDir, file)}; run npm run parity:generate`);
+    else if (fs.readFileSync(file, "utf8") !== expected) errors.push(`stale generated file ${path.relative(rootDir, file)}; run pnpm run parity:generate`);
   }
   return errors;
 }

@@ -33,7 +33,7 @@ tcg-collection-manager/
 │   ├── docker-compose.yml
 │   ├── backend.Dockerfile
 │   └── frontend.Dockerfile
-├── backend/
+├── apps/server/
 │   ├── src/
 │   │   ├── app.ts
 │   │   ├── config/
@@ -59,7 +59,7 @@ tcg-collection-manager/
 │   │   └── migrations/
 │   ├── tests/
 │   └── package.json
-├── frontend/
+├── apps/web/
 │   ├── app/
 │   │   ├── layout.tsx
 │   │   ├── page.tsx
@@ -226,8 +226,8 @@ CREATE TABLE price_history (
 - `docker/docker-compose.yml` orchestrates:
   - `postgres`: persistent volume `postgres_data`, healthcheck waiting on readiness.
   - `redis`: ephemeral cache.
-  - `backend`: built from `backend.Dockerfile`; mounts source in dev mode; runs `npm run dev`.
-  - `frontend`: built from `frontend.Dockerfile`; hot reload via `npm run dev`.
+  - `backend`: built from `backend.Dockerfile`; mounts source in dev mode; runs `pnpm run dev`.
+  - `frontend`: built from `frontend.Dockerfile`; hot reload via `pnpm run dev`.
 - Environment variable strategy:
   - `.env` (defaults), `.env.local` (developer overrides), `.env.docker` (compose).
   - Secrets (API keys) injected via Docker Compose overrides or CI secrets.

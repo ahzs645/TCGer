@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <title>TCGer</title>
+    <meta name="description" content="Unified hub for Yu-Gi-Oh!, Magic, and Pokémon collections." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TCGer" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="/logo.svg" />
+    <link rel="shortcut icon" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <script>
+      // Apply the saved or system theme before first paint.
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme") || "system";
+          var resolved = theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
+          document.documentElement.classList.add(resolved);
+          document.documentElement.style.colorScheme = resolved;
+        } catch (error) {}
+      })();
+    </script>
+    <!--tcger-runtime-config-->
+  </head>
+  <body class="min-h-screen bg-background font-sans text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

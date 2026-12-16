@@ -7,7 +7,7 @@ gitignored.
 ## Regenerate
 
 ```bash
-bunx tsx backend/src/scripts/build-catalog-packs.ts --sync
+bunx tsx apps/server/src/scripts/build-catalog-packs.ts --sync
 ```
 
 The canonical generated copies are written to `data/catalog/`; `--sync` refreshes

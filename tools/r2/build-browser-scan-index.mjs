@@ -12,12 +12,12 @@ import {
 
 function usage() {
   console.log(`Usage:
-  npm run scanner:build-browser-index -- \\
+  pnpm run scanner:build-browser-index \\
     --game pokemon --version 4 \\
     --metadata /path/CardsIndexMetadata.json \\
     --vectors /path/CardsIndexVectors-arcface.bin \\
     --model-file pokemon-card-embeddings-arcface.onnx \\
-    --output frontend/public/scan-index/pokemon-embeddings-arcface.json
+    --output apps/web/public/scan-index/pokemon-embeddings-arcface.json
 
 Converts the native row-aligned int8 scanner release into the browser index
 contract without downloading card images or changing vector order.`);

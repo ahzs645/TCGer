@@ -1,24 +1,24 @@
 # Testing the shared TCGer clients
 
-The Expo preview installs as **TCGer Preview** (`com.ahmadjalil.tcger.preview`). It has separate storage and leaves the current iOS and Android apps in place. The same collection screens run at `/workspace` in Next.js and `/demo/workspace` in the browser demo. The existing dashboard also uses the shared distribution bar.
+The Expo preview installs as **TCGer Preview** (`com.ahmadjalil.tcger.preview`). It has separate storage and leaves the current iOS and Android apps in place. The same collection screens run at `/workspace` in the web app and `/demo/workspace` in the browser demo. The existing dashboard also uses the shared distribution bar.
 
 **Start with the demo.** Connected changes affect the signed-in account, including card removals, undo and physical storage changes. Use a disposable test account for those checks. Local preview storage is independent of the server. There is no automatic import from SwiftData, native files, Room or a browser profile.
 
 ## Laptop setup
 
-Use Node 24 LTS and npm 11.19.0. Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received the shared runtime archive, follow its README to choose the patch for your checkout.
+Use Node 24 LTS and pnpm 12.29.0 (`corepack enable`). Run commands from the repository root. A fresh clone needs the pack submodule even for the browser demo. If you received the shared runtime archive, follow its README to choose the patch for your checkout.
 
 ```sh
 git submodule update --init --recursive
-npm ci
-npm run clients:check
+pnpm install --frozen-lockfile
+pnpm run clients:check
 ```
 
-The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and Next.js, then exercises the shared client and its recorded HTTP interactions. A [loopback test](../tools/library-sync.test.mjs) also connects two clients for one account and a third for another. It checks updates in both directions, suspension, account isolation and the exact write count using local fixtures. On a client-only machine, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` skips the optional ONNX Runtime download. Server recognition tests need their own model and backend setup.
+The client check builds the shared API types, checks TypeScript for the runtime, screens, Expo and the web app, then exercises the shared client and its recorded HTTP interactions. A [loopback test](../tools/library-sync.test.mjs) also connects two clients for one account and a third for another. It checks updates in both directions, suspension, account isolation and the exact write count using local fixtures. On a client-only machine, `pnpm install --frozen-lockfile` leaves dependency install scripts off, so the optional ONNX Runtime download never runs. Server recognition tests need their own model and backend setup.
 
 ### Browser
 
-1. Run `npm run dev:frontend` and visit [the local demo](http://localhost:3003/demo).
+1. Run `pnpm run dev:frontend` and visit [the local demo](http://localhost:3003/demo).
 2. Choose **Enter Demo** and then **Collection workspace** on the dashboard. The demo uses the browser's existing sample data and persists changes locally.
 3. Use **Return to dashboard** for the original web routes. Sign in to a test server through the usual web login to test [the connected workspace](http://localhost:3003/workspace).
 
@@ -27,11 +27,11 @@ The client check builds the shared API types, checks TypeScript for the runtime,
 For the full iOS preview, use a Mac with Xcode and an iOS 26 or newer simulator, CocoaPods and the local TCGer sources. Run these commands from the repository root.
 
 ```sh
-npm run mobile:ios:prepare
-npm run mobile:ios
+pnpm run mobile:ios:prepare
+pnpm run mobile:ios
 ```
 
-The first command regenerates the ignored Expo iOS project and checks its sources, widget dependency, app group, privacy files and resources. Keep custom changes in [the Expo plugin](../mobile-apps/react-native/apple/withTCGer.js) and Swift sources. Re-run preparation after changes to those sources or the plugin. The project check runs without Xcode. The second command installs native dependencies and compiles the app on the Mac.
+The first command regenerates the ignored Expo iOS project and checks its sources, widget dependency, app group, privacy files and resources. Keep custom changes in [the Expo plugin](../apps/mobile/apple/withTCGer.js) and Swift sources. Re-run preparation after changes to those sources or the plugin. The project check runs without Xcode. The second command installs native dependencies and compiles the app on the Mac.
 
 For a physical device, configure signing for both `com.ahmadjalil.tcger.preview` and `com.ahmadjalil.tcger.preview.widgets`. Both need the app group `group.com.ahmadjalil.tcger.preview`. The preview uses its own URL scheme and storage. Its test links do not require modifying the release domain association.
 
@@ -41,12 +41,12 @@ Open **On this device → Open local library** and choose **More**. Seeing **iOS
 
 | Command | Use |
 | --- | --- |
-| `npm run dev:mobile` | Start Metro for a compatible SDK 58 Expo Go client. Expo Go uses SQLite and has no custom Swift screens, widgets or native Face ID configuration. |
-| `npm run mobile:ios` | Build and launch on macOS with Xcode, CocoaPods and a simulator. |
-| `npm run mobile:android` | Build and launch with Android Studio, the Android SDK, JDK and a running emulator or USB device. |
-| `npm run mobile:bundle` | Export the iOS and Android JavaScript bundles without installing apps. |
-| `npm run mobile:ios:smoke` | On a fresh preview simulator with the device lock disabled, run the Maestro test that creates one binder per renderer and checks both, then opens a wishlist link. The test adds local data. |
-| `npm run mobile:smoke` | Run the preview demo on one connected device using the Maestro CLI. Install the preview build first and keep Metro running for debug builds. Expo Go has a different application ID. |
+| `pnpm run dev:mobile` | Start Metro for a compatible SDK 58 Expo Go client. Expo Go uses SQLite and has no custom Swift screens, widgets or native Face ID configuration. |
+| `pnpm run mobile:ios` | Build and launch on macOS with Xcode, CocoaPods and a simulator. |
+| `pnpm run mobile:android` | Build and launch with Android Studio, the Android SDK, JDK and a running emulator or USB device. |
+| `pnpm run mobile:bundle` | Export the iOS and Android JavaScript bundles without installing apps. |
+| `pnpm run mobile:ios:smoke` | On a fresh preview simulator with the device lock disabled, run the Maestro test that creates one binder per renderer and checks both, then opens a wishlist link. The test adds local data. |
+| `pnpm run mobile:smoke` | Run the preview demo on one connected device using the Maestro CLI. Install the preview build first and keep Metro running for debug builds. Expo Go has a different application ID. |
 
 The preview opens with three choices.
 
@@ -112,30 +112,30 @@ Use test data and compare each result after **Return to workspace**. React Nativ
 | Photo review | On a server with recognition enabled, choose a game and a test photo or take a photo. The image goes to that server. Review the printing and destination before saving. Test denial of camera access, cancellation and a second photo with the same filename. |
 | Failure recovery | Stop the test server during a read. Check for an error and retry after restarting. After an ambiguous write failure, refresh and inspect the account before submitting again. |
 
-For the browser and API suites, run `npx playwright install chromium`, `npx prisma generate --schema backend/prisma/schema.prisma`, `npm run parity:check`, `npm run parity:web` and `npm run api-contracts:test`. The preview flow is separate from the existing [release checks](../mobile-parity/README.md). Run `npm run verify:ios:local` on macOS and the existing Android suites on a configured Android host. Keep the source and run identity unchanged when merging evidence.
+For the browser and API suites, run `pnpm --filter @tcg/web exec playwright install chromium`, `pnpm --filter @tcg/server exec prisma generate`, `pnpm run parity:check`, `pnpm run parity:web` and `pnpm run api-contracts:test`. The preview flow is separate from the existing [release checks](../mobile-parity/README.md). Run `pnpm run verify:ios:local` on macOS and the existing Android suites on a configured Android host. Keep the source and run identity unchanged when merging evidence.
 
 ## Architecture and remaining work
 
-[Workspace panels](../packages/client-ui/src/panels.tsx) route to shared screens. The [media adapters](../mobile-apps/react-native/src/media.tsx) and [browser adapter](../frontend/src/components/workspace-media.tsx) own camera, image, file and sharing APIs. The [inventory runtime](../packages/client-runtime/src/inventory.ts) saves a pending command before submission and keeps the last receipt. Native iOS commits use LocalStore and connected commands use the server. A changed request cannot replace an unresolved receipt. Only forget a pending request after reconciling the inventory.
+[Workspace panels](../packages/client-ui/src/panels.tsx) route to shared screens. The [media adapters](../apps/mobile/src/media.tsx) and [browser adapter](../apps/web/src/components/workspace-media.tsx) own camera, image, file and sharing APIs. The [inventory runtime](../packages/client-runtime/src/inventory.ts) saves a pending command before submission and keeps the last receipt. Native iOS commits use LocalStore and connected commands use the server. A changed request cannot replace an unresolved receipt. Only forget a pending request after reconciling the inventory.
 
 ### What TCGer shares across clients
 
-[T3 Code](https://github.com/pingdotgg/t3code) has separate [React web](https://github.com/pingdotgg/t3code/blob/main/apps/web/package.json) and [Expo mobile](https://github.com/pingdotgg/t3code/blob/main/apps/mobile/package.json) entry points. Its [connection runtime](https://github.com/pingdotgg/t3code/blob/main/docs/internals/09_connection-runtime.md) owns state, subscriptions and recovery per environment. The platform supplies lifecycle events and credentials. TCGer follows that ownership model and also shares React Native components between Expo and React Native Web at `/workspace`. Classic Next.js routes and the standalone SwiftUI and Compose apps keep their existing views.
+[T3 Code](https://github.com/pingdotgg/t3code) has separate [React web](https://github.com/pingdotgg/t3code/blob/main/apps/web/package.json) and [Expo mobile](https://github.com/pingdotgg/t3code/blob/main/apps/mobile/package.json) entry points. Its [connection runtime](https://github.com/pingdotgg/t3code/blob/main/docs/internals/09_connection-runtime.md) owns state, subscriptions and recovery per environment. The platform supplies lifecycle events and credentials. TCGer follows that ownership model and also shares React Native components between Expo and React Native Web at `/workspace`. Classic web routes and the standalone SwiftUI and Compose apps keep their existing views.
 
 The [library supervisor](../packages/client-runtime/src/library-state.ts) runs one Effect read loop per open account. It subscribes when a workspace is visible, interrupts work when hidden or locked, and reads again on resume. React reads the latest complete snapshot through `useSyncExternalStore`. Failed reads keep the last successful data visible with a warning. Authentication failure clears the workspace snapshot. Closing the account cancels the loop and discards the in-memory cache. The loop never retries writes.
 
-T3 Code uses authenticated WebSocket RPC. TCGer uses an [authenticated HTTP long poll](../backend/src/api/routes/library-changes.ts) to fit the existing Express API. A client obtains a version before reading binders, wishlists and display preferences, then waits up to 20 seconds per request for a change. A successful write for the same account wakes pending readers. The response contains only an opaque cursor. The runtime publishes a cursor together with the complete read. The three existing REST responses are separate reads and do not form a database transaction.
+T3 Code uses authenticated WebSocket RPC. TCGer uses an [authenticated HTTP long poll](../apps/server/src/api/routes/library-changes.ts) to fit the existing Express API. A client obtains a version before reading binders, wishlists and display preferences, then waits up to 20 seconds per request for a change. A successful write for the same account wakes pending readers. The response contains only an opaque cursor. The runtime publishes a cursor together with the complete read. The three existing REST responses are separate reads and do not form a database transaction.
 
 Signals are local to an Express process. Active clients reconcile about every two minutes for writes through other replicas, background jobs or direct provider operations. Servers without the endpoint use a 30-second refresh. There is no persistent event log or offline edit queue. Tool-specific results such as price charts and scan sessions retain their own loading behavior.
 
 ### Existing services and adapters
 
-The [T3 Code architecture](https://github.com/pingdotgg/t3code/blob/main/docs/internals/01_architecture.md) informed the split between platform entry points, contracts and shared client services. TCGer keeps its npm workspaces, Next.js routes, Better Auth integration, Express and Convex providers, and `@tcg/api-types` contracts. Its wire protocol remains REST. The [backend runtime](../backend/src/utils/service-runtime.ts) now runs Express request handlers, upstream HTTP, provider timeouts and parallel reads through Effect. Prisma transactions, Convex functions, existing service interfaces and platform SDKs retain their native interfaces. Ordinary Promise handlers can continue underlying work if an SDK ignores cancellation. Writes are never automatically replayed by the request runtime.
+The [T3 Code architecture](https://github.com/pingdotgg/t3code/blob/main/docs/internals/01_architecture.md) informed the split between platform entry points, contracts and shared client services. TCGer follows its workspace layout (`apps/*`, `packages/*`, pnpm with a version catalog, the Vite+ task runner) and builds its web app with Vite. It keeps its own route files, Better Auth integration, Express and Convex providers, and `@tcg/api-types` contracts. Its wire protocol remains REST. The [backend runtime](../apps/server/src/utils/service-runtime.ts) now runs Express request handlers, upstream HTTP, provider timeouts and parallel reads through Effect. Prisma transactions, Convex functions, existing service interfaces and platform SDKs retain their native interfaces. Ordinary Promise handlers can continue underlying work if an SDK ignores cancellation. Writes are never automatically replayed by the request runtime.
 
 - [Client runtime](../packages/client-runtime/src/library.ts) owns an Effect service, layer and managed runtime per open library. Loading, changes and search share one interface. The [server adapter](../packages/client-runtime/src/remote.ts) loads independent resources concurrently. [Effect Schema checks](../packages/client-runtime/src/contracts.ts) validate key fields at the workspace boundary. Closing a library interrupts in-flight fibers. Commands have no automatic retry.
 - [API factory](../packages/client-runtime/src/api.ts) groups 25 modules around an injected transport. Web compatibility exports retain existing imports and browser session checks. The native transport binds requests to its API base and credential. Browser-specific auth, demo interception, installed game packages and cache invalidation stay in the web app.
-- [Apple adapter](../packages/client-runtime/src/device.ts) opens one [Swift owner](../mobile-apps/react-native/apple/LibraryBridge.swift) per local or connected session. The owner uses the existing iOS repositories. The bridge sends commands by session ID and rejects replies from a previous owner. Local writes go directly to the native store. Connected changes use the same configured API and bearer credential. Advanced Swift screens retain their own transient navigation, scanner and animation state until dismissal.
-- [Local library](../packages/client-runtime/src/local.ts) serializes validated writes through an injected document store. [Expo adapters](../mobile-apps/react-native/src/device.ts) provide SQLite, UUIDs, file selection and sharing, and camera or gallery input.
-- [Shared screens](../packages/client-ui/src/index.tsx) use native primitives, platform-specific icon entry points, generated accessibility selectors, and responsive navigation. [Next.js](../frontend/src/components/collection-workspace.tsx) mounts the client after auth hydration. [Expo](../mobile-apps/react-native/src/App.tsx) owns the native session and safe area.
+- [Apple adapter](../packages/client-runtime/src/device.ts) opens one [Swift owner](../apps/mobile/apple/LibraryBridge.swift) per local or connected session. The owner uses the existing iOS repositories. The bridge sends commands by session ID and rejects replies from a previous owner. Local writes go directly to the native store. Connected changes use the same configured API and bearer credential. Advanced Swift screens retain their own transient navigation, scanner and animation state until dismissal.
+- [Local library](../packages/client-runtime/src/local.ts) serializes validated writes through an injected document store. [Expo adapters](../apps/mobile/src/device.ts) provide SQLite, UUIDs, file selection and sharing, and camera or gallery input.
+- [Shared screens](../packages/client-ui/src/index.tsx) use native primitives, platform-specific icon entry points, generated accessibility selectors, and responsive navigation. [The web app](../apps/web/src/components/collection-workspace.tsx) mounts the client after auth hydration. [Expo](../apps/mobile/src/App.tsx) owns the native session and safe area.
 
 See the [121-feature migration inventory](react-native-inventory.md) for coverage and gaps. The preview is suitable for development testing. The native iOS preview includes the existing Swift implementations for these workflows. They still need a signed build and device tests. The inventory identifies remaining workflow differences and hardware or service dependencies. Before replacing either native app, test upgrade and recovery on real data copies, verify platform accessibility, security and performance, and obtain fresh native execution evidence. A preview install cannot test an in-place upgrade of a release app.

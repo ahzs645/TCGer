@@ -4,7 +4,7 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { appAssociations, associationEnvironment } from '../../frontend/src/lib/app-associations.mjs';
+import { appAssociations, associationEnvironment } from '../../apps/web/src/lib/app-associations.mjs';
 import { loadApkSigning, signingEnvironment } from './apk-signing.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');

@@ -312,18 +312,18 @@ OCR consensus = average normalized Levenshtein similarity between each OCR vote 
 
 | File | Purpose | Lines |
 |------|---------|-------|
-| `backend/src/modules/card-scan/card-detector.ts` | ONNX card detector, rotated crop, OCR, levenshtein | ~380 |
-| `backend/src/modules/card-scan/artwork-matcher.ts` | Artwork fingerprint, HSV histogram, cosine similarity, DB builder | ~400 |
-| `backend/src/scripts/build-artwork-fingerprints.ts` | CLI for building artwork DB from local files or API | ~220 |
+| `apps/server/src/modules/card-scan/card-detector.ts` | ONNX card detector, rotated crop, OCR, levenshtein | ~380 |
+| `apps/server/src/modules/card-scan/artwork-matcher.ts` | Artwork fingerprint, HSV histogram, cosine similarity, DB builder | ~400 |
+| `apps/server/src/scripts/build-artwork-fingerprints.ts` | CLI for building artwork DB from local files or API | ~220 |
 
 ### Modified Files
 
 | File | Changes |
 |------|---------|
-| `backend/src/scripts/scan-video.ts` | `--detector` flag, detector proposals, OCR accumulation in tracks, artwork-confident OCR skip |
-| `backend/src/modules/card-scan/scan.service.ts` | `maxDistanceOverride`, `ocrNameHint`, artwork pre-filter, artwork candidate injection |
-| `backend/src/modules/card-scan/phash.ts` | (Histogram equalization added then reverted — only works when both sides equalize) |
-| `backend/package.json` | Added `onnxruntime-node`, `build:artwork` script |
+| `apps/server/src/scripts/scan-video.ts` | `--detector` flag, detector proposals, OCR accumulation in tracks, artwork-confident OCR skip |
+| `apps/server/src/modules/card-scan/scan.service.ts` | `maxDistanceOverride`, `ocrNameHint`, artwork pre-filter, artwork candidate injection |
+| `apps/server/src/modules/card-scan/phash.ts` | (Histogram equalization added then reverted — only works when both sides equalize) |
+| `apps/server/package.json` | Added `onnxruntime-node`, `build:artwork` script |
 
 ### Infrastructure Files
 
@@ -462,12 +462,12 @@ Testing showed ORB produces very few matches (3-4) on compressed video, so this 
 ### Local Testing
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 
 # Scan a single video segment
 NODE_ENV=test BACKEND_MODE=convex CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video '/path/to/video.mp4' \
   --tcg pokemon \
   --fps 1 \
@@ -481,12 +481,12 @@ npm run scan:video -- \
 
 # Build artwork fingerprints from local images
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run build:artwork -- --tcg pokemon
+pnpm run build:artwork --tcg pokemon
 
 # Build artwork fingerprints from API
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
 POKEMON_API_BASE_URL=http://localhost:4040 \
-npm run build:artwork -- --tcg pokemon --from-api
+pnpm run build:artwork --tcg pokemon --from-api
 ```
 
 ### CLI Flags for scan:video

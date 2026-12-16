@@ -73,14 +73,14 @@ release has not been uploaded.
 
 | File | Responsibility |
 |---|---|
-| `backend/src/scripts/build-arcface-web-index.ts` | Converts trainer metadata/vector exports into one game-scoped browser index |
-| `backend/src/scripts/update-scan-index-manifest.ts` | Builds local preferred/alternate scanner manifest |
-| `frontend/src/lib/scan/embedding-matcher.ts` | Model loading, preprocessing, model-keyed cache, int8 cosine search, multi-model merge |
-| `frontend/src/components/scan/use-video-scan-data.ts` | Manifest/index acquisition, IndexedDB caching, game shard lifecycle |
-| `frontend/src/components/scan/use-video-scan-processor.ts` | Detection-to-embedding flow, gate, rectification rescue, OCR/tie handling |
-| `frontend/src/lib/scan/scanner-asset-diagnostics.ts` | Live artifact and integrity validation |
+| `apps/server/src/scripts/build-arcface-web-index.ts` | Converts trainer metadata/vector exports into one game-scoped browser index |
+| `apps/server/src/scripts/update-scan-index-manifest.ts` | Builds local preferred/alternate scanner manifest |
+| `apps/web/src/lib/scan/embedding-matcher.ts` | Model loading, preprocessing, model-keyed cache, int8 cosine search, multi-model merge |
+| `apps/web/src/components/scan/use-video-scan-data.ts` | Manifest/index acquisition, IndexedDB caching, game shard lifecycle |
+| `apps/web/src/components/scan/use-video-scan-processor.ts` | Detection-to-embedding flow, gate, rectification rescue, OCR/tie handling |
+| `apps/web/src/lib/scan/scanner-asset-diagnostics.ts` | Live artifact and integrity validation |
 | `tools/r2/publish-scan-index.mjs` | Content-addressed model/index upload, gzip encoding, manifest-last publication |
-| `frontend/public/scan-index/README.md` | Browser artifact build and publication notes |
+| `apps/web/public/scan-index/README.md` | Browser artifact build and publication notes |
 
 Delivered browser changes include:
 
@@ -146,12 +146,12 @@ Delivered Android behavior:
 
 | File/area | Responsibility |
 |---|---|
-| `backend/src/scripts/build-catalog-packs.ts` | Builds compact per-game card catalogs |
-| `backend/src/scripts/build-sealed-catalog-packs.ts` | Builds optional sealed-product packs |
+| `apps/server/src/scripts/build-catalog-packs.ts` | Builds compact per-game card catalogs |
+| `apps/server/src/scripts/build-sealed-catalog-packs.ts` | Builds optional sealed-product packs |
 | `tools/r2/publish-catalogs.mjs` | Content-addressed catalog publication |
-| `frontend/src/lib/catalog/` | Browser catalog parsing, IndexedDB persistence, search, and install state |
+| `apps/web/src/lib/catalog/` | Browser catalog parsing, IndexedDB persistence, search, and install state |
 | `mobile-apps/ios/TCGer/TCGer/Services/CatalogStore.swift` | iOS catalog source, cache, install state, lazy loading, and search |
-| `frontend/src/lib/packs/offline-packs.ts` | Current browser per-set offline cache implementation |
+| `apps/web/src/lib/packs/offline-packs.ts` | Current browser per-set offline cache implementation |
 | `mobile-apps/android/.../PackOfflineDownloadManager.kt` | Android offline pack download management |
 | `tools/r2/publish-pack-assets.mjs` | Content-addressed wrapper/mesh/cover publication |
 

@@ -13,12 +13,12 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@tcg/api-types": "*",
-    "effect": "4.2.1"
+    "@tcg/api-types": "workspace:*",
+    "effect": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
   }
 }

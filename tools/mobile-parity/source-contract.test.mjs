@@ -9,19 +9,19 @@ const definitions = {
   schemaVersion: 3,
   platforms: ["web"],
   controls: [],
-  features: [{ id: "cards.search", title: "Search", policy: "track", web: { sources: ["frontend/src/search.tsx"], registration: "frontend/src/search.tsx" } }],
+  features: [{ id: "cards.search", title: "Search", policy: "track", web: { sources: ["apps/web/src/search.tsx"], registration: "apps/web/src/search.tsx" } }],
 };
 const declaration = { id: "cards.search", platform: "web", status: "implemented" };
 const source = (value = declaration) => `// @tcger-feature ${JSON.stringify(value)}\nexport const component = true;\n`;
-const registrations = (value) => parseSourceRegistrations(source(value), "frontend/src/search.tsx").registrations;
+const registrations = (value) => parseSourceRegistrations(source(value), "apps/web/src/search.tsx").registrations;
 
 test("support is compiled from implementation source, leaving definitions untouched", () => {
   const before = structuredClone(definitions);
   const compiled = compileSourceContract(definitions, registrations({ ...declaration, modes: ["local"], requires: ["installed-catalog"] }));
   assert.deepEqual(compiled.errors, []);
   assert.deepEqual(compiled.manifest.features[0].web, {
-    sources: ["frontend/src/search.tsx"], status: "implemented",
-    implementation: { path: "frontend/src/search.tsx", line: 1 }, modes: ["local"], requires: ["installed-catalog"],
+    sources: ["apps/web/src/search.tsx"], status: "implemented",
+    implementation: { path: "apps/web/src/search.tsx", line: 1 }, modes: ["local"], requires: ["installed-catalog"],
   });
   assert.deepEqual(definitions, before);
 });
@@ -30,7 +30,7 @@ test("missing, duplicate, unknown, and moved registrations are rejected", () => 
   assert.match(compileSourceContract(definitions, []).errors.join("\n"), /missing web source registration/);
   assert.match(compileSourceContract(definitions, [...registrations(), ...registrations()]).errors.join("\n"), /duplicate registration/);
   assert.match(compileSourceContract(definitions, registrations({ ...declaration, id: "cards.other" })).errors.join("\n"), /unregistered feature/);
-  const moved = registrations().map((entry) => ({ ...entry, file: "frontend/src/moved.tsx" }));
+  const moved = registrations().map((entry) => ({ ...entry, file: "apps/web/src/moved.tsx" }));
   assert.match(compileSourceContract(definitions, moved).errors.join("\n"), /registration expected in/);
   assert.match(compileSourceContract(definitions, registrations({ ...declaration, platform: "ios" })).errors.join("\n"), /undeclared platform/);
 });
@@ -72,12 +72,12 @@ test("another platform cannot register support from the wrong application's sour
 test("scanner ignores generated artifacts and test fixtures but finds new application declarations", (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tcger-source-contract-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const file of ["frontend/src/search.tsx", "frontend/src/search.test.ts", "frontend/src/generated/example.ts", "mobile-apps/ios/TCGer/TCGer/Resources/example.swift"]) {
+  for (const file of ["apps/web/src/search.tsx", "apps/web/src/search.test.ts", "apps/web/src/generated/example.ts", "mobile-apps/ios/TCGer/TCGer/Resources/example.swift"]) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, source());
   }
   const collected = collectSourceRegistrations(root);
   assert.deepEqual(collected.errors, []);
-  assert.deepEqual(collected.registrations.map((entry) => entry.file), ["frontend/src/search.tsx"]);
+  assert.deepEqual(collected.registrations.map((entry) => entry.file), ["apps/web/src/search.tsx"]);
 });

@@ -2,9 +2,27 @@
 
 Follow more specific instructions in nested `AGENTS.md` files as well.
 
+## Workspace
+
+pnpm workspaces with one `pnpm-lock.yaml`. Versions shared by more than one
+workspace live in the `catalog` of `pnpm-workspace.yaml`; reference them with
+`catalog:`. pnpm forwards script arguments as written, so pass them without a
+`--` separator (`pnpm run parity:impact --base HEAD`).
+
+| Path | Package | What it is |
+| --- | --- | --- |
+| `apps/web` | `@tcg/web` | Vite React single-page app and its small Node server |
+| `apps/server` | `@tcg/server` | Express API |
+| `apps/mobile` | `@tcg/mobile` | Expo preview app |
+| `mobile-apps/ios`, `mobile-apps/android` | | Native SwiftUI and Compose apps |
+| `packages/*` | `@tcg/*` | Shared types, client runtime and UI; `pack-core` is a submodule |
+
+Root tasks run through the Vite+ runner (`vp run --filter '@tcg/*' build`).
+Target one workspace with `pnpm --filter <package> run <script>`.
+
 ## Cross-platform feature tracking
 
-TCGer has a web app (`frontend`), a SwiftUI iOS app
+TCGer has a web app (`apps/web`), a SwiftUI iOS app
 (`mobile-apps/ios/TCGer/TCGer`), and a Compose Android app
 (`mobile-apps/android/app/src/main/java`). Product capabilities must be tracked
 across all three, including capabilities that currently exist on only one.
@@ -27,7 +45,7 @@ and compares approaches used by other projects.
 ### Workflow for a feature change
 
 1. Inspect the product record and all three platform registrations before
-   changing behavior. Run `npm run parity:impact -- --base <revision>` using a
+   changing behavior. Run `pnpm run parity:impact --base <revision>` using a
    real comparison revision; use `HEAD` for current uncommitted work. Review
    uncovered application paths and consider all three clients for backend or
    shared-package changes. The impact report matches paths and cannot discover
@@ -39,8 +57,8 @@ and compares approaches used by other projects.
    an umbrella screen is insufficient coverage.
 3. Add or update exactly one source declaration per feature/platform pair.
    Put it in the registered production TypeScript, Swift, or Kotlin file,
-   including a planned or unavailable platform. The scanner reads `frontend/app`,
-   `frontend/src`, and the native application roots above; generated code,
+   including a planned or unavailable platform. The scanner reads `apps/web/app`,
+   `apps/web/src`, and the native application roots above; generated code,
    bundled resources, and test fixtures are excluded. Update registration and
    source paths when moving an implementation.
 4. Update behavior coverage and its product references. Parity-required features
@@ -48,7 +66,7 @@ and compares approaches used by other projects.
    flow with `properties.featureId`. Use generated feature/control IDs in app
    selectors. Assert equivalent outcomes across platforms, with branches only
    for genuine UI differences.
-5. Run `npm run parity:generate`, then `npm run parity:check`. Run the relevant
+5. Run `pnpm run parity:generate`, then `pnpm run parity:check`. Run the relevant
    behavior suites (`parity:web`, `parity:ios`, `parity:android`) for the change
    and `parity:report -- --require-pass` to require fresh core evidence. Run all
    three against unchanged source and the same `PARITY_RUN_ID` when explicitly
@@ -61,7 +79,7 @@ and compares approaches used by other projects.
 ### Execution location policy
 
 Run iOS regression, API and Maestro tests locally only using
-`npm run verify:ios:local`, or the separate local commands above. Do not add
+`pnpm run verify:ios:local`, or the separate local commands above. Do not add
 GitHub-hosted macOS jobs, manual GitHub iOS fallbacks or self-hosted GitHub iOS
 runners. Web, Android and provider checks run on Linux in GitHub Actions.
 CI explicitly gates web/Android UI and web/Android/provider API evidence; retain
@@ -78,9 +96,9 @@ server-backed capability. Update the shared interaction and consumer/provider
 assertions together. Retain failure cases, metadata, and equivalent outcomes;
 do not widen response matchers merely to hide a regression.
 
-Run `npm run api-contracts:test` for web and provider coverage, plus
-`npm run api-contracts:android` and `npm run api-contracts:ios` for affected native
-clients. `npm run api-contracts:report -- --require-pass` requires every declared
+Run `pnpm run api-contracts:test` for web and provider coverage, plus
+`pnpm run api-contracts:android` and `pnpm run api-contracts:ios` for affected native
+clients. `pnpm run api-contracts:report --require-pass` requires every declared
 consumer/provider interaction to pass. Missing, skipped, failed, or stale
 evidence is insufficient. These checks validate API compatibility within the
 documented test boundaries; they do not verify UI flows or live authentication.
@@ -191,10 +209,10 @@ simulation history; actual owned-card intake must be explicitly reviewed.
 ### Release evidence and APK distribution
 
 Android currently ships as a directly installed APK; Play Store publishing is not
-required. `npm run release:apk` reuses the persistent local key outside Git and
+required. `pnpm run release:apk` reuses the persistent local key outside Git and
 copies the signed artifact into ignored release results. Preserve that key for
 future updates. Never commit signing secrets or silently rotate an existing key.
-`frontend/src/lib/release-identities.json` contains only public association IDs;
+`apps/web/src/lib/release-identities.json` contains only public association IDs;
 verify them against the actual signed artifact before deployment.
 
 Follow [release readiness](docs/release-readiness.md). `release:check` requires

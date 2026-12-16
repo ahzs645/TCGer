@@ -2,9 +2,9 @@
 
 Per-game card catalog packs that give clients (iOS local mode, PWA demo mode) full
 card search and set browsing without a server. Generated locally by
-`backend/src/scripts/build-catalog-packs.ts`; production distribution uses
+`apps/server/src/scripts/build-catalog-packs.ts`; production distribution uses
 Cloudflare R2 while generated copies may also be bundled into iOS and served
-from `frontend/public/catalog/` for local development.
+from `apps/web/public/catalog/` for local development.
 
 ## Locations
 
@@ -13,7 +13,7 @@ from `frontend/public/catalog/` for local development.
   - `data/catalog/{game}.v{version}.{sha-prefix}.pack.json` (uncompressed;
     game = `pokemon | magic | yugioh | onepiece | lorcana | dragonball`)
 - Synced copies (both gitignored, each with a committed README explaining regeneration):
-  - `frontend/public/catalog/` — served same-origin to the PWA.
+  - `apps/web/public/catalog/` — served same-origin to the PWA.
   - `mobile-apps/ios/TCGer/TCGer/Resources/Catalogs/` — bundled into the app
     (wired into the Xcode target the same way as `CardScanner/Resources/ScanIndex`).
 

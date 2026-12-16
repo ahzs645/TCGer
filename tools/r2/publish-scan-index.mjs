@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { prepareBrowserGallery } from "./scanner-release.mjs";
-import { packGallery } from "../../frontend/src/lib/scan/packed-gallery.mjs";
+import { packGallery } from "../../apps/web/src/lib/scan/packed-gallery.mjs";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -32,10 +32,10 @@ const ONNX_TYPE = "application/octet-stream";
 
 function usage() {
   console.log(`Usage:
-  npm run assets:r2:publish-scan-index -- [--dry-run [--manifest-out PATH]] [--wrangler]
+  pnpm run assets:r2:publish-scan-index [--dry-run [--manifest-out PATH]] [--wrangler]
 
 Options:
-  --source-dir  Generated artifact directory (default: frontend/public/scan-index).
+  --source-dir  Generated artifact directory (default: apps/web/public/scan-index).
   --prefix      R2 key prefix (default: scan-index).
   --bucket      R2 bucket (default: R2_BUCKET or tcger-assets).
   --wrangler    Publish with the current Wrangler login instead of S3 keys.
@@ -393,7 +393,7 @@ async function main() {
   const useWrangler = flags.has("wrangler");
   const sourceDir = resolve(
     REPO_ROOT,
-    values.get("source-dir") ?? "frontend/public/scan-index",
+    values.get("source-dir") ?? "apps/web/public/scan-index",
   );
   const prefix = cleanPrefix(values.get("prefix"), "scan-index");
   const bucket = bucketName(values.get("bucket"), dryRun || useWrangler);

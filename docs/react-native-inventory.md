@@ -14,12 +14,12 @@ The project check verifies inclusion of the Swift files for all 122 records. A s
 
 ## Where the new controls live
 
-- [Library updates](../packages/client-runtime/src/library-state.ts) keep the connected web and Expo workspaces current. Both subscribe to the same account through the [Express endpoint](../backend/src/api/routes/library-changes.ts).
+- [Library updates](../packages/client-runtime/src/library-state.ts) keep the connected web and Expo workspaces current. Both subscribe to the same account through the [Express endpoint](../apps/server/src/api/routes/library-changes.ts).
 - [Pack studio](../packages/client-ui/src/packs.tsx) uses the shared [simulator](../packages/client-runtime/src/packs.ts) and keeps physical purchases separate.
 - [Scanner](../packages/client-ui/src/scanner.tsx), [page review](../packages/client-ui/src/binder-camera.tsx) and [diagnostics](../packages/client-ui/src/diagnostics.tsx) share the [recognition pipeline](../packages/client-runtime/src/scanner.ts).
 - [Inventory](../packages/client-ui/src/transactions.tsx), [prices](../packages/client-ui/src/market.tsx), [Pokédex, folders and downloads](../packages/client-ui/src/panels.tsx) use [connected operations](../packages/client-runtime/src/operations.ts) and supported device services.
-- [Native iOS adapter](../mobile-apps/react-native/apple/LibraryBridge.swift) handles on-device operations. The original SwiftUI routes remain available under iOS tools.
-- [Android scanner module](../mobile-apps/react-native/modules/tcger-scanner/android) compiles the standalone Android model loader, ArcFace recognizer and perspective transform into the preview. Rebuild the native app to include it. Model downloads and camera operation still require device verification.
+- [Native iOS adapter](../apps/mobile/apple/LibraryBridge.swift) handles on-device operations. The original SwiftUI routes remain available under iOS tools.
+- [Android scanner module](../apps/mobile/modules/tcger-scanner/android) compiles the standalone Android model loader, ArcFace recognizer and perspective transform into the preview. Rebuild the native app to include it. Model downloads and camera operation still require device verification.
 
 ## Inherited iOS limitations
 

@@ -45,8 +45,8 @@ case "${1:-}" in
     node tools/mobile-parity/evidence.mjs begin "$web_results" web
     set +e
     (
-      cd "$repo_root/frontend"
-      PLAYWRIGHT_JUNIT_OUTPUT_FILE="$web_raw_results" npm exec -- playwright test \
+      cd "$repo_root/apps/web"
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE="$web_raw_results" pnpm exec playwright test \
         --config=playwright.parity.config.ts \
         --reporter=junit
     )

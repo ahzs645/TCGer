@@ -14,10 +14,10 @@ description: How to contribute changes to TCGer.
 From repository root:
 
 ```bash
-npm run dev:frontend
-npm run build
-npm run test
-npm run lint
+pnpm run dev:frontend
+pnpm run build
+pnpm run test
+pnpm run lint
 ```
 
 ## Areas to contribute

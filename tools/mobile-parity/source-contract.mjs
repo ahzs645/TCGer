@@ -4,8 +4,8 @@ import path from "node:path";
 // Only application source is scanned. Bundled output, dependencies, and tests
 // cannot register implementation support on behalf of a production feature.
 export const sourceRoots = [
-  "frontend/app",
-  "frontend/src",
+  "apps/web/app",
+  "apps/web/src",
   "mobile-apps/ios/TCGer/TCGer",
   "mobile-apps/android/app/src/main/java",
 ];
@@ -14,7 +14,7 @@ const statuses = new Set(["implemented", "partial", "planned", "unavailable", "n
 const modes = new Set(["local", "server", "demo"]);
 const properties = new Set(["id", "platform", "status", "limitation", "modes", "requires", "waiver"]);
 const idPattern = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/;
-const platformRoots = { web: ["frontend/app/", "frontend/src/"], ios: ["mobile-apps/ios/TCGer/TCGer/"], android: ["mobile-apps/android/app/src/main/java/"] };
+const platformRoots = { web: ["apps/web/app/", "apps/web/src/"], ios: ["mobile-apps/ios/TCGer/TCGer/"], android: ["mobile-apps/android/app/src/main/java/"] };
 
 export function parseSourceRegistrations(contents, file) {
   const registrations = [];

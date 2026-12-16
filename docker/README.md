@@ -7,27 +7,27 @@ Best for active frontend development with fast hot reload:
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-cp frontend/.env.local.example frontend/.env.local
+cp apps/web/.env.local.example apps/web/.env.local
 
 # Replace BETTER_AUTH_SECRET and TCGER_BRIDGE_SECRET in .env.docker.
 # Use different random values of at least 32 characters.
 
 # Start the primary supported Convex and Express services
-npm run docker:dev
+pnpm run docker:dev
 
 # In a separate terminal, run the frontend on your host
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 This starts:
 - `convex-backend` serving Convex functions and Better Auth
-- `backend` running `npm run dev` with hot reload (code mounted from your host), exposed on `localhost:3004`
+- `backend` running `pnpm run dev` with hot reload (code mounted from your host), exposed on `localhost:3004`
 
 The default uses public catalog provider URLs and does not require Postgres or
-bulk workers. Run `npm ci` from the repository root before starting the host
+bulk workers. Run `pnpm install --frozen-lockfile` from the repository root before starting the host
 frontend. Clone with `--recurse-submodules` so the pack-core dependency is present.
 
-Development runs `npm run dev:local` inside the Convex service. This local-only
+Development runs `pnpm run dev:local` inside the Convex service. This local-only
 bootstrap applies the declared authentication, bridge, origin, and provider
 settings to the deployment environment before the service becomes healthy.
 It preserves the selected local database and verifies the authenticated bridge.
@@ -39,7 +39,7 @@ Native login supplies the configured API origin. If native clients connect to a
 different host/port from `SITE_URL`, include that client-facing API origin and the
 website origin in `BETTER_AUTH_TRUSTED_ORIGINS`; do not disable origin validation.
 
-The frontend runs natively on your machine with full Next.js hot reload speed at `http://localhost:3003`. It connects to the backend directly at `http://localhost:3004` (no `/api` prefix — that path is only used when you run the nginx gateway in full Docker mode). Collection bridge requests always go through this authenticated Express API; browser code must not call Convex HTTP actions or send `X-TCGER-*` identity headers directly.
+The frontend runs natively on your machine with Vite hot reload at `http://localhost:3003`. It connects to the backend directly at `http://localhost:3004` (no `/api` prefix — that path is only used when you run the nginx gateway in full Docker mode). Collection bridge requests always go through this authenticated Express API; browser code must not call Convex HTTP actions or send `X-TCGER-*` identity headers directly.
 
 If the default ports are already in use, override `APP_PORT`, `BACKEND_PORT`, `CONVEX_PORT`, or `CONVEX_SITE_PORT` in `.env.docker` before starting the stack.
 
@@ -50,13 +50,13 @@ Run everything in Docker (frontend hot reload is slightly slower due to containe
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-npm run docker:dev:full
+pnpm run docker:dev:full
 ```
 
 This additionally starts:
-- `frontend` running Next.js dev server in a container
+- `frontend` running the Vite dev server in a container
 - `gateway` (nginx) exposing the stack on `http://localhost:${APP_PORT:-3003}` and proxying `/api` traffic to the backend
-- `gateway` sends `/api/auth` through Express's auth proxy, which forwards auth traffic to Convex; host development uses the Next.js auth proxy.
+- `gateway` sends `/api/auth` through Express's auth proxy, which forwards auth traffic to Convex; host development uses the web server's auth proxy.
 
 ## Legacy Prisma Mode
 
@@ -67,7 +67,7 @@ Use this only for still-unmigrated Prisma routes. See the operation-level
 backend's atomic sales, intake, linked purchases, or trade settlement.
 
 ```bash
-npm run docker:dev:legacy
+pnpm run docker:dev:legacy
 ```
 
 This adds:
@@ -84,10 +84,10 @@ Enable card data cache services with the `bulk` profile:
 
 ```bash
 # Backend-only + bulk caches
-npm run docker:dev:bulk
+pnpm run docker:dev:bulk
 
 # Full stack + bulk caches
-npm run docker:dev:full:bulk
+pnpm run docker:dev:full:bulk
 ```
 
 - `scryfall-bulk` — Magic card cache. Set `SCRYFALL_API_BASE_URL=http://scryfall-bulk:4010`.
@@ -112,7 +112,7 @@ Use the separate card-scan compose file when you want to build a standalone loca
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-CARD_HASH_BUILD_FORCE=true npm run docker:hash:pokemon
+CARD_HASH_BUILD_FORCE=true pnpm run docker:hash:pokemon
 ```
 
 This starts only:
@@ -142,7 +142,7 @@ Application and cache images use Node 24 LTS. Node 20 reached end of support on
 April 30, 2026; use Node 24 for local development too (Node 22.12 or newer remains supported).
 
 Set the public site, API and Convex URLs before building production images.
-Next.js embeds `NEXT_PUBLIC_*` values in the browser bundle during `next build`;
+The web build compiles `NEXT_PUBLIC_*` values into the browser bundle;
 changing container runtime variables alone will not change those URLs. Compose
 passes them as build arguments as well as runtime variables. Rebuild the frontend
 when changing a public URL. `BACKEND_API_ORIGIN` is also passed at build time for
@@ -172,7 +172,7 @@ docker compose -f docker/docker-compose.prod.yml --env-file .env.docker \
 docker compose -f docker/docker-compose.prod.yml --env-file .env.docker up --build -d
 ```
 
-Uses compiled TypeScript and Next.js standalone output with no development volumes. The frontend image runs as the non-root Node user and contains traced server dependencies plus public/static assets. It does not ship the development toolchain or native TensorFlow. Add `--profile bulk` for cache services in production.
+Uses compiled TypeScript and the built web bundle with no development volumes. The frontend image runs as the non-root Node user and contains only the static bundle and its dependency-free Node server. It does not ship the development toolchain or native TensorFlow. Add `--profile bulk` for cache services in production.
 
 Run the `convex-deploy` command again after changing Convex functions or any deployment environment value. It sets the environment before deploying, which is required because non-local TCGer deployments fail closed when either application secret is absent. `BETTER_AUTH_SECRET` and `TCGER_BRIDGE_SECRET` are passed to the deploy runner; they are not process environment variables on the official backend container. The CLI stores them as Convex deployment environment variables. The bridge secret is also passed to Express so both sides authenticate internal compatibility-route traffic with the same value.
 
@@ -201,7 +201,7 @@ The optional official dashboard was deliberately not added: it needs a separate 
 | `NEXT_PUBLIC_CONVEX_URL` | Browser's Convex WebSocket/API origin. | Frontend runtime/build environment; use the externally routed 3210 origin. |
 | `NEXT_PUBLIC_CONVEX_SITE_URL` | Browser-visible Convex HTTP Actions origin. | Frontend runtime environment; use the externally routed 3211 origin. |
 | `CONVEX_HTTP_ORIGIN` | Express auth/HTTP bridge target. | Backend process env; defaults to internal `http://convex-backend:3211`. |
-| `CONVEX_URL_INTERNAL` / `CONVEX_SITE_URL_INTERNAL` | Next.js server-side Convex and auth-proxy targets. | Frontend process env; default to internal ports 3210/3211. |
+| `CONVEX_URL_INTERNAL` / `CONVEX_SITE_URL_INTERNAL` | Web server auth-proxy targets. | Frontend process env; default to internal ports 3210/3211. |
 
 For legacy Prisma-backed production routes, also add `--profile legacy BACKEND_MODE=hybrid`.
 
@@ -241,16 +241,16 @@ docker run --rm --mount "type=volume,src=$volume_name,dst=/target" \
 $compose start
 ```
 
-Keep `INSTANCE_NAME` and `INSTANCE_SECRET` with the backup. Changing the root secret invalidates existing admin keys and sessions. For version-to-version migration, also take a logical `npx convex export`, save `npx convex env list`, and use `npx convex import --replace-all` as described by Convex's upgrade guide.
+Keep `INSTANCE_NAME` and `INSTANCE_SECRET` with the backup. Changing the root secret invalidates existing admin keys and sessions. For version-to-version migration, also take a logical `pnpm exec convex export`, save `pnpm exec convex env list`, and use `pnpm exec convex import --replace-all` as described by Convex's upgrade guide.
 
 ## Notes
-- Node modules live inside the container; each start runs `npm install` to sync dependencies.
+- Node modules live inside the container; the backend service runs `pnpm install --frozen-lockfile` on start to sync dependencies. Each workspace keeps its own `node_modules`, so the compose file preserves one per mounted package.
 - Development Convex state is persisted at `/app/convex-backend/.convex`; production self-hosted state uses the same named volume at the official image path `/convex/data`.
 - In full Docker mode, access the frontend at `http://localhost:${APP_PORT:-3003}`. API requests are served at `http://localhost:${APP_PORT:-3003}/api`.
 - In host frontend mode, the backend is exposed on `localhost:${BACKEND_PORT:-3004}`.
 - Postgres is only started when the `legacy` profile is enabled. When active, the database is accessible on `localhost:5432` with credentials from `.env.docker`.
 
 ## Common Commands
-- `npm run docker:down` — stop and remove containers.
-- `npm run docker:down:volumes` — stop containers and delete volumes.
+- `pnpm run docker:down` — stop and remove containers.
+- `pnpm run docker:down:volumes` — stop containers and delete volumes.
 - `docker compose -f docker/docker-compose.yml --env-file .env.docker logs -f backend` — tail backend logs.

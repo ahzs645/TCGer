@@ -45,21 +45,21 @@ test("real scan route respects the multipart set scope and delays a rejected upl
   });
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { scanRouter } = await import(
-    root + "/backend/src/api/routes/scan.router.ts"
+    root + "/apps/server/src/api/routes/scan.router.ts"
   );
   const { upsertCardHashes } = await import(
-    root + "/backend/src/modules/card-scan/hash-store.ts"
+    root + "/apps/server/src/modules/card-scan/hash-store.ts"
   );
   const { preprocessCardImage } = await import(
-    root + "/backend/src/modules/card-scan/preprocess.ts"
+    root + "/apps/server/src/modules/card-scan/preprocess.ts"
   );
   const { computeRGBHash } = await import(
-    root + "/backend/src/modules/card-scan/phash.ts"
+    root + "/apps/server/src/modules/card-scan/phash.ts"
   );
   const { computeCardFeatureHashes, flattenCardFeatureHashes } = await import(
-    root + "/backend/src/modules/card-scan/feature-hashes.ts"
+    root + "/apps/server/src/modules/card-scan/feature-hashes.ts"
   );
-  const raw = await readFile("frontend/public/card-backs/pokemon.png");
+  const raw = await readFile("apps/web/public/card-backs/pokemon.png");
   const normalized = await preprocessCardImage(raw);
   const hash = await computeRGBHash(normalized);
   await upsertCardHashes([

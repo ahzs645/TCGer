@@ -1,5 +1,5 @@
 // Opt-in release smoke test. Run from the monorepo root with
-// npx tsx tools/scanner-workspace-probe.ts
+// pnpm exec tsx tools/scanner-workspace-probe.ts
 // Downloads the published web packages and three pinned catalog controls.
 // Optional --sessions reads labeled photos locally. No photos are uploaded.
 import { recoverOrientation } from "../packages/client-runtime/src/scanner";
@@ -8,10 +8,10 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import * as ort from "onnxruntime-node";
 import sharp from "sharp";
-import { parseEmbeddingIndex } from "../frontend/src/lib/scan/embedding-matcher";
-import { matchEmbeddingTopK } from "../frontend/src/lib/scan/embedding-search";
-import { normalizeRgba } from "../frontend/src/lib/scan/query-color-normalization";
-import { PRODUCTION_SCAN_INDEX_ROOT } from "../frontend/src/lib/scan/scan-index-assets";
+import { parseEmbeddingIndex } from "../apps/web/src/lib/scan/embedding-matcher";
+import { matchEmbeddingTopK } from "../apps/web/src/lib/scan/embedding-search";
+import { normalizeRgba } from "../apps/web/src/lib/scan/query-color-normalization";
+import { PRODUCTION_SCAN_INDEX_ROOT } from "../apps/web/src/lib/scan/scan-index-assets";
 import {
   applyGalleryPolicy,
   chooseCrop,
@@ -21,7 +21,7 @@ import {
   workspaceChoice,
   type Descriptor,
   type Game,
-} from "../frontend/src/lib/scan/workspace-recognition";
+} from "../apps/web/src/lib/scan/workspace-recognition";
 
 const controls = {
   pokemon: {

@@ -16,7 +16,7 @@ Usage:
   python export_arcface_onnx.py \
     --checkpoint tmp/arcface-web/arcface-checkpoint-epoch5.pt \
     --index-bin tmp/arcface-web/CardsIndexVectors-arcface.bin \
-    --web-artifact frontend/public/scan-index/pokemon-embeddings.json \
+    --web-artifact apps/web/public/scan-index/pokemon-embeddings.json \
     --out tmp/arcface-web/card-embeddings-arcface.onnx
 """
 import argparse

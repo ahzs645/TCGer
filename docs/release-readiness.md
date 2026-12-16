@@ -10,7 +10,7 @@ an association declaration alone is insufficient.
 With JDK 17 and the Android SDK configured:
 
 ```sh
-npm run release:apk
+pnpm run release:apk
 ```
 
 The first run creates a private RSA signing key and private configuration in
@@ -20,7 +20,7 @@ must use the same signing key. `TCGER_APK_SIGNING_DIRECTORY` selects another
 private location. Existing keys are never overwritten or silently replaced.
 
 Only the public certificate fingerprint is saved in
-`frontend/src/lib/release-identities.json`. The APK is copied to
+`apps/web/src/lib/release-identities.json`. The APK is copied to
 `mobile-parity/results/release/android/TCGer.apk`, an ignored local artifact.
 Install it with `adb install -r <apk>` or transfer it to the device and approve
 installation from that source. A previous Debug installation uses a different
@@ -35,7 +35,7 @@ cannot pass signed-artifact readiness.
 
 ## iOS testing location
 
-Run `npm run verify:ios:local` on the local Mac for regression/API XCTest and
+Run `pnpm run verify:ios:local` on the local Mac for regression/API XCTest and
 Maestro, sequentially on one simulator. GitHub workflows use Linux only; there
 is no automatic or manual GitHub macOS/iOS runner. Source contract checks still
 validate iOS registrations and fixtures. Full parity/API gates still require
@@ -53,7 +53,7 @@ this gate. Export output is under ignored `mobile-parity/results/release/ios`.
 
 ## Associations and hosted fallback
 
-The normal Next.js app serves Android Digital Asset Links and Apple's association
+The normal web server (`apps/web/server`) serves Android Digital Asset Links and Apple's association
 JSON under `/.well-known/`. Public identity defaults come from the tracked JSON;
 `TCGER_ANDROID_CERT_SHA256` and `TCGER_IOS_APP_ID` override them. Multiple Android
 fingerprints are comma separated. Do not substitute Debug certificates.
@@ -69,7 +69,7 @@ produce an explicit unavailable state. Local routing tests do not prove OS domai
 ### Current canonical host: GitHub Pages
 
 `tcger.ahmadjalil.com` currently serves the marketing site plus `/demo`, built by
-`.github/workflows/pages.yml`. It is not the normal Next.js application server.
+`.github/workflows/pages.yml`. It is not the normal web application server.
 `tools/release/pages-app-links.mjs` writes both association files from the same
 tracked identities after copying the static demo. The Pages upload explicitly
 includes hidden files: upload-pages-artifact v5 otherwise excludes `.well-known`
@@ -109,8 +109,8 @@ the deployed commit, origin and browser and require real installation, offline
 launch and service-worker update. Evidence expires after 30 days.
 
 ```sh
-npm run release:test
-npm run release:check -- --base-url https://tcger.ahmadjalil.com \
+pnpm run release:test
+pnpm run release:check --base-url https://tcger.ahmadjalil.com \
   --android-apk mobile-parity/results/release/android/TCGer.apk \
   --ios-ipa <exported-ipa> --device-evidence <recorded-evidence.json>
 ```

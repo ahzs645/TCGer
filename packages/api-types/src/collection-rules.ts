@@ -2,7 +2,7 @@
  * Collection mutation rules, written once against {@link PortableDb}.
  *
  * These are the semantics that were previously implemented separately in
- * `frontend/src/stores/demo-store.ts` and `convex-backend/convex/bridge.ts` and
+ * `apps/web/src/stores/demo-store.ts` and `convex-backend/convex/bridge.ts` and
  * had drifted nine ways by the time anyone counted
  * (`docs/stage4-shared-collection-semantics.md` §2–3). Written here they run
  * unchanged on either runtime: in the browser over the local row store, or

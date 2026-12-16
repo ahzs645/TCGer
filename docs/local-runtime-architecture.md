@@ -30,7 +30,7 @@ seeds.
 ## 2. Web local runtime: storage layout
 
 Two IndexedDB databases, both via Dexie. Every key and database name is
-registered in `frontend/src/lib/storage/keys.ts` — that file is the inventory,
+registered in `apps/web/src/lib/storage/keys.ts` — that file is the inventory,
 and `clearAllLocalData()` there is the only correct way to wipe local state.
 
 ### `tcger-demo` — application state
@@ -56,7 +56,7 @@ boot and are only written once the visitor has changed one. The store arranges
 that by reference identity — the baseline and the initial state hold the very
 same seeded row objects — rather than by leaving them out of the slice list.
 
-Behind `DemoPersistence` (`frontend/src/lib/storage/demo-persistence.ts`), a
+Behind `DemoPersistence` (`apps/web/src/lib/storage/demo-persistence.ts`), a
 four-method contract: `whenHydrated`, `snapshot`, `commit`, `clear`. Two
 implementations ship — Dexie (`demo-db.ts`) and in-memory
 (`createMemoryPersistence`), the latter used whenever IndexedDB is unavailable
@@ -138,7 +138,7 @@ registered in `keys.ts`.
 ## 3. How a request is served
 
 Demo mode installs a `fetch` interceptor. Every API call in the app is answered
-by `frontend/src/lib/api/demo-adapter.ts`, which speaks the same REST contract
+by `apps/web/src/lib/api/demo-adapter.ts`, which speaks the same REST contract
 the hosted site does — so UI components cannot tell the runtimes apart, and the
 same fixture table can be run against both.
 
@@ -176,7 +176,7 @@ describes.
 
 **Implementations:**
 
-- `frontend/src/lib/storage/local-portable-db.ts` — working set in memory, row
+- `apps/web/src/lib/storage/local-portable-db.ts` — working set in memory, row
   level write-through, buffered transactions. The same arrangement iOS
   `LocalStore` already uses, and what lets React selectors read synchronously
   above an async contract.
@@ -228,9 +228,9 @@ request→expected-response cases, data only. Three harnesses execute it:
 
 | Harness | Runs against |
 |---|---|
-| `frontend/src/lib/api/collection-semantics.test.ts` | the demo REST adapter |
+| `apps/web/src/lib/api/collection-semantics.test.ts` | the demo REST adapter |
 | `convex-backend/convex/collectionSemantics.test.ts` | the real Convex HTTP router |
-| `frontend/src/lib/storage/portable-rules.test.ts` | the extracted rules over the local contract |
+| `apps/web/src/lib/storage/portable-rules.test.ts` | the extracted rules over the local contract |
 
 A rule only one side implements fails on the others. The table was checked for
 teeth rather than assumed to have them: reverting any single rule fix turns
@@ -241,7 +241,7 @@ executable before the implementation moves.
 
 ## 6a. How this was verified
 
-The demo ships as a **static export** to GitHub Pages (`npm run build:demo`,
+The demo ships as a **static export** to GitHub Pages (`pnpm run build:demo`,
 `output: 'export'`), so a dev-server-only check would not have covered the
 artifact that actually deploys. Both were run.
 
@@ -261,12 +261,12 @@ rather than the repo — they drive a real browser through Playwright and are no
 part of CI.
 
 **These suites earn their keep.** The schema 2 → 3 work was blocked by a bug no
-unit suite could see: `frontend/tsconfig.json` mapped `@tcg/api-types` at
+unit suite could see: `apps/web/tsconfig.json` mapped `@tcg/api-types` at
 `dist/index.d.ts`, and Next applies `paths` to *runtime* resolution as well as
 to type checking. A declaration file has no runtime exports, so every import
 from the package compiled to `(void 0)` in the browser bundle — `entityId()`,
 `addCopies()`, `PORTABLE_INDEXES`, all of it. Node resolves the package through
-`node_modules` and ignores `paths`, so `tsc`, `npm test` and the Convex suite
+`node_modules` and ignores `paths`, so `tsc`, `pnpm test` and the Convex suite
 were green while every collection mutation in a real browser threw. The mapping
 now points at `dist/index`. Nothing had caught it because no browser harness had
 ever *created* a row.

@@ -34,7 +34,7 @@ in a temporary directory, and requires byte-identical hashes:
 python3 mobile-apps/ios/scripts/maintain_pokemon_metadata_release.py verify
 ```
 
-The repository alias is `npm run scanner:metadata:pokemon:verify`.
+The repository alias is `pnpm run scanner:metadata:pokemon:verify`.
 
 Build a release into the ignored artifact area with the same checks:
 

@@ -56,9 +56,9 @@ architecture:
 
 Relevant code:
 
-- [`frontend/src/components/scan/use-video-scan-processor.ts`](../frontend/src/components/scan/use-video-scan-processor.ts)
-- [`frontend/src/lib/scan/card-rectify.ts`](../frontend/src/lib/scan/card-rectify.ts)
-- [`frontend/src/lib/scan/yolo-detector.ts`](../frontend/src/lib/scan/yolo-detector.ts)
+- [`apps/web/src/components/scan/use-video-scan-processor.ts`](../apps/web/src/components/scan/use-video-scan-processor.ts)
+- [`apps/web/src/lib/scan/card-rectify.ts`](../apps/web/src/lib/scan/card-rectify.ts)
+- [`apps/web/src/lib/scan/yolo-detector.ts`](../apps/web/src/lib/scan/yolo-detector.ts)
 
 This is already more suitable for TCGer's scenes than running a global
 plain-background contour detector. YOLO localizes each card; contour analysis
@@ -192,30 +192,30 @@ regression parity; add MTG and physical-device recordings before changing the
 production policy.
 
 ```bash
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/server run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \
   --native-backend \
-  --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
+  --gate apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
   --rectify-mode none \
   --out-dir /tmp/tcger-geometry-none
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/server run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \
   --native-backend \
-  --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
+  --gate apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
   --rectify-mode rescue \
   --out-dir /tmp/tcger-geometry-rescue
 
-npm --prefix backend run scan:video-live-stream -- \
+pnpm --filter @tcg/server run scan:video-live-stream \
   --video /absolute/path/to/labeled-video.mp4 \
   --sample-seconds 1 \
   --full-res-crops \
   --native-backend \
-  --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
+  --gate apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
   --rectify-mode always \
   --out-dir /tmp/tcger-geometry-always
 ```

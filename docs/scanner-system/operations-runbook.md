@@ -49,8 +49,8 @@ the plan.
 Build and synchronize catalog packs:
 
 ```bash
-npm run catalogs:build
-npm run catalogs:build-sealed
+pnpm run catalogs:build
+pnpm run catalogs:build-sealed
 ```
 
 For one supported game, use the builder's `--game` option. Preserve existing
@@ -60,13 +60,13 @@ SHA-256 values, and content-addressed filenames under `data/catalog`.
 Before publishing:
 
 ```bash
-npm run assets:r2:publish-catalogs -- --dry-run
+pnpm run assets:r2:publish-catalogs --dry-run
 ```
 
 Then publish with the configured R2 credentials or Wrangler login:
 
 ```bash
-npm run assets:r2:publish-catalogs
+pnpm run assets:r2:publish-catalogs
 ```
 
 After publication, fetch the live manifest and compare version, counts, bytes,
@@ -257,14 +257,14 @@ that does not imply the encoder weights may be quantized the same way.
 ## 11. Build the browser index
 
 ```bash
-cd backend
-npx --no-install tsx src/scripts/build-arcface-web-index.ts \
+cd apps/server
+pnpm exec tsx src/scripts/build-arcface-web-index.ts \
   --bin <export>/CardsIndexVectors-arcface.bin \
   --metadata <export>/CardsIndexMetadata.json \
   --tcg <game> \
   --model-url <game>-card-embeddings-arcface.onnx \
   --version <next-version> \
-  --out ../frontend/public/scan-index/<game>-embeddings-arcface.json
+  --out ../apps/web/public/scan-index/<game>-embeddings-arcface.json
 ```
 
 Update the local scan-index manifest, run frontend type checking/tests, and run
@@ -276,13 +276,13 @@ hashing and reporting its decoded representation.
 Browser:
 
 ```bash
-npm run assets:r2:publish-scan-index -- --dry-run
+pnpm run assets:r2:publish-scan-index --dry-run
 ```
 
 iOS:
 
 ```bash
-npm run assets:r2:publish-ios-scan-pack -- \
+pnpm run assets:r2:publish-ios-scan-pack \
   --game <game> \
   --version <version> \
   --model-package <extracted-mlpackage> \
@@ -296,7 +296,7 @@ npm run assets:r2:publish-ios-scan-pack -- \
 Android:
 
 ```bash
-npm run assets:r2:publish-android-scan-pack -- \
+pnpm run assets:r2:publish-android-scan-pack \
   --game <game> \
   --version <version> \
   --model <export>/card-embeddings-arcface-fp32.onnx \

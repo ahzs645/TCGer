@@ -28,16 +28,16 @@ directly through Cloudflare Cache, which avoids an extra runtime and R2 binding.
 Authenticate Wrangler and create a Standard bucket:
 
 ```bash
-npx wrangler login
-npx wrangler r2 bucket create tcger-assets --location wnam
+pnpm exec wrangler login
+pnpm exec wrangler r2 bucket create tcger-assets --location wnam
 ```
 
 Apply browser CORS and connect the production hostname. Replace the zone id with
 the Cloudflare zone id for `ahmadjalil.com`:
 
 ```bash
-npx wrangler r2 bucket cors set tcger-assets --file cloudflare/r2-cors.json
-npx wrangler r2 bucket domain add tcger-assets \
+pnpm exec wrangler r2 bucket cors set tcger-assets --file cloudflare/r2-cors.json
+pnpm exec wrangler r2 bucket domain add tcger-assets \
   --domain assets.tcger.ahmadjalil.com \
   --zone-id YOUR_ZONE_ID
 ```
@@ -81,8 +81,8 @@ maintainer requests a release.
 Build and inspect the exact R2 operations first:
 
 ```bash
-npm run catalogs:build
-npm run assets:r2:publish-catalogs -- --dry-run
+pnpm run catalogs:build
+pnpm run assets:r2:publish-catalogs --dry-run
 ```
 
 Then publish. Packs are SHA-256 checked, gzip-compressed, and uploaded before
@@ -90,7 +90,7 @@ the mutable manifest, so clients never observe a manifest pointing at a missing
 object.
 
 ```bash
-npm run assets:r2:publish-catalogs
+pnpm run assets:r2:publish-catalogs
 ```
 
 ## Client configuration
@@ -106,18 +106,18 @@ NEXT_PUBLIC_SCAN_INDEX_BASE_URL=https://assets.tcger.ahmadjalil.com/scan-index
 ## Publish the browser scanner bundle
 
 Generate the local model/index artifacts as described in
-`frontend/public/scan-index/README.md`, then validate the content-addressed R2
+`apps/web/public/scan-index/README.md`, then validate the content-addressed R2
 plan:
 
 ```bash
-npm run assets:r2:publish-scan-index -- --dry-run
+pnpm run assets:r2:publish-scan-index --dry-run
 ```
 
 Publish with the current Wrangler login (or omit `--wrangler` and provide the
 S3-compatible R2 credentials documented above):
 
 ```bash
-npm run assets:r2:publish-scan-index -- --wrangler
+pnpm run assets:r2:publish-scan-index --wrangler
 ```
 
 The publisher validates every manifest entry, rewrites ArcFace `modelUrl` to
@@ -140,7 +140,7 @@ metadata/vector files. It validates the row count and vector dimensions,
 uploads immutable objects first, and updates the game's manifest last:
 
 ```bash
-npm run assets:r2:publish-ios-scan-pack -- \
+pnpm run assets:r2:publish-ios-scan-pack \
   --game yugioh \
   --version 1 \
   --model-package /path/to/CardEmbeddings-arcface.mlpackage \
@@ -159,7 +159,7 @@ version.
 Android uses the equivalent manifest-last flow with a single fp32 ONNX model:
 
 ```bash
-npm run assets:r2:publish-android-scan-pack -- \
+pnpm run assets:r2:publish-android-scan-pack \
   --game yugioh \
   --version 1 \
   --model /path/to/card-embeddings-arcface-fp32.onnx \
@@ -190,7 +190,7 @@ SealedDex's Base set artwork names: Charizard, Venusaur, and Blastoise.
 Validate the Drive exports and inspect the R2 plan:
 
 ```bash
-npm run assets:r2:publish-pack-assets -- \
+pnpm run assets:r2:publish-pack-assets \
   --projected-dir "/path/to/Base set - projected" \
   --dry-run
 ```
@@ -198,7 +198,7 @@ npm run assets:r2:publish-pack-assets -- \
 Publish with the local Wrangler login:
 
 ```bash
-npm run assets:r2:publish-pack-assets -- \
+pnpm run assets:r2:publish-pack-assets \
   --projected-dir "/path/to/Base set - projected" \
   --wrangler
 ```

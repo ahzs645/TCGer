@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { appAssociations } from '../../frontend/src/lib/app-associations.mjs';
-import { appLinkFallback, demoAppLinkFallback } from '../../frontend/src/lib/app-links.mjs';
+import { appAssociations } from '../../apps/web/src/lib/app-associations.mjs';
+import { appLinkFallback, demoAppLinkFallback } from '../../apps/web/src/lib/app-links.mjs';
 
 export function pagesFallbackHtml(template) {
   if (!template.includes('<script>')) throw new Error('Pages 404 template must contain its marketing fallback script');

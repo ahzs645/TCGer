@@ -2,7 +2,7 @@
 
 Run `node tools/pokemon/import-set-vectors.mjs --source <svg-directory>` after building the catalog packs. The importer validates the SVG subset, maps symbols to canonical TCGdex set IDs, and generates content-hashed SVGs plus the backend URL map. The iOS app falls back to TCGdex's raster set symbol when a vector cannot load.
 
-The current source archive was supplied locally and contains no author or license notice. Confirm redistribution rights before committing the generated artwork or publishing it with `npm run assets:r2:publish-catalogs -- --pokemon-vectors`.
+The current source archive was supplied locally and contains no author or license notice. Confirm redistribution rights before committing the generated artwork or publishing it with `pnpm run assets:r2:publish-catalogs --pokemon-vectors`.
 
 Pokémon rarity artwork in `rarity-symbols/` is generated from the sibling
 `Rarities` folder with:

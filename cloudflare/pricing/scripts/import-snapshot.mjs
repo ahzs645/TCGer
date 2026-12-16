@@ -32,7 +32,7 @@ async function main() {
   const args = process.argv.slice(2);
   const file = args[0];
   if (!file || args.slice(1).some(arg => !['--local', '--remote'].includes(arg)) || args.length > 2) {
-    throw new Error('Usage: npm run import -- snapshot.json [--local|--remote]. Without a flag, validates only.');
+    throw new Error('Usage: pnpm run import snapshot.json [--local|--remote]. Without a flag, validates only.');
   }
   const result = buildImport(JSON.parse(await readFile(file, 'utf8')));
   console.log(`Validated ${result.count} quotes; snapshot ${result.id}`);

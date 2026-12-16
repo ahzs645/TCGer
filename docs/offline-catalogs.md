@@ -34,7 +34,7 @@ Pokémon, Magic, and Yu-Gi-Oh card image URLs are derived from compact identifie
 One Piece, Lorcana, and Dragon Ball store provider image URLs because those sources
 do not expose an equivalent stable derivation rule. While an image loads (or offline), clients show the
 per-game card back instead of a gray placeholder:
-`Assets.xcassets/CardBacks/*` on iOS, `frontend/public/card-backs/*.png` on web.
+`Assets.xcassets/CardBacks/*` on iOS, `apps/web/public/card-backs/*.png` on web.
 
 Card ids match the backend adapters' ids exactly, so a card found offline and
 the same card found via server search dedupe to one identity.
@@ -60,15 +60,15 @@ the final validation remains nonzero until every required asset exists.
 To regenerate only the catalog packs, the underlying command is:
 
 ```bash
-cd backend
-npx --no-install tsx src/scripts/build-catalog-packs.ts --sync
+cd apps/server
+pnpm exec tsx src/scripts/build-catalog-packs.ts --sync
 ```
 
 After the card manifest exists, build the optional TCGCSV-backed product packs
 from the repository root:
 
 ```bash
-npm run catalogs:build-sealed
+pnpm run catalogs:build-sealed
 ```
 
 The sealed builder reads TCGCSV sequentially at a polite rate, filters card
@@ -81,7 +81,7 @@ This fetches from tcgdex, Scryfall's compressed `default_cards` JSONL feed,
 YGOPRODeck, OPTCG API, and Lorcast; writes `data/catalog/` (canonical output);
 and `--sync` copies packs + manifest to the two consumers:
 
-- `frontend/public/catalog/` — served same-origin to the web app.
+- `apps/web/public/catalog/` — served same-origin to the web app.
 - `mobile-apps/ios/TCGer/TCGer/Resources/Catalogs/` — bundled into the iOS app
   by the existing Xcode synchronized-resources setup.
 
@@ -99,8 +99,8 @@ versions to offer updates.
 Production packs are published to Cloudflare R2 after generation:
 
 ```bash
-npm run assets:r2:publish-catalogs -- --dry-run
-npm run assets:r2:publish-catalogs
+pnpm run assets:r2:publish-catalogs --dry-run
+pnpm run assets:r2:publish-catalogs
 ```
 
 See [`cloudflare/README.md`](../cloudflare/README.md) for initial bucket, custom
@@ -115,7 +115,7 @@ model/index resources.
 
 ## Web / PWA behavior
 
-- Catalog code lives in `frontend/src/lib/catalog/` (IndexedDB store,
+- Catalog code lives in `apps/web/src/lib/catalog/` (IndexedDB store,
   download client with progress, lazy in-memory search index per game).
 - "Card Catalogs" management UI is in Account & Preferences: per-game download,
   update, and remove with size/count labels. In demo mode, using a game without

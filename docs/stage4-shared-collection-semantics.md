@@ -46,7 +46,7 @@ Everything the brief asked me to verify rather than assume:
 
 | Premise | Verdict | Evidence |
 |---|---|---|
-| Stages 0–2 shipped | **True.** Working tree clean; three commits present. | `git log` on `frontend/src/lib/storage/demo-db.ts` → `9166707`, `f8433e1`, `6d3ef66` |
+| Stages 0–2 shipped | **True.** Working tree clean; three commits present. | `git log` on `apps/web/src/lib/storage/demo-db.ts` → `9166707`, `f8433e1`, `6d3ef66` |
 | Demo store persists to IndexedDB via Dexie | **True.** DB name `tcger-demo`, dynamic `import("dexie")`. | `demo-db.ts:101-119`, `keys.ts:197` |
 | Behind a contract in `demo-persistence.ts` | **True.** 4-method `DemoPersistence`. | `demo-persistence.ts:71-95` |
 | `demo-store.ts` no longer uses `zustand/persist` | **True.** Hand-rolled slice diffing against a `persistBaseline` by reference identity. | `demo-store.ts:736-777` |
@@ -66,12 +66,12 @@ They exist **four** times, and `addEntryForViewer` is not the copy the demo shad
 
 | # | Implementation | On the browser's path? | Lines |
 |---|---|---|---|
-| 1 | `frontend/src/stores/demo-store.ts` + `frontend/src/lib/api/demo-adapter.ts` | **Yes** — demo mode, via the `fetch` interceptor | ~420 |
+| 1 | `apps/web/src/stores/demo-store.ts` + `apps/web/src/lib/api/demo-adapter.ts` | **Yes** — demo mode, via the `fetch` interceptor | ~420 |
 | 2 | `convex-backend/convex/bridge.ts` (`addCardToBinder`, `updateEntry`, `removeEntry`) + `convex-backend/convex/http.ts` (`toLegacyBinder`, `expandLegacyCopies`) | **Yes** — this is what Express proxies to in `BACKEND_MODE=convex` | ~460 |
 | 3 | `convex-backend/convex/lib/library.ts` (`addEntryForViewer`, `updateEntryForViewer`) + `convex-backend/convex/collections.ts` | **No** — reachable only from native Convex functions and the vitest suites; the frontend has no `convex/react` data calls | ~320 |
-| 4 | `backend/src/api/routes/collections.router.ts` + Prisma | Only when `BACKEND_MODE !== 'convex'` and `COLLECTIONS_BACKEND !== 'convex'` | — |
+| 4 | `apps/server/src/api/routes/collections.router.ts` + Prisma | Only when `BACKEND_MODE !== 'convex'` and `COLLECTIONS_BACKEND !== 'convex'` | — |
 
-The routing is at `backend/src/api/routes/index.ts:23-30`: in `convex` mode the collections
+The routing is at `apps/server/src/api/routes/index.ts:23-30`: in `convex` mode the collections
 router is `convexCollectionsRouter`, which is a **pure proxy** (`collections.convex.router.ts`
 is 27 lines: `requireAuth`, price enrichment, `proxyToConvexHttp`). All request shaping and
 validation therefore happens in `convex/http.ts`, hand-rolled as `typeof body.x === "string"`
@@ -150,7 +150,7 @@ the demo is the side that behaves as the UI describes.**
 **D3 — Move-to-another-binder is a silent no-op in the demo.**
 `targetBinderId` is in the shared contract (`packages/api-types/src/collections.ts:273`) and
 implemented server-side (`bridge.ts:1491`, `:1532`). A repo-wide grep for `targetBinderId`
-across `frontend/src/stores/demo-store.ts` and `frontend/src/lib/api/demo-adapter.ts` returns
+across `apps/web/src/stores/demo-store.ts` and `apps/web/src/lib/api/demo-adapter.ts` returns
 **nothing**. The demo PATCH returns `200` with an unchanged card
 (`demo-adapter.ts:818-832`), so the UI shows success and the card does not move.
 
@@ -526,7 +526,7 @@ Stated explicitly so nothing is inferred from silence.
 - **Whether `upsertCard`'s `printingKey`-then-`externalId` resolution (`library.ts:161-176`)
   can split one demo card across two `cards` rows** under option (c)'s migration. It depends on
   what is already in a given user's `cards` table and cannot be settled by reading.
-- **The legacy Prisma path's semantics** (`backend/src/api/routes/collections.router.ts` +
+- **The legacy Prisma path's semantics** (`apps/server/src/api/routes/collections.router.ts` +
   its Prisma service). I confirmed it is a fourth implementation and that it is the only place
   the zod schemas are enforced, but I did not read its add/update/remove rules. If
   `BACKEND_MODE=hybrid` is still used anywhere in practice, that is a fifth set of behaviours
@@ -571,7 +571,7 @@ decided, what was built, and what was deliberately left.
 
 4. **The shared fixture table** — `packages/api-types/src/collection-semantics.ts`,
    eight cases, data only. Driven by two harnesses over the same REST contract:
-   `frontend/src/lib/api/collection-semantics.test.ts` (`tsx --test`, through
+   `apps/web/src/lib/api/collection-semantics.test.ts` (`tsx --test`, through
    `handleDemoRequest`) and `convex-backend/convex/collectionSemantics.test.ts`
    (`convex-test`, through the real HTTP router). Both green.
 

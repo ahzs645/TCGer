@@ -129,8 +129,8 @@ cached data and respect that delay; avoid automatic retry loops.
 From the repository root:
 
 ```sh
-npm run test --workspace @tcg/hosted-pricing
-npm run check --workspace @tcg/hosted-pricing
+pnpm --filter @tcg/hosted-pricing run test
+pnpm --filter @tcg/hosted-pricing run check
 ```
 
 Tests run Wrangler's production bundle in Miniflare with real D1 and Durable
@@ -241,13 +241,13 @@ source/currency quotes for one exact lookup.
 
 ```sh
 # Validate only. No remote writes or credentials are needed.
-npm run import --workspace @tcg/hosted-pricing -- /absolute/path/prices.json
+pnpm --filter @tcg/hosted-pricing run import -- /absolute/path/prices.json
 
 # Load a local D1 after applying the local migration.
-npm run import --workspace @tcg/hosted-pricing -- /absolute/path/prices.json --local
+pnpm --filter @tcg/hosted-pricing run import -- /absolute/path/prices.json --local
 
 # Administrative publication to the configured D1.
-npm run import --workspace @tcg/hosted-pricing -- /absolute/path/prices.json --remote
+pnpm --filter @tcg/hosted-pricing run import -- /absolute/path/prices.json --remote
 ```
 
 Imports are content-addressed and idempotent. They stage a batch before switching

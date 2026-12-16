@@ -17,7 +17,7 @@ exactly how the scanner silently broke before these were tracked):
 Refreshing the index (new sets) therefore means regenerating and committing
 these files. `CardFaceGate.json` is the small rejection-gate artifact; its
 canonical fixture is
-`backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json`.
+`apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json`.
 
 Xcode (synchronized folder groups) auto-includes them once present; the
 `.mlpackage` is compiled to `CardEmbeddings.mlmodelc` in the app bundle.
@@ -40,8 +40,8 @@ mobile-apps/ios/scripts/.venv-coreml/bin/pip install coremltools torch transform
 mobile-apps/ios/scripts/.venv-coreml/bin/python mobile-apps/ios/scripts/convert-dinov2-coreml.py
 
 # 2. Index files (from the web index artifact).
-cd backend && npx tsx src/scripts/build-ios-index.ts \
-  --index ../frontend/public/scan-index/pokemon-embeddings.json
+cd apps/server && pnpm exec tsx src/scripts/build-ios-index.ts \
+  --index ../apps/web/public/scan-index/pokemon-embeddings.json
 
 # 3. Card detector (after preparing the downloaded Roboflow archives).
 #    --tight-crops adds the borderless-card training regime — without it the

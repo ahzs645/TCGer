@@ -5,13 +5,13 @@ description: Run the Convex backend, Express API, and frontend locally without D
 
 ## Prerequisites
 
-- Node.js 18+
-- npm 9+
+- Node.js 22.12+ (24 LTS recommended)
+- pnpm 12.29.0 (`corepack enable` installs the pinned version)
 
 Install dependencies from repo root:
 
 ```bash
-npm install
+pnpm install
 ```
 
 ## 1. Convex backend
@@ -20,7 +20,7 @@ npm install
 cd convex-backend
 BETTER_AUTH_SECRET=tcger-local-convex-auth-secret-2026 \
 TCGER_BRIDGE_SECRET=tcger-local-convex-bridge-secret-2026 \
-npx convex dev
+pnpm exec convex dev
 ```
 
 Leave the process running. Its local HTTP/site origin is normally `http://127.0.0.1:3211`.
@@ -30,12 +30,12 @@ Leave the process running. Its local HTTP/site origin is normally `http://127.0.
 In a second terminal:
 
 ```bash
-cd backend
+cd apps/server
 BACKEND_MODE=convex \
 CONVEX_HTTP_ORIGIN=http://127.0.0.1:3211 \
 TCGER_BRIDGE_SECRET=tcger-local-convex-bridge-secret-2026 \
 APP_ORIGIN=http://localhost:3003 \
-PORT=3004 npm run dev
+PORT=3004 pnpm run dev
 ```
 
 ## 3. Frontend
@@ -43,13 +43,13 @@ PORT=3004 npm run dev
 In a third terminal:
 
 ```bash
-cd frontend
+cd apps/web
 NEXT_PUBLIC_SITE_URL=http://localhost:3003 \
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3004 \
 BACKEND_API_ORIGIN=http://localhost:3004 \
 CONVEX_URL_INTERNAL=http://127.0.0.1:3210 \
 CONVEX_SITE_URL_INTERNAL=http://127.0.0.1:3211 \
-npm run dev -- --port 3003
+pnpm run dev --port 3003
 ```
 
 Open `http://localhost:3003`. Browser-facing REST requests use Express. Never call Convex HTTP routes from browser code or expose `X-TCGER-*` bridge identity headers.
@@ -58,7 +58,7 @@ Open `http://localhost:3003`. Browser-facing REST requests use Express. Never ca
 
 ### Backend
 
-- `BACKEND_MODE`: `convex` or `hybrid`. Compose defaults to `convex`; `backend/src/config/env.ts` currently defaults a direct process to `hybrid`, so set this explicitly. `DATABASE_URL` is required only outside test when the mode is not `convex`.
+- `BACKEND_MODE`: `convex` or `hybrid`. Compose defaults to `convex`; `apps/server/src/config/env.ts` currently defaults a direct process to `hybrid`, so set this explicitly. `DATABASE_URL` is required only outside test when the mode is not `convex`.
 - `CONVEX_HTTP_ORIGIN`: required outside test; points Express to the Convex HTTP/site origin.
 - `TCGER_BRIDGE_SECRET`: shared only between Express and Convex; required in production and at least 32 characters when set.
 - `SCRYFALL_API_BASE_URL` (default `https://api.scryfall.com`)
@@ -86,12 +86,12 @@ Open `http://localhost:3003`. Browser-facing REST requests use Express. Never ca
 - `TCGER_BRIDGE_SECRET`: must match the Express value.
 - `JUSTTCG_API_KEY`: paid JustTCG key reserved for server-side pricing and connection checks.
 
-Local fallback values live in `backend/src/config/env.ts` and `convex-backend/convex/betterAuth/auth.ts`. Compose supplies development defaults in `docker/docker-compose.yml`; `docker/docker-compose.prod.yml` requires both secrets.
+Local fallback values live in `apps/server/src/config/env.ts` and `convex-backend/convex/betterAuth/auth.ts`. Compose supplies development defaults in `docker/docker-compose.yml`; `docker/docker-compose.prod.yml` requires both secrets.
 
 ### Frontend
 
 - `NEXT_PUBLIC_API_BASE_URL` (for browser requests)
-- `BACKEND_API_ORIGIN` (for server-side Next.js requests)
+- `BACKEND_API_ORIGIN` (origin the web server proxies `/health` to)
 
 ## Backend modes and capabilities
 

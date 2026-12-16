@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// A still photo can contain the missing border of a card clipped by the guide.

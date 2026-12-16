@@ -321,8 +321,8 @@ and summarized results.
 The existing runner/evaluator pair is:
 
 ```bash
-npm --prefix backend run scan:video-live-stream -- --help
-npm --prefix backend run eval:video-stream -- --help
+pnpm --filter @tcg/server run scan:video-live-stream --help
+pnpm --filter @tcg/server run eval:video-stream --help
 ```
 
 The current harness directly exposes contour policies as

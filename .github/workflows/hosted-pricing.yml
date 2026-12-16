@@ -5,7 +5,8 @@ on:
     paths:
       - 'cloudflare/pricing/**'
       - 'package.json'
-      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/hosted-pricing.yml'
   workflow_dispatch:
 
@@ -20,13 +21,15 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v7
+        with:
+          # pnpm's frozen install checks every workspace, including the pack submodule.
+          submodules: recursive
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-      - name: Use workspace-compatible npm
-        run: npm install --global npm@11.19.0 --no-audit --no-fund
-      - run: npm ci --ignore-scripts
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       # The tests build and execute Wrangler's deployment bundle locally.
-      - run: npm run test --workspace @tcg/hosted-pricing
+      - run: pnpm --filter @tcg/hosted-pricing run test
       - run: python3 -m unittest discover -s cloudflare/pricing/prototype -p 'test_*.py'

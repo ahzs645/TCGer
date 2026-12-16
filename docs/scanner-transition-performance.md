@@ -125,7 +125,7 @@ Do not change calibrated thresholds to compensate for a regression.
 For local iOS regression plus native UI evidence, finish XCTest before Maestro:
 
 ```sh
-API_CONTRACT_IOS_EXTRA_TESTS=DeviceAuthenticationTests,DeepLinkRoutingTests,LocalAPIRepositoryInjectionTests,PackageScannerDownloadTests,ScannerLifecycleTests,CardScannerCoordinatorTests,ScannerGuideCropperTests,ScannerCaptureQualityTests,ScannerCameraThrottleTests npm run verify:ios:local
+API_CONTRACT_IOS_EXTRA_TESTS=DeviceAuthenticationTests,DeepLinkRoutingTests,LocalAPIRepositoryInjectionTests,PackageScannerDownloadTests,ScannerLifecycleTests,CardScannerCoordinatorTests,ScannerGuideCropperTests,ScannerCaptureQualityTests,ScannerCameraThrottleTests pnpm run verify:ios:local
 ```
 
 A full three-platform parity claim additionally needs fresh web, Android, and iOS

@@ -10,11 +10,11 @@ Document reproducible video-frame debugging work for the card scan pipeline, wit
 
 The backend now includes:
 
-- `npm run probe:video-frame -- --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/dir`
+- `pnpm run probe:video-frame --frame /path/to/frame.jpg --tcg pokemon --output-dir /tmp/dir`
 
 Entry point:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/probe-video-frame.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/probe-video-frame.ts`
 
 This script:
 
@@ -26,11 +26,11 @@ This script:
 
 The video source-variant builder is exposed for debugging from:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/modules/card-scan/video-scan.service.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/modules/card-scan/video-scan.service.ts`
 
 The video CLI now also includes a lightweight track manager in:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/scan-video.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/scan-video.ts`
 
 The current tracking model is intentionally simple:
 
@@ -49,12 +49,12 @@ Frame used:
 Command used:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run probe:video-frame -- \
+pnpm run probe:video-frame \
   --frame /tmp/tcger-video-retest/frame-75.jpg \
   --tcg pokemon \
   --output-dir /tmp/tcger-video-probe-frame75
@@ -93,12 +93,12 @@ The important point is not that OCR is broken globally. It is that on this speci
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npx tsx src/scripts/scan-video.ts \
+pnpm exec tsx src/scripts/scan-video.ts \
   --video '/Users/ahmadjalil/Downloads/Untitled design.mp4' \
   --tcg pokemon \
   --offset 75 \
@@ -125,12 +125,12 @@ Source image:
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video /tmp/tcger-track-test/exact-card.mp4 \
   --tcg pokemon \
   --fps 1 \
@@ -157,12 +157,12 @@ This confirms the track manager behaves correctly when the underlying matcher is
 Command:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run scan:video -- \
+pnpm run scan:video \
   --video '/Users/ahmadjalil/Downloads/Untitled design.mp4' \
   --tcg pokemon \
   --fps 1 \
@@ -332,9 +332,9 @@ So the larger-video result is:
 New utilities added:
 
 - detector crop helpers:
-  - `/Users/ahmadjalil/github/TCGer/backend/src/modules/card-scan/detector-crop.ts`
+  - `/Users/ahmadjalil/github/TCGer/apps/server/src/modules/card-scan/detector-crop.ts`
 - repeatable probe:
-  - `/Users/ahmadjalil/github/TCGer/backend/src/scripts/probe-detector-handoff.ts`
+  - `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/probe-detector-handoff.ts`
 
 The new probe takes the saved detector summary and tries multiple detector-to-crop handoffs per frame:
 
@@ -355,12 +355,12 @@ The warp variants use the OBB polygon directly as a quadrilateral and apply a pe
 Command used:
 
 ```bash
-cd /Users/ahmadjalil/github/TCGer/backend
+cd /Users/ahmadjalil/github/TCGer/apps/server
 NODE_ENV=test \
 BACKEND_MODE=convex \
 CARD_SCAN_STORE=file \
 CARD_SCAN_DATA_DIR=/tmp/tcger-server-pokemon \
-npm run probe:detector-handoff -- \
+pnpm run probe:detector-handoff \
   --summary /tmp/tcger-cardcaptor-video/cardcaptor-summary.json \
   --frames-dir /tmp/tcger-cardcaptor-video/frames \
   --tcg pokemon \

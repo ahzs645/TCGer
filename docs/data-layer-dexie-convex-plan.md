@@ -152,7 +152,7 @@ local full-text search matches Convex on *membership* but not on BM25 ranking.
 
 Correctness is held by a **three-engine conformance harness** — `MemoryDb`, `LocalStoreDb`, and
 `convex-test` against a real Convex `ctx.db` — run in CI by
-`.github/workflows/portable-conformance.yml` and via `npm run test:portable-*`
+`.github/workflows/portable-conformance.yml` and via `pnpm run test:portable-*`
 (`package.json:113-116`).
 
 ### 1.6 Convex side
@@ -176,22 +176,22 @@ Correctness is held by a **three-engine conformance harness** — `MemoryDb`, `L
 
 TCGer's client contract is **REST over `fetch`**, not Convex function references:
 
-- `frontend/src/lib/api/*.ts` (18 modules: `collections.ts`, `wishlists.ts`, `decks.ts`,
+- `apps/web/src/lib/api/*.ts` (18 modules: `collections.ts`, `wishlists.ts`, `decks.ts`,
   `sealed.ts`, `trading.ts`, `analytics.ts`, `guides.ts`, `pricing.ts`, `scan.ts`,
   `settings.ts`, `user.ts`, `user-preferences.ts`, `auth.ts`, `cards.ts`, `health.ts`, …) all
-  build URLs from `API_BASE_URL` (`frontend/src/lib/api/base-url.ts`) and call `fetch` with a
+  build URLs from `API_BASE_URL` (`apps/web/src/lib/api/base-url.ts`) and call `fetch` with a
   bearer token.
-- `frontend/src/lib/demo-mode.ts` monkey-patches `globalThis.fetch` (`installInterceptor`,
+- `apps/web/src/lib/demo-mode.ts` monkey-patches `globalThis.fetch` (`installInterceptor`,
   `:139-146`) so that any URL starting with `API_BASE_URL` is answered locally by
   `handleDemoRequest`. Its own header comment states the design intent: "the API files … don't
   need any demo-mode awareness at all."
-- `frontend/src/lib/api/demo-adapter.ts:469-525` is the local router — it splits the path into
+- `apps/web/src/lib/api/demo-adapter.ts:469-525` is the local router — it splits the path into
   segments and dispatches to `handleAuth` / `handleCollections` / `handleWishlists` /
   `handleGuides` / `handleUsers` / `handleSettings` / `handleCards`, returning real `Response`
   objects.
 - Better Auth requests to `/api/auth/*` are separately stubbed (`demo-mode.ts:81-93`,
   `handleBetterAuthDemo` `:117-134`) because `app/api/` is deleted for the static export
-  (`frontend/package.json` — `prebuild:demo` runs `rm -rf app/api`, `postbuild:demo` restores it
+  (`apps/web/package.json` — `prebuild:demo` runs `rm -rf app/api`, `postbuild:demo` restores it
   with `git checkout`).
 
 **This is structurally the same trick as societyer's `StaticConvexClient` — one function name
@@ -202,14 +202,14 @@ higher, on HTTP instead of on `ctx.db`.**
 
 | Where | Key / DB name | Written by | Contents |
 |---|---|---|---|
-| localStorage | `tcg-demo-store` | `frontend/src/stores/demo-store.ts:1210-1213` (zustand `persist`) | **Entire demo state**: profile, preferences, binders (with per-card `cardData` and `copies[]`), wishlists + rules, decks, trades, sealed inventory |
-| localStorage | `tcg-auth-store` | `frontend/src/stores/auth.ts:230` | `partialize`d to `user`, `token`, `isAuthenticated`, `setupRequired` (`:248-253`) |
-| localStorage | `tcg-demo-mode` | `frontend/src/lib/demo-mode.ts:18` | `"true"` flag that arms the fetch interceptor |
-| localStorage | `tcger:catalog-prompt-dismissed:<tcg>:v<version>` | `frontend/src/components/catalog/catalog-download-prompt.tsx:32-34` | Per-game, per-catalog-version prompt dismissal |
-| IndexedDB | `tcger-catalog` v1 | `frontend/src/lib/catalog/catalog-db.ts:3-8` | `packs` (keyPath `tcg`) and `cards` (keyPath `["tcg","id"]`, indexes `by-tcg`, `by-tcg-set`) — the offline card catalogs |
-| IndexedDB | `tcger-scan-cache` v2 | `frontend/src/components/scan/use-video-scan-data.ts:21-25` | `hashEntries`, `artworkDb`, `embeddingIndex` — scanner artifacts |
+| localStorage | `tcg-demo-store` | `apps/web/src/stores/demo-store.ts:1210-1213` (zustand `persist`) | **Entire demo state**: profile, preferences, binders (with per-card `cardData` and `copies[]`), wishlists + rules, decks, trades, sealed inventory |
+| localStorage | `tcg-auth-store` | `apps/web/src/stores/auth.ts:230` | `partialize`d to `user`, `token`, `isAuthenticated`, `setupRequired` (`:248-253`) |
+| localStorage | `tcg-demo-mode` | `apps/web/src/lib/demo-mode.ts:18` | `"true"` flag that arms the fetch interceptor |
+| localStorage | `tcger:catalog-prompt-dismissed:<tcg>:v<version>` | `apps/web/src/components/catalog/catalog-download-prompt.tsx:32-34` | Per-game, per-catalog-version prompt dismissal |
+| IndexedDB | `tcger-catalog` v1 | `apps/web/src/lib/catalog/catalog-db.ts:3-8` | `packs` (keyPath `tcg`) and `cards` (keyPath `["tcg","id"]`, indexes `by-tcg`, `by-tcg-set`) — the offline card catalogs |
+| IndexedDB | `tcger-scan-cache` v2 | `apps/web/src/components/scan/use-video-scan-data.ts:21-25` | `hashEntries`, `artworkDb`, `embeddingIndex` — scanner artifacts |
 | Convex (server) | — | `convex-backend/convex/schema.ts` (514 lines) | `users`, `appSettings`, `binders`, `cards`, `collectionEntries`, tags, decks, sealed, trades, guides, audit |
-| Postgres (server, `hybrid` only) | — | `backend/` + Prisma | The legacy routers |
+| Postgres (server, `hybrid` only) | — | `apps/server/` + Prisma | The legacy routers |
 
 Three notable properties of `tcg-demo-store`:
 
@@ -220,10 +220,10 @@ Three notable properties of `tcg-demo-store`:
    migration hook and no version gate.
 2. **No `partialize`.** Everything in the store is serialised, including `decks`, `trades` and
    `sealed`, which are static seed constants (`DEMO_DECKS`, `DEMO_TRADES`,
-   `DEMO_SEALED_PRODUCTS` from `frontend/src/lib/data/demo-portfolio.ts`) that are re-imported
+   `DEMO_SEALED_PRODUCTS` from `apps/web/src/lib/data/demo-portfolio.ts`) that are re-imported
    at startup anyway.
 3. **Unbounded growth into a ~5 MB store.** The seed is small (61 cards in
-   `frontend/src/lib/data/demo-cards.ts`), but demo mode is wired to the offline catalogs: the
+   `apps/web/src/lib/data/demo-cards.ts`), but demo mode is wired to the offline catalogs: the
    demo adapter searches the installed catalog (`demo-adapter.ts` imports `searchCatalog`,
    `getCardsInSet`, `getSets` from `catalog-search.ts`), and
    `demo-store.ts` `enrichCardsFromCatalog` writes catalog-derived image URLs and card data
@@ -241,7 +241,7 @@ the pack row in **one readwrite transaction** — correct, and awaited via `tran
 
 There is no schema-evolution story, but there does not need to be one: catalogs are replaced
 wholesale by version (`InstalledCatalogPack.version`, checked in
-`frontend/src/lib/catalog/use-catalog.ts` to compute `update-available`). The install path is
+`apps/web/src/lib/catalog/use-catalog.ts` to compute `update-available`). The install path is
 `catalog-client.ts` → `replaceCatalog`; the query path is `catalog-search.ts` over
 `getCatalogCards`/`getCatalogCardsForSet`.
 
@@ -258,26 +258,26 @@ factored into `convex/lib/library.ts` (845 lines), `collectionAudit.ts`, `collec
 `cards`, with per-user indexes (`schema.ts:59-80`).
 
 But **the browser never calls it.** The only Convex client in the frontend is
-`frontend/src/components/providers/convex-client-provider.tsx:70-72`, and it exists solely to
+`apps/web/src/components/providers/convex-client-provider.tsx:70-72`, and it exists solely to
 satisfy `ConvexBetterAuthProvider`. A repo-wide grep for `convex/react` returns exactly that one
 file. Everything else goes:
 
 ```
-browser fetch → Express (backend/) → HTTP bridge → convex-backend/convex/http.ts
+browser fetch → Express (apps/server/) → HTTP bridge → convex-backend/convex/http.ts
 ```
 
 `convex/http.ts` (2,216 lines) + `convex/bridge.ts` (2,604 lines) are the HTTP surface;
 `convex/lib/httpBridge.ts` supplies `requireBridgeIdentity` / `requireBridgeKey`, authenticated
 by the shared `TCGER_BRIDGE_SECRET`. Express routers such as
-`backend/src/api/routes/collections.convex.router.ts` are thin: `requireAuth`, then optional
+`apps/server/src/api/routes/collections.convex.router.ts` are thin: `requireAuth`, then optional
 price enrichment, then `proxyToConvexHttp`. The README is explicit that browsers must not call
 Convex HTTP routes directly or send `X-TCGER-*` headers.
 
 ### 2.5 `BACKEND_MODE`
 
-A **server-side** switch, not a client one. `backend/src/config/env.ts:23` defines
+A **server-side** switch, not a client one. `apps/server/src/config/env.ts:23` defines
 `BACKEND_MODE: 'hybrid' | 'convex'` (default `hybrid`; Compose defaults it to `convex` —
-`docker/docker-compose.yml:169`). `backend/src/api/routes/index.ts` uses it to choose routers:
+`docker/docker-compose.yml:169`). `apps/server/src/api/routes/index.ts` uses it to choose routers:
 `:23-38` pick Convex vs Prisma collections/wishlists (independently overridable via
 `COLLECTIONS_BACKEND`/`WISHLISTS_BACKEND`), `:104-115` mount Convex-native decks/finance/sealed/
 analytics/trades and `501 Not Implemented` stubs for notifications/alerts/shops/automations/
@@ -328,7 +328,7 @@ demo-vs-not, spread across `isDemoMode()` (`demo-mode.ts:36-39`), path checks fo
   "turn my demo collection into a real account", which is not in the code today.
 - **Capabilities (`CAPABILITY_UNAVAILABLE`).** TCGer's equivalent already exists server-side and
   is better placed: `createNotImplementedRouter` returning `501` plus the `/health` `features`
-  object (`backend/src/api/routes/index.ts:105-111`, `health.router.ts`).
+  object (`apps/server/src/api/routes/index.ts:105-111`, `health.router.ts`).
 - **The three-engine conformance harness.** It only makes sense once there is one handler with
   multiple engines. Without the portable contract there is nothing to differentially test.
 
@@ -349,7 +349,7 @@ Stages 1–3 are the recommended scope. Stages 4–5 are written down so the opt
 
 ### Stage 0 — Inventory + a persistence-key registry (no behaviour change)
 
-**Do:** add `frontend/src/lib/storage/keys.ts` exporting every localStorage key and IndexedDB
+**Do:** add `apps/web/src/lib/storage/keys.ts` exporting every localStorage key and IndexedDB
 database name as named constants, and have `demo-mode.ts`, `demo-store.ts`, `auth.ts`,
 `catalog-db.ts`, `use-video-scan-data.ts`, and `catalog-download-prompt.tsx` import from it.
 Add a `clearAllLocalData()` helper that enumerates them.
@@ -369,7 +369,7 @@ Add a `clearAllLocalData()` helper that enumerates them.
 
 **Do:**
 
-1. `npm i dexie` in `frontend/`.
+1. `npm i dexie` in `apps/web/`.
 2. Define the persistence interface the demo store needs — modelled on societyer's
    `LocalRowStore` (`shared/portable/localRowStore.ts:41-46`), which is only three methods:
    `rows(table)`, `tableNames()`, `commitBatch(ops)`.
@@ -394,7 +394,7 @@ file.
 
 **Do:**
 
-1. Add `frontend/src/lib/storage/demo-db.ts`:
+1. Add `apps/web/src/lib/storage/demo-db.ts`:
    ```
    class DemoDatabase extends Dexie {
      version(1).stores({
@@ -565,14 +565,14 @@ quota with the scan cache. A quota failure in one can present as data loss in an
 
 ### R5 — Static export constraints
 
-`build:demo` runs `rm -rf app/api` (`frontend/package.json`) and `next.config.mjs:39-45` sets
+`build:demo` runs `rm -rf app/api` (`apps/web/package.json`) and `next.config.mjs:39-45` sets
 `output: 'export'`, `trailingSlash: true`, `basePath: process.env.BASE_PATH`. Anything added to
 the data layer must be **client-only** and must tolerate a non-root `basePath`. Dexie qualifies
 (no network, no server component). Any code that runs during prerender must be guarded — the
 existing code already does this via `typeof window === "undefined"` checks
 (`demo-mode.ts:26-28`, `:36-39`).
 
-The Pages workflow copies `frontend/out/demo`, `_next`, `icons`, `card-backs` and the PWA
+The Pages workflow copies `apps/web/out/demo`, `_next`, `icons`, `card-backs` and the PWA
 manifest into the marketing site and then asserts specific files exist. **Adding a new top-level
 output directory would need a matching `cp` line.** Nothing in this plan does, but it is the
 kind of thing that fails only in CI.
@@ -718,19 +718,19 @@ defensible; picking accidentally is not.
 
 | File | Lines | Role |
 |---|---|---|
-| `frontend/src/stores/demo-store.ts` | 1,456 | zustand + persist → `tcg-demo-store` |
-| `frontend/src/lib/api/demo-adapter.ts` | 1,218 | Local REST router for demo mode |
-| `frontend/src/lib/api/demo-adapter.test.ts` | 100 | The only test over that surface |
-| `frontend/src/lib/demo-mode.ts` | — | `fetch` interceptor + demo flag |
-| `frontend/src/lib/catalog/catalog-db.ts` | 262 | Raw IndexedDB, `tcger-catalog` v1 |
-| `frontend/src/lib/catalog/catalog-client.ts` | 392 | Manifest fetch + install |
-| `frontend/src/lib/catalog/catalog-search.ts` | 455 | Query layer over the catalog |
-| `frontend/src/components/scan/use-video-scan-data.ts` | — | Raw IndexedDB, `tcger-scan-cache` v2 |
-| `frontend/src/stores/auth.ts` | — | zustand + persist → `tcg-auth-store` |
-| `frontend/src/components/providers/convex-client-provider.tsx` | 85 | The only `convex/react` usage (auth only) |
-| `frontend/next.config.mjs` | — | `DEMO_EXPORT` → `output: 'export'` |
-| `backend/src/config/env.ts` | — | `BACKEND_MODE` definition (`:23`) |
-| `backend/src/api/routes/index.ts` | — | `BACKEND_MODE` routing (`:23-38`, `:104-119`) |
+| `apps/web/src/stores/demo-store.ts` | 1,456 | zustand + persist → `tcg-demo-store` |
+| `apps/web/src/lib/api/demo-adapter.ts` | 1,218 | Local REST router for demo mode |
+| `apps/web/src/lib/api/demo-adapter.test.ts` | 100 | The only test over that surface |
+| `apps/web/src/lib/demo-mode.ts` | — | `fetch` interceptor + demo flag |
+| `apps/web/src/lib/catalog/catalog-db.ts` | 262 | Raw IndexedDB, `tcger-catalog` v1 |
+| `apps/web/src/lib/catalog/catalog-client.ts` | 392 | Manifest fetch + install |
+| `apps/web/src/lib/catalog/catalog-search.ts` | 455 | Query layer over the catalog |
+| `apps/web/src/components/scan/use-video-scan-data.ts` | — | Raw IndexedDB, `tcger-scan-cache` v2 |
+| `apps/web/src/stores/auth.ts` | — | zustand + persist → `tcg-auth-store` |
+| `apps/web/src/components/providers/convex-client-provider.tsx` | 85 | The only `convex/react` usage (auth only) |
+| `apps/web/next.config.mjs` | — | `DEMO_EXPORT` → `output: 'export'` |
+| `apps/server/src/config/env.ts` | — | `BACKEND_MODE` definition (`:23`) |
+| `apps/server/src/api/routes/index.ts` | — | `BACKEND_MODE` routing (`:23-38`, `:104-119`) |
 | `convex-backend/convex/schema.ts` | 514 | Normalised collection schema |
 | `convex-backend/convex/lib/library.ts` | 845 | Server-side entry/copy semantics |
 | `convex-backend/convex/http.ts` + `bridge.ts` | 2,216 + 2,604 | The Express↔Convex HTTP bridge |
@@ -748,21 +748,21 @@ Added after Stages 0–3 shipped and Stage 4 was implemented (see
 **The verdict stands, and the blocker is larger than §4 stated.**
 
 What §4 got wrong, in Stage 5's favour: the browser is **already** connected to
-Convex. `frontend/src/components/providers/convex-client-provider.tsx:71`
+Convex. `apps/web/src/components/providers/convex-client-provider.tsx:71`
 constructs a `ConvexReactClient` and `convex` is a direct frontend dependency.
 So "prerequisite-blocked on the browser talking to Convex directly" is too
 strong as written — the connection exists.
 
 What it is used for, though, is **auth only** (`ConvexBetterAuthProvider`). A
 repo-wide search for `useQuery(api.`, `useMutation(api.`, `useAction(api.` and
-`useConvex()` across `frontend/src` and `frontend/app` returns **nothing**.
+`useConvex()` across `apps/web/src` and `apps/web/app` returns **nothing**.
 Every byte of application data still goes REST → Express → Convex HTTP →
 `bridge.ts`.
 
 What removing Express from the browser's path would actually cost: even with
 `BACKEND_MODE=convex`, only some routers are swapped for Convex proxies
 (collections, wishlists, decks, finance, sealed, analytics, trades, guides —
-`backend/src/api/routes/index.ts:23-110`). The rest are still real Express
+`apps/server/src/api/routes/index.ts:23-110`). The rest are still real Express
 implementations with no Convex counterpart, and the browser calls them:
 
 | Router | Lines | What it does |

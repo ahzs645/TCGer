@@ -11,11 +11,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 test("future game capabilities install atomically and persist in a real browser", async () => {
   const bundle = await build({
     stdin: {
-      contents: `export * from './frontend/src/lib/game-packages/game-package-client'; export { packageTrackedPrices } from './frontend/src/lib/pricing/package-prices';`,
+      contents: `export * from './apps/web/src/lib/game-packages/game-package-client'; export { packageTrackedPrices } from './apps/web/src/lib/pricing/package-prices';`,
       resolveDir: root,
       loader: "ts",
     },
-    tsconfig: resolve(root, "frontend/tsconfig.json"),
+    tsconfig: resolve(root, "apps/web/tsconfig.json"),
     bundle: true,
     write: false,
     format: "iife",

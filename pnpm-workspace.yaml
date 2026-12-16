@@ -1,0 +1,93 @@
+packages:
+  - apps/*
+  - convex-backend
+  - cloudflare/pricing
+  - marketing-site
+  - docs
+  - packages/*
+
+# One version per dependency that more than one workspace uses. Reference an
+# entry with "catalog:" in package.json. packages/pack-core is a submodule with
+# its own manifest; the overrides below keep its React on the same version.
+# Expo's tooling reads literal versions, so apps/mobile pins react-native,
+# react-native-svg and its TypeScript line itself.
+catalog:
+  "@convex-dev/better-auth": ^0.12.5
+  "@huggingface/transformers": ^4.3.1
+  "@tensorflow/tfjs": ^4.22.0
+  "@types/node": ^24.13.3
+  "@types/react": ^19.2.18
+  "@types/react-dom": ^19.2.4
+  "@vitejs/plugin-react": ^6.3.1
+  better-auth: ~1.6.33
+  convex: ^1.43.0
+  effect: 4.2.1
+  esbuild: ^0.28.2
+  express: ^4.22.3
+  lucide-react: ^1.31.0
+  prettier: ^3.0.3
+  react: 19.3.0
+  react-dom: 19.3.0
+  sharp: ^0.35.5
+  tsx: ^4.21.0
+  typescript: ^5.9.3
+  vite: ^8.3.4
+  vite-plus: 1.11.0
+  vitest: ~4.1.11
+  wrangler: ^4.148.0
+  zod: ^3.25.76
+
+overrides:
+  react: "catalog:"
+  react-dom: "catalog:"
+  "@types/react": "catalog:"
+  "@types/react-dom": "catalog:"
+  sharp: "catalog:"
+  "@tensorflow/tfjs-node>tar": ^7.5.22
+  "@tensorflow/tfjs-node>adm-zip": ^0.6.1
+  "@tensorflow/tfjs-node>@mapbox/node-pre-gyp": ^2.0.3
+  "wrangler>esbuild": ^0.28.2
+  "@prisma/config>deepmerge-ts": ^8.0.2
+  postcss-selector-parser: ^7.1.6
+  "esbuild@>=0.27.3 <0.28.1": ^0.28.2
+  "js-yaml@<4": ^4.3.2
+
+
+# Dependency install scripts stay off, as they were under npm 11. Prisma is
+# generated explicitly, esbuild and sharp ship platform packages, and the
+# native TensorFlow and ONNX Runtime downloads are opt-in.
+allowBuilds:
+  "@parcel/watcher": false
+  "@prisma/client": false
+  "@prisma/engines": false
+  "@scarf/scarf": false
+  "@tensorflow/tfjs-node": false
+  bcrypt: false
+  core-js: false
+  esbuild: false
+  onnxruntime-node: false
+  prisma: false
+  protobufjs: false
+  tesseract.js: false
+  unrs-resolver: false
+  workerd: false
+
+enablePrePostScripts: true
+
+# pnpm links agent skills that dependencies ship; this repository keeps its own.
+permissions:
+  expo-sqlite:
+    skills: false
+
+minimumReleaseAgeExclude:
+  - "@voidzero-dev/vite-plus-core@8.4.4000"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.11.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.11.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0"
+  - react-router@8.5.5
+  - vite-plus@1.11.0

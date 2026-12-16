@@ -68,22 +68,22 @@ services:
       - -euc
       - |
         : "$${CONVEX_SELF_HOSTED_ADMIN_KEY:?generate an admin key with ./generate_admin_key.sh and set CONVEX_SELF_HOSTED_ADMIN_KEY}"
-        npx --no-install convex env set BETTER_AUTH_SECRET "$${BETTER_AUTH_SECRET}"
-        npx --no-install convex env set TCGER_BRIDGE_SECRET "$${TCGER_BRIDGE_SECRET}"
-        npx --no-install convex env set SITE_URL "$${SITE_URL}"
-        npx --no-install convex env set BETTER_AUTH_URL "$${BETTER_AUTH_URL}"
-        npx --no-install convex env set BETTER_AUTH_DISABLE_ORIGIN_CHECK "$${BETTER_AUTH_DISABLE_ORIGIN_CHECK}"
-        npx --no-install convex env set BETTER_AUTH_TRUSTED_ORIGINS "$${BETTER_AUTH_TRUSTED_ORIGINS}"
-        npx --no-install convex env set BETTER_AUTH_USE_SECURE_COOKIES "$${BETTER_AUTH_USE_SECURE_COOKIES}"
-        npx --no-install convex env set SCRYFALL_API_BASE_URL "$${SCRYFALL_API_BASE_URL}"
-        npx --no-install convex env set YGO_API_BASE_URL "$${YGO_API_BASE_URL}"
-        npx --no-install convex env set POKEMON_API_BASE_URL "$${POKEMON_API_BASE_URL}"
-        npx --no-install convex env set TCGDEX_API_BASE_URL "$${TCGDEX_API_BASE_URL}"
-        npx --no-install convex env set JUSTTCG_API_BASE_URL "$${JUSTTCG_API_BASE_URL}"
+        pnpm exec convex env set BETTER_AUTH_SECRET "$${BETTER_AUTH_SECRET}"
+        pnpm exec convex env set TCGER_BRIDGE_SECRET "$${TCGER_BRIDGE_SECRET}"
+        pnpm exec convex env set SITE_URL "$${SITE_URL}"
+        pnpm exec convex env set BETTER_AUTH_URL "$${BETTER_AUTH_URL}"
+        pnpm exec convex env set BETTER_AUTH_DISABLE_ORIGIN_CHECK "$${BETTER_AUTH_DISABLE_ORIGIN_CHECK}"
+        pnpm exec convex env set BETTER_AUTH_TRUSTED_ORIGINS "$${BETTER_AUTH_TRUSTED_ORIGINS}"
+        pnpm exec convex env set BETTER_AUTH_USE_SECURE_COOKIES "$${BETTER_AUTH_USE_SECURE_COOKIES}"
+        pnpm exec convex env set SCRYFALL_API_BASE_URL "$${SCRYFALL_API_BASE_URL}"
+        pnpm exec convex env set YGO_API_BASE_URL "$${YGO_API_BASE_URL}"
+        pnpm exec convex env set POKEMON_API_BASE_URL "$${POKEMON_API_BASE_URL}"
+        pnpm exec convex env set TCGDEX_API_BASE_URL "$${TCGDEX_API_BASE_URL}"
+        pnpm exec convex env set JUSTTCG_API_BASE_URL "$${JUSTTCG_API_BASE_URL}"
         if [ -n "$${JUSTTCG_API_KEY}" ]; then
-          npx --no-install convex env set JUSTTCG_API_KEY "$${JUSTTCG_API_KEY}"
+          pnpm exec convex env set JUSTTCG_API_KEY "$${JUSTTCG_API_KEY}"
         fi
-        npx --no-install convex deploy
+        pnpm exec convex deploy
     depends_on:
       convex-backend:
         condition: service_healthy

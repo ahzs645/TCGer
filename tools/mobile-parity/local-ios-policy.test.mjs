@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 test('GitHub workflows have no macOS or iOS execution path', () => {
   for (const name of fs.readdirSync(path.join(root, '.github/workflows')).filter(name => /\.ya?ml$/.test(name))) {
     const source = fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8');
-    assert.doesNotMatch(source, /\bmacos\b|\bxcodebuild\b|npm run (?:parity:ios|api-contracts:ios|verify:ios:local)\b/i, name);
+    assert.doesNotMatch(source, /\bmacos\b|\bxcodebuild\b|pnpm run (?:parity:ios|api-contracts:ios|verify:ios:local)\b/i, name);
   }
 });
 test('iOS execution entrypoints reject GitHub Actions', () => {
@@ -23,7 +23,7 @@ test('local API/regression failure stops Maestro and both runs use the same UUID
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tcger-local-ios-policy-'));
   try {
     const log = path.join(directory, 'calls');
-    fs.writeFileSync(path.join(directory, 'npm'), '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$MAESTRO_DEVICE_ID" "$API_CONTRACT_IOS_DESTINATION" "$IOS_DERIVED_DATA" >> "$TCGER_TEST_LOG"\nif [ "$2" = "api-contracts:ios" ] && [ "$TCGER_TEST_FAIL_API" = "true" ]; then exit 1; fi\n', { mode: 0o755 });
+    fs.writeFileSync(path.join(directory, 'pnpm'), '#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "$*" "$MAESTRO_DEVICE_ID" "$API_CONTRACT_IOS_DESTINATION" "$IOS_DERIVED_DATA" >> "$TCGER_TEST_LOG"\nif [ "$2" = "api-contracts:ios" ] && [ "$TCGER_TEST_FAIL_API" = "true" ]; then exit 1; fi\n', { mode: 0o755 });
     const env = { ...process.env, GITHUB_ACTIONS: 'false', PATH: `${directory}:${process.env.PATH}`, MAESTRO_DEVICE_ID: 'fixture-uuid', IOS_DERIVED_DATA: directory, TCGER_TEST_LOG: log };
     let result = spawnSync('bash', ['mobile-parity/verify-ios-local.sh'], { cwd: root, env: { ...env, TCGER_TEST_FAIL_API: 'true' } });
     assert.equal(result.status, 1);
