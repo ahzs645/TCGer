@@ -5,8 +5,8 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SCAN_INDEX_DIR="${REPO_ROOT}/mobile-apps/ios/TCGer/TCGer/Resources/ScanIndex"
-WEB_INDEX="${REPO_ROOT}/frontend/public/scan-index/pokemon-embeddings.json"
-GATE_FIXTURE="${REPO_ROOT}/backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json"
+WEB_INDEX="${REPO_ROOT}/apps/web/public/scan-index/pokemon-embeddings.json"
+GATE_FIXTURE="${REPO_ROOT}/apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json"
 GATE_DESTINATION="${SCAN_INDEX_DIR}/CardFaceGate.json"
 TSX="${REPO_ROOT}/node_modules/.bin/tsx"
 PACK_EMBED_SCRIPT="${REPO_ROOT}/packages/pack-core/scripts/build-embed.mjs"
@@ -51,11 +51,11 @@ EOF
 print_web_index_instructions() {
   cat <<'EOF'
 [ios-assets] The source web embedding index is missing. With the catalog image API on 127.0.0.1:4040, generate it with:
-  cd backend
+  cd apps/server
   pnpm exec tsx src/scripts/build-embedding-index.ts \
     --tcg pokemon --api-url http://127.0.0.1:4040 \
     --model onnx-community/dinov2-small --encoder dinov2 \
-    --out ../frontend/public/scan-index/pokemon-embeddings.json
+    --out ../apps/web/public/scan-index/pokemon-embeddings.json
 Then return to the repo root and rerun:
   bash scripts/ios-assets.sh build
 EOF
@@ -78,7 +78,7 @@ copy_gate() {
   fi
 
   cp "${GATE_FIXTURE}" "${GATE_DESTINATION}"
-  status "COPIED" "CardFaceGate.json from backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json"
+  status "COPIED" "CardFaceGate.json from apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json"
 }
 
 find_coreml_python() {
@@ -249,7 +249,7 @@ function validateCatalogDirectory(directory) {
 }
 
 validateCatalogDirectory(path.join(root, 'data/catalog'));
-validateCatalogDirectory(path.join(root, 'frontend/public/catalog'));
+validateCatalogDirectory(path.join(root, 'apps/web/public/catalog'));
 validateCatalogDirectory(path.join(root, 'mobile-apps/ios/TCGer/TCGer/Resources/Catalogs'));
 
 const packOpeningDirectory = path.join(root, 'mobile-apps/ios/TCGer/TCGer/Resources/PackOpening.bundle');
@@ -347,7 +347,7 @@ if (failures.length === indexBefore) {
   successes.push(`${relative(vectorsFile)} + CardsIndexMetadata.json — ${vectorCount} vectors x ${vectorDimension} dimensions valid`);
 }
 
-const gateFixture = path.join(root, 'backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json');
+const gateFixture = path.join(root, 'apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json');
 const gateFile = path.join(scanDirectory, 'CardFaceGate.json');
 const gateBefore = failures.length;
 const gateParsed = readJson(gateFile, 'card-face rejection gate');
@@ -399,7 +399,7 @@ build_assets() {
   if [[ ! -x "${TSX}" ]]; then
     status "FAILED" "tsx is unavailable at node_modules/.bin/tsx (restore the repository dependencies without using this script)"
     generation_failed=1
-  elif (cd "${REPO_ROOT}/backend" && "${TSX}" src/scripts/build-catalog-packs.ts --sync); then
+  elif (cd "${REPO_ROOT}/apps/server" && "${TSX}" src/scripts/build-catalog-packs.ts --sync); then
     status "BUILT" "offline catalog packs"
   else
     status "FAILED" "offline catalog generator"
@@ -407,8 +407,8 @@ build_assets() {
   fi
 
   if [[ -f "${WEB_INDEX}" ]]; then
-    status "BUILD" "iOS embedding index from frontend/public/scan-index/pokemon-embeddings.json"
-    if (cd "${REPO_ROOT}/backend" && "${TSX}" src/scripts/build-ios-index.ts --index "${WEB_INDEX}"); then
+    status "BUILD" "iOS embedding index from apps/web/public/scan-index/pokemon-embeddings.json"
+    if (cd "${REPO_ROOT}/apps/server" && "${TSX}" src/scripts/build-ios-index.ts --index "${WEB_INDEX}"); then
       status "BUILT" "CardsIndexVectors.bin and CardsIndexMetadata.json"
     else
       status "FAILED" "iOS embedding index generator"

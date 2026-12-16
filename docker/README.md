@@ -7,7 +7,7 @@ Best for active frontend development with fast hot reload:
 ```bash
 cd ..
 cp .env.docker.example .env.docker
-cp frontend/.env.local.example frontend/.env.local
+cp apps/web/.env.local.example apps/web/.env.local
 
 # Replace BETTER_AUTH_SECRET and TCGER_BRIDGE_SECRET in .env.docker.
 # Use different random values of at least 32 characters.

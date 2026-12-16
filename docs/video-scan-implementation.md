@@ -312,18 +312,18 @@ OCR consensus = average normalized Levenshtein similarity between each OCR vote 
 
 | File | Purpose | Lines |
 |------|---------|-------|
-| `backend/src/modules/card-scan/card-detector.ts` | ONNX card detector, rotated crop, OCR, levenshtein | ~380 |
-| `backend/src/modules/card-scan/artwork-matcher.ts` | Artwork fingerprint, HSV histogram, cosine similarity, DB builder | ~400 |
-| `backend/src/scripts/build-artwork-fingerprints.ts` | CLI for building artwork DB from local files or API | ~220 |
+| `apps/server/src/modules/card-scan/card-detector.ts` | ONNX card detector, rotated crop, OCR, levenshtein | ~380 |
+| `apps/server/src/modules/card-scan/artwork-matcher.ts` | Artwork fingerprint, HSV histogram, cosine similarity, DB builder | ~400 |
+| `apps/server/src/scripts/build-artwork-fingerprints.ts` | CLI for building artwork DB from local files or API | ~220 |
 
 ### Modified Files
 
 | File | Changes |
 |------|---------|
-| `backend/src/scripts/scan-video.ts` | `--detector` flag, detector proposals, OCR accumulation in tracks, artwork-confident OCR skip |
-| `backend/src/modules/card-scan/scan.service.ts` | `maxDistanceOverride`, `ocrNameHint`, artwork pre-filter, artwork candidate injection |
-| `backend/src/modules/card-scan/phash.ts` | (Histogram equalization added then reverted — only works when both sides equalize) |
-| `backend/package.json` | Added `onnxruntime-node`, `build:artwork` script |
+| `apps/server/src/scripts/scan-video.ts` | `--detector` flag, detector proposals, OCR accumulation in tracks, artwork-confident OCR skip |
+| `apps/server/src/modules/card-scan/scan.service.ts` | `maxDistanceOverride`, `ocrNameHint`, artwork pre-filter, artwork candidate injection |
+| `apps/server/src/modules/card-scan/phash.ts` | (Histogram equalization added then reverted — only works when both sides equalize) |
+| `apps/server/package.json` | Added `onnxruntime-node`, `build:artwork` script |
 
 ### Infrastructure Files
 

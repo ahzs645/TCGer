@@ -93,7 +93,7 @@ Supporting implementation-specific documentation remains in:
 - [Offline catalogs](../offline-catalogs.md)
 - [iOS scanner internals](../../mobile-apps/ios/TCGer/TCGer/CardScanner/README.md)
 - [Android scanner model internals](../../mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/model/README.md)
-- [Browser scanner assets](../../frontend/public/scan-index/README.md)
+- [Browser scanner assets](../../apps/web/public/scan-index/README.md)
 
 ## Current production-facing state
 

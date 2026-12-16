@@ -114,11 +114,11 @@ pnpm exec tsx tools/scanner-workspace-probe.ts --sessions /path/to/reference-ses
 
 Use **Connected library → More → Scan cards → On device**, select a game and confirm the download. Once the scanner reports “Available offline”, disconnect and scan. Restore connectivity for library synchronization. The installed package survives reloads in IndexedDB, subject to browser storage eviction. Opening a new authenticated workspace still needs connectivity. Removing a package deletes the local model and gallery. Removing the last package also clears the stored runtime.
 
-The deterministic browser test in `frontend/tests/parity/workspace.spec.ts` uses a tiny test graph and the real WASM runtime. It exercises cancellation, hash failure, retaining the previous installation, reload, offline selection, a blank frame and removal. A separate narrow Chromium check installed all three locally built compact packages, reloaded the page and recognized the three catalog controls offline. Physical iPhone and Android camera qualification remains open.
+The deterministic browser test in `apps/web/tests/parity/workspace.spec.ts` uses a tiny test graph and the real WASM runtime. It exercises cancellation, hash failure, retaining the previous installation, reload, offline selection, a blank frame and removal. A separate narrow Chromium check installed all three locally built compact packages, reloaded the page and recognized the three catalog controls offline. Physical iPhone and Android camera qualification remains open.
 
 ## Follow-up tests with public catalog images
 
-A simulated Chromium camera added *Sleight of Hand* to the Magic tray after seeing a Lorcana card back three times. The shared workspace now checks the brightness pattern of six known backs, including rotated and mirrored versions. The check runs before automatic selection and survives a restrictive set hint. It covers the reference artwork in `frontend/public/card-backs`. Other backs, sleeves and real lighting remain open test cases.
+A simulated Chromium camera added *Sleight of Hand* to the Magic tray after seeing a Lorcana card back three times. The shared workspace now checks the brightness pattern of six known backs, including rotated and mirrored versions. The check runs before automatic selection and survives a restrictive set hint. It covers the reference artwork in `apps/web/public/card-backs`. Other backs, sleeves and real lighting remain open test cases.
 
 The web scanner also missed Pokémon *Cheerleader's Cheer* when two printings differed by a straight or curly apostrophe. It now normalizes titles when comparing the candidates and offers the printings for review. The expected ID appeared first on replay.
 

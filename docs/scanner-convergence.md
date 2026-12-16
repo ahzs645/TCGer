@@ -24,7 +24,7 @@ The stacks share more upstream than either side's code suggests:
 | Shared piece | Source of truth |
 |---|---|
 | Catalog images | tcgdex `high.webp`, one scan per card (21,828 Pokémon) |
-| Index builder | `backend/src/scripts/build-embedding-index.ts` → web JSON artifact; `build-ios-index.ts` converts that same artifact to the iOS `CardsIndexMetadata.json` + `CardsIndexVectors.bin` |
+| Index builder | `apps/server/src/scripts/build-embedding-index.ts` → web JSON artifact; `build-ios-index.ts` converts that same artifact to the iOS `CardsIndexMetadata.json` + `CardsIndexVectors.bin` |
 | Vector format | 384-d, L2-normalized, int8 scale-127, cosine over packed bytes |
 | Encoder family (until 2026-08-23) | `dinov2-small` on both — the web runs it today; iOS keeps it as the rollback variant |
 | Rejection gate | DINOv2-trained logistic gate (`train-rejection-gate.ts`) — web `card-face-gate.json`, iOS `CardFaceGate.json` |
@@ -65,7 +65,7 @@ taught us:
   fp32, max sim shift 0.0011). **int8 dynamic quantization destroys the
   model** — FastViT's reparameterized convs collapse to noise (cos as low
   as −0.22, 1/12 self-retrieval). Ship fp16/fp32 only.
-- **Index**: `backend/src/scripts/build-arcface-web-index.ts` converts the
+- **Index**: `apps/server/src/scripts/build-arcface-web-index.ts` converts the
   iOS bin + existing entry metadata into the version-2 web artifact —
   exact vector parity with iOS by construction. The export script's
   live-image self-retrieval check doubles as proof the bin's annIndex
@@ -96,7 +96,7 @@ The original port plan, kept for reference:
    (FastViT-T8, standard export; fp16 or q8 — the model is 6.9 MB as Core
    ML, far lighter than the 44 MB DINOv2 the web downloads today).
 2. **Add `"arcface"` to `EncoderKind`** in
-   `frontend/src/lib/scan/embedding-matcher.ts` with the training
+   `apps/web/src/lib/scan/embedding-matcher.ts` with the training
    preprocessing contract: shortest-edge-256 bicubic → center-crop 224 →
    ImageNet norm. Parity strategy is the one the stack already uses:
    `build-embedding-index.ts` and the browser matcher share the same
@@ -151,7 +151,7 @@ each item pays out on both platforms once Phase 1 lands:
    image tcgdex now serves). Re-embed the flagged rows, regenerate bin +
    web artifact, and both platforms heal at once.
 3. **Gate retrain on ArcFace embeddings**
-   (`backend/src/scripts/train-rejection-gate.ts`) — produces both the
+   (`apps/server/src/scripts/train-rejection-gate.ts`) — produces both the
    web `card-face-gate.json` and iOS `CardFaceGate.json` replacements.
 4. **Remaining DINOv2-scale constants** — iOS: title-printing guard,
    `minimumEvidenceScore`; web: `minVerifiedSimilarity` 0.65 /
@@ -160,7 +160,7 @@ each item pays out on both platforms once Phase 1 lands:
 
 ### Known hygiene gaps (found during the 2026-08-23 audit)
 
-- `frontend/public/scan-index/` has no `manifest.json` and no
+- `apps/web/public/scan-index/` has no `manifest.json` and no
   `card-face-gate.json` on a fresh checkout (artifacts are gitignored):
   the loader's manifest fetch fails and the gate silently resolves null
   (ungated). Publish or generate both alongside the index, and consider

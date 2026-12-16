@@ -11,7 +11,7 @@ import {
  * Server-side harness for the shared collection-semantics fixtures.
  *
  * Drives the same table as
- * `frontend/src/lib/api/collection-semantics.test.ts`, through the real HTTP
+ * `apps/web/src/lib/api/collection-semantics.test.ts`, through the real HTTP
  * router instead of the demo adapter. See the header of
  * `packages/api-types/src/collection-semantics.ts` for why the rules are pinned
  * as fixtures rather than extracted into a shared module.

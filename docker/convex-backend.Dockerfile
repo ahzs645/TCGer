@@ -4,12 +4,12 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY convex-backend/package.json ./convex-backend/
-COPY frontend/package.json ./frontend/
-COPY backend/package.json ./backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/server/package.json ./apps/server/
 COPY cloudflare/pricing/package.json ./cloudflare/pricing/
 COPY packages/client-runtime/package.json ./packages/client-runtime/
 COPY packages/client-ui/package.json ./packages/client-ui/
-COPY mobile-apps/react-native/package.json ./mobile-apps/react-native/
+COPY apps/mobile/package.json ./apps/mobile/
 COPY packages/api-types/package.json ./packages/api-types/
 COPY packages/pack-core/package.json ./packages/pack-core/
 COPY marketing-site/package.json ./marketing-site/

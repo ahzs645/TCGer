@@ -13,7 +13,7 @@
   "dependencies": {
     "@tcg/api-types": "workspace:*",
     "@tcg/client-runtime": "workspace:*",
-    "react-native-svg": "catalog:",
+    "react-native-svg": "15.16.0",
     "lucide-react-native": "1.90.0",
     "lucide-react": "catalog:"
   },

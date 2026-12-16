@@ -5,7 +5,7 @@ import { basename, resolve } from "node:path";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const requireFromBackend = createRequire(
-  resolve(REPO_ROOT, "backend/package.json"),
+  resolve(REPO_ROOT, "apps/server/package.json"),
 );
 const sharp = requireFromBackend("sharp");
 const DEFAULT_SOURCE = resolve(

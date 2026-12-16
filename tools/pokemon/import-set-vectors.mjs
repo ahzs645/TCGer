@@ -10,7 +10,7 @@ const DEFAULT_SOURCE = resolve(
 const OUTPUT_DIRECTORY = resolve(REPO_ROOT, "assets/pokemon/set-symbols");
 const GENERATED_MODULE = resolve(
   REPO_ROOT,
-  "backend/src/modules/adapters/pokemon-set-vector-icons.generated.ts",
+  "apps/server/src/modules/adapters/pokemon-set-vector-icons.generated.ts",
 );
 const PUBLIC_ROOT =
   "https://assets.tcger.ahmadjalil.com/catalogs/pokemon-set-symbols";

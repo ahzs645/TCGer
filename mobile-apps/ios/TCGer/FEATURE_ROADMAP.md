@@ -53,7 +53,7 @@ Based on competitive analysis of Collectr, Dex, PriceCharting, and Shiny TCG app
 **Existing backend infrastructure:**
 - `PriceHistory` model: cardId, price, currency, source, recordedAt
 - `PriceAlert` model: cardId, userId, targetPrice, direction (above/below), lastTriggered
-- Pricing service at `backend/src/modules/pricing/pricing.service.ts` with multi-source provider pattern
+- Pricing service at `apps/server/src/modules/pricing/pricing.service.ts` with multi-source provider pattern
 - Price movers endpoint at `GET /prices/analytics/movers?tcg=...&period=7`
 
 ### Collection Value Over Time

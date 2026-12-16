@@ -60,7 +60,7 @@ shortlist + OCR the exact print number,"** not "find a better model."
 
 | Target | Today | Server still required? |
 |---|---|---|
-| **Browser** | YOLO (TF.js, bundled in `frontend/public/models/yolo-card-detector/`) + artwork-grid 5% / HSV 95% match, all computed locally; IndexedDB caching | **Yes** — still fetches the 51 MB DB from `GET /cards/scan/artwork-fingerprints` on first load, then caches |
+| **Browser** | YOLO (TF.js, bundled in `apps/web/public/models/yolo-card-detector/`) + artwork-grid 5% / HSV 95% match, all computed locally; IndexedDB caching | **Yes** — still fetches the 51 MB DB from `GET /cards/scan/artwork-fingerprints` on first load, then caches |
 | **iOS** | `ArtworkFingerprintScannerStrategy` fully on-device (Pokémon, 51 MB `artwork-fingerprints-uint8.json` bundled, Accelerate vDSP cosine, 85% art / 15% HSV). Vision OCR name-search + MTG pHash also on-device | The **embedding** strategy is **scaffolding only** |
 
 **iOS embedding path is 0% functional today:** `BoardCardEmbeddingScannerStrategy` is registered, but

@@ -65,8 +65,8 @@ The repository's fictional fixture has regression coverage. These commands run e
 
 ```sh
 node --test tools/game-packages/future-game-browser.test.mjs
-pnpm --filter @tcg/frontend test
-pnpm --filter @tcg/backend test -- --runInBand src/modules/decks src/modules/collections/future-game-storage.test.ts src/modules/collections/import.service.test.ts
+pnpm --filter @tcg/web test
+pnpm --filter @tcg/server test -- --runInBand src/modules/decks src/modules/collections/future-game-storage.test.ts src/modules/collections/import.service.test.ts
 pnpm --filter @tcg/convex-backend run test:once convex/decks.test.ts convex/collectionImport.test.ts
 mobile-apps/android/gradlew -p mobile-apps/android :app:testDebugUnitTest --tests '*FutureGameTest'
 ```

@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { resolve, join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
-const sharp = createRequire(resolve("frontend/package.json"))("sharp");
+const sharp = createRequire(resolve("apps/web/package.json"))("sharp");
 const controls = JSON.parse(
   await readFile(new URL("catalog-controls.json", import.meta.url), "utf8"),
 );

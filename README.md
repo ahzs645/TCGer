@@ -15,8 +15,8 @@ The public browser demo uses sample/browser-local data. iOS phone-only data stay
 - Installable offline card catalogs for the PWA and the iOS local mode - full per-game search and set browsing without a server (see `docs/offline-catalogs.md`).
 
 ## Repo layout
-- `backend/` - Express + Prisma API service.
-- `frontend/` - Next.js 16.4 web app (app router).
+- `apps/server/` - Express + Prisma API service.
+- `apps/web/` - Next.js 16.4 web app (app router).
 - `services/` - Optional cache services (scryfall-bulk, ygo-cache, tcgdex-cache, pokemon-cache).
 - `docker/` - Compose files, nginx gateway, cache backup scripts.
 - `mobile-apps/` - iOS SwiftUI and Android Jetpack Compose clients plus the Expo React Native preview.
@@ -37,7 +37,7 @@ cd TCGer
 corepack enable
 pnpm install --frozen-lockfile
 cp .env.docker.example .env.docker
-cp frontend/.env.local.example frontend/.env.local
+cp apps/web/.env.local.example apps/web/.env.local
 # Set different random BETTER_AUTH_SECRET and TCGER_BRIDGE_SECRET values (32+ characters).
 pnpm run docker:dev
 ```
@@ -123,7 +123,7 @@ In a second terminal, start Express in Convex mode. Use the same bridge secret
 you put in `convex-backend/.env.local`. `CONVEX_HTTP_ORIGIN` is the local
 `CONVEX_SITE_URL` written there by the CLI (normally port `3211`):
 ```bash
-cd backend
+cd apps/server
 BACKEND_MODE=convex \
 CONVEX_HTTP_ORIGIN=http://127.0.0.1:3211 \
 TCGER_BRIDGE_SECRET='<your-second-random-secret>' \
@@ -133,7 +133,7 @@ PORT=3004 pnpm run dev
 
 In a third terminal, point the Next.js frontend at Express:
 ```bash
-cd frontend
+cd apps/web
 NEXT_PUBLIC_SITE_URL=http://localhost:3003 \
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3004 \
 BACKEND_API_ORIGIN=http://localhost:3004 \
@@ -157,7 +157,7 @@ Docker-backed local development shortcuts from the repo root:
 - `pnpm run docker:down` - stop the Docker development stack.
 
 ## Environment variables
-Express backend (see `backend/src/config/env.ts`):
+Express backend (see `apps/server/src/config/env.ts`):
 - `BACKEND_MODE` selects `convex` or `hybrid`. Docker Compose defaults to `convex`; a directly launched backend currently defaults to `hybrid`, so set it explicitly for Convex-only local development. `DATABASE_URL` is required outside test only in `hybrid` mode.
 - `CONVEX_HTTP_ORIGIN` is required outside test and points Express at the Convex HTTP/site origin (`http://convex-backend:3211` in Compose, normally `http://127.0.0.1:3211` locally).
 - `TCGER_BRIDGE_SECRET` authenticates internal Express-to-Convex bridge traffic. It must be at least 32 characters when set and is required in production.
@@ -188,7 +188,7 @@ Convex backend:
 - `BETTER_AUTH_SECRET` signs Better Auth sessions. Non-local Convex deployments require it; use a random value of at least 32 characters.
 - `TCGER_BRIDGE_SECRET` must exactly match the Express value.
 
-Development fallbacks are defined in `backend/src/config/env.ts` and `convex-backend/convex/betterAuth/auth.ts`. The development Compose defaults are in `docker/docker-compose.yml`; production Compose requires both secrets and supplies its Convex origin in `docker/docker-compose.prod.yml`. Replace development defaults for any shared or deployed environment.
+Development fallbacks are defined in `apps/server/src/config/env.ts` and `convex-backend/convex/betterAuth/auth.ts`. The development Compose defaults are in `docker/docker-compose.yml`; production Compose requires both secrets and supplies its Convex origin in `docker/docker-compose.prod.yml`. Replace development defaults for any shared or deployed environment.
 
 Frontend:
 - `NEXT_PUBLIC_API_BASE_URL` (public API base; typically `http://localhost:3003/api` with nginx).
@@ -209,7 +209,7 @@ OpenAPI + Swagger:
 - Raw spec endpoint: `GET /openapi.yaml` (gateway: `GET /api/openapi.yaml`)
 - Swagger UI: `GET /docs` (gateway: `GET /api/docs`)
 
-Key routes (see `backend/src/api/routes`):
+Key routes (see `apps/server/src/api/routes`):
 - `GET /health` - Liveness and readiness probes.
 - `/auth/*` proxies Better Auth; common entry points are `POST /auth/sign-up/email` and `POST /auth/sign-in/username`.
 - `GET /setup/setup-required`, `POST /setup/setup`

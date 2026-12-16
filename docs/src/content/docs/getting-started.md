@@ -13,7 +13,7 @@ From the repository root:
 
 ```bash
 cp .env.docker.example .env.docker
-cp frontend/.env.local.example frontend/.env.local
+cp apps/web/.env.local.example apps/web/.env.local
 pnpm run docker:dev:legacy:bulk
 ```
 

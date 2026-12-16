@@ -65,7 +65,7 @@ The required receipt includes the selected and removed copy IDs. Legacy hybrid
 advertises the stronger operations as unsupported and rejects them before any
 partial write; proxy success fixtures describe the full Convex provider path.
 
-`backend/src/integration/legacy-provider.acceptance.ts` separately tests a fresh
+`apps/server/src/integration/legacy-provider.acceptance.ts` separately tests a fresh
 real PostgreSQL database after versioned migrations, with real identity
 provisioning and collection persistence. It refuses non-disposable/nonempty user
 databases. Keep this acceptance coverage distinct from Express's mocked route

@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "mobile-apps/react-native/**"
+      - "apps/mobile/**"
       - "mobile-apps/android/**"
       - "!mobile-apps/android/**/*.md"
       - "mobile-apps/ios/**"
       - "!mobile-apps/ios/**/*.md"
-      - "frontend/**"
-      - "backend/**"
+      - "apps/web/**"
+      - "apps/server/**"
       - "convex-backend/**"
       - "packages/**"
       - "tools/game-packages/**"
@@ -21,7 +21,7 @@ on:
       - "tools/api-contracts/**"
       - "services/card-geometry/**"
       - "tools/release/**"
-      - "backend/jest.config.cjs"
+      - "apps/server/jest.config.cjs"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "package.json"
@@ -29,13 +29,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "mobile-apps/react-native/**"
+      - "apps/mobile/**"
       - "mobile-apps/android/**"
       - "!mobile-apps/android/**/*.md"
       - "mobile-apps/ios/**"
       - "!mobile-apps/ios/**/*.md"
-      - "frontend/**"
-      - "backend/**"
+      - "apps/web/**"
+      - "apps/server/**"
       - "convex-backend/**"
       - "packages/**"
       - "tools/game-packages/**"
@@ -46,7 +46,7 @@ on:
       - "tools/api-contracts/**"
       - "services/card-geometry/**"
       - "tools/release/**"
-      - "backend/jest.config.cjs"
+      - "apps/server/jest.config.cjs"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "package.json"
@@ -74,7 +74,7 @@ jobs:
           node-version: 22
       - run: pnpm run parity:check
       - run: pnpm run release:test
-      - run: node --test frontend/src/lib/app-links.test.mjs frontend/src/lib/app-associations.test.mjs
+      - run: node --test apps/web/src/lib/app-links.test.mjs apps/web/src/lib/app-associations.test.mjs
       - name: Summarize affected features
         env:
           PARITY_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
@@ -130,11 +130,11 @@ jobs:
       - name: Build shared API types
         run: pnpm --filter @tcg/api-types run build
       - name: Generate Prisma client for route imports
-        run: pnpm --filter @tcg/backend exec prisma generate
+        run: pnpm --filter @tcg/server exec prisma generate
       - name: Verify capture geometry transport and local-only behavior
         run: |
-          pnpm --filter @tcg/backend exec jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
-          pnpm --filter @tcg/frontend run test:geometry
+          pnpm --filter @tcg/server exec jest --runInBand --runTestsByPath src/modules/card-scan/card-geometry.service.test.ts src/api/routes/card-geometry.router.test.ts src/api/middleware/card-scan-admission.test.ts
+          pnpm --filter @tcg/web run test:geometry
       - name: Check shared clients and React Native contract fixtures
         run: pnpm run clients:check
       - name: Verify web consumers and Express routes
@@ -252,7 +252,7 @@ jobs:
       - name: Build shared API types
         run: pnpm --filter @tcg/api-types run build
       - name: Install Playwright browsers
-        run: pnpm --filter @tcg/frontend exec playwright install --with-deps chromium
+        run: pnpm --filter @tcg/web exec playwright install --with-deps chromium
       - name: Run authoritative web parity suite
         run: pnpm run parity:web
       - name: Upload web results
@@ -267,7 +267,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: web-playwright-artifacts
-          path: frontend/test-results
+          path: apps/web/test-results
           if-no-files-found: ignore
 
   report:

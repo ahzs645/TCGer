@@ -7,11 +7,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/client-runtime/package.json ./packages/client-runtime/
 COPY packages/client-ui/package.json ./packages/client-ui/
-COPY mobile-apps/react-native/package.json ./mobile-apps/react-native/
+COPY apps/mobile/package.json ./apps/mobile/
 COPY packages/api-types/package.json ./packages/api-types/
 COPY packages/pack-core/package.json ./packages/pack-core/
-COPY frontend/package.json ./frontend/
-COPY backend/package.json ./backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/server/package.json ./apps/server/
 COPY convex-backend/package.json ./convex-backend/
 COPY cloudflare/pricing/package.json ./cloudflare/pricing/
 COPY marketing-site/package.json ./marketing-site/
@@ -23,18 +23,18 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
     export GLOBAL_AGENT_HTTP_PROXY="$HTTP_PROXY" GLOBAL_AGENT_HTTPS_PROXY="$HTTPS_PROXY"; \
     npm install --global pnpm@12.29.0 --no-audit --no-fund \
-    && ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/frontend...'
+    && ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/web...'
 
 # --- Development target ---
 FROM base AS dev
 # Keep source copies in the stages that need them. The production build uses
 # one install/build layer and a cache of downloaded packages.
 COPY packages ./packages
-COPY frontend ./frontend
+COPY apps/web ./apps/web
 COPY tsconfig.base.json ./
 # The development command checks the shared source contract before starting.
 COPY .github ./.github
-COPY backend ./backend
+COPY apps/server ./apps/server
 COPY convex-backend ./convex-backend
 COPY docs ./docs
 COPY marketing-site ./marketing-site
@@ -42,7 +42,7 @@ COPY mobile-apps ./mobile-apps
 COPY mobile-parity ./mobile-parity
 COPY tools ./tools
 RUN pnpm --filter @tcg/api-types run build
-WORKDIR /app/frontend
+WORKDIR /app/apps/web
 CMD ["pnpm", "run", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
 
 # --- Build target ---
@@ -71,15 +71,15 @@ RUN --mount=type=secret,id=proxy_ca --mount=type=cache,target=/pnpm/store \
     export GLOBAL_AGENT_HTTP_PROXY="$HTTP_PROXY" GLOBAL_AGENT_HTTPS_PROXY="$HTTPS_PROXY"; \
     npm install --global pnpm@12.29.0 --no-audit --no-fund \
     && pnpm config set store-dir /pnpm/store \
-    && ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/frontend...' \
+    && ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/web...' \
     && pnpm --filter @tcg/api-types run build \
-    && cd frontend \
+    && cd apps/web \
     && pnpm exec next build \
-    && cp -r public .next/standalone/frontend/public \
-    && cp -r .next/static .next/standalone/frontend/.next/static \
+    && cp -r public .next/standalone/apps/web/public \
+    && cp -r .next/static .next/standalone/apps/web/.next/static \
     && mv .next/standalone /app/standalone \
     && cd /app \
-    && rm -rf node_modules frontend/node_modules frontend/.next packages/*/node_modules
+    && rm -rf node_modules apps/web/node_modules apps/web/.next packages/*/node_modules
 
 # --- Production target ---
 FROM node:24-bookworm-slim AS production
@@ -92,4 +92,4 @@ ENV PORT=3000
 COPY --from=build --chown=node:node /app/standalone ./
 USER node
 EXPOSE 3000
-CMD ["node", "frontend/server.js"]
+CMD ["node", "apps/web/server.js"]

@@ -44,7 +44,7 @@ Do NOT move these files to Git LFS: Xcode Cloud does not resolve LFS
 pointers, which would silently reintroduce the missing-asset failure.
 
 Caveat — offline catalogs: the catalog packs (`data/catalog`,
-`frontend/public/catalog`, iOS `Resources/Catalogs`) remain gitignored, so
+`apps/web/public/catalog`, iOS `Resources/Catalogs`) remain gitignored, so
 Xcode Cloud builds ship without them and the app uses its remote/on-device
 fallbacks — degraded, not broken. Consequence: do NOT set
 `REQUIRE_IOS_ASSETS=YES` in the Xcode Cloud workflow yet — the guard checks
@@ -118,7 +118,7 @@ Move assets in this order:
 
 Implementation notes for when this starts:
 
-- Mirror `frontend/src/components/scan/use-video-scan-data.ts` semantics:
+- Mirror `apps/web/src/components/scan/use-video-scan-data.ts` semantics:
   fetch manifest, compare version, download to Application Support, verify
   (header/count/SHA-256 like ios-assets.sh does), then atomically swap.
 - `ScannerAssetDiagnostics` should grow a per-asset "bundled / downloaded

@@ -60,8 +60,8 @@ const iosPath = resolve(
   repo,
   'mobile-apps/ios/TCGer/TCGer/Resources/Guides/system-guides.json',
 );
-const webPath = resolve(repo, 'frontend/public/guides/system-guides.json');
-const webModulePath = resolve(repo, 'frontend/src/lib/guides/system-guides.generated.ts');
+const webPath = resolve(repo, 'apps/web/public/guides/system-guides.json');
+const webModulePath = resolve(repo, 'apps/web/src/lib/guides/system-guides.generated.ts');
 const convexPath = resolve(repo, 'convex-backend/system-guides.generated.ts');
 for (const path of [iosPath, webPath, webModulePath, convexPath]) {
   await mkdir(dirname(path), { recursive: true });

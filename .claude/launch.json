@@ -4,7 +4,7 @@
     {
       "name": "frontend-demo",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@tcg/frontend", "run", "dev:host"],
+      "runtimeArgs": ["--filter", "@tcg/web", "run", "dev:host"],
       "port": 3003
     },
     {

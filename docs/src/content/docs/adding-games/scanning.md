@@ -13,7 +13,7 @@ The flag enables discovery of a compatible asset contract. It does not train a r
 
 | Platform | Referenced manifest and assets | Repository guide |
 | --- | --- | --- |
-| Web | `tcger-scanner-bundle-v1` with `gameId`, hashed `index`, and hashed `model` | `frontend/public/scan-index/README.md` |
+| Web | `tcger-scanner-bundle-v1` with `gameId`, hashed `index`, and hashed `model` | `apps/web/public/scan-index/README.md` |
 | iOS | Native `ScannerAssetManifest`, including model package files, vectors, and metadata | `mobile-apps/ios/TCGer/TCGer/CardScanner/README.md` |
 | Android | Native scanner manifest, including model, vectors, and metadata | `mobile-apps/android/app/src/main/java/com/ahmadjalil/tcger/data/scanner/model/README.md` |
 

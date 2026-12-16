@@ -4,7 +4,7 @@ Follow more specific instructions in nested `AGENTS.md` files as well.
 
 ## Cross-platform feature tracking
 
-TCGer has a web app (`frontend`), a SwiftUI iOS app
+TCGer has a web app (`apps/web`), a SwiftUI iOS app
 (`mobile-apps/ios/TCGer/TCGer`), and a Compose Android app
 (`mobile-apps/android/app/src/main/java`). Product capabilities must be tracked
 across all three, including capabilities that currently exist on only one.
@@ -39,8 +39,8 @@ and compares approaches used by other projects.
    an umbrella screen is insufficient coverage.
 3. Add or update exactly one source declaration per feature/platform pair.
    Put it in the registered production TypeScript, Swift, or Kotlin file,
-   including a planned or unavailable platform. The scanner reads `frontend/app`,
-   `frontend/src`, and the native application roots above; generated code,
+   including a planned or unavailable platform. The scanner reads `apps/web/app`,
+   `apps/web/src`, and the native application roots above; generated code,
    bundled resources, and test fixtures are excluded. Update registration and
    source paths when moving an implementation.
 4. Update behavior coverage and its product references. Parity-required features
@@ -194,7 +194,7 @@ Android currently ships as a directly installed APK; Play Store publishing is no
 required. `pnpm run release:apk` reuses the persistent local key outside Git and
 copies the signed artifact into ignored release results. Preserve that key for
 future updates. Never commit signing secrets or silently rotate an existing key.
-`frontend/src/lib/release-identities.json` contains only public association IDs;
+`apps/web/src/lib/release-identities.json` contains only public association IDs;
 verify them against the actual signed artifact before deployment.
 
 Follow [release readiness](docs/release-readiness.md). `release:check` requires

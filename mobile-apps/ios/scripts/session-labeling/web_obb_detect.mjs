@@ -1,7 +1,7 @@
 // Run the web scanner's YOLO11n-OBB card detector (TF.js weights in
-// frontend/public/models/yolo-card-detector) on one image, printing top
+// apps/web/public/models/yolo-card-detector) on one image, printing top
 // oriented-box detections as normalized quads. Node-side twin of
-// frontend/src/lib/scan/yolo-detector.ts: bottom-right 114 letterbox to
+// apps/web/src/lib/scan/yolo-detector.ts: bottom-right 114 letterbox to
 // square, 640 bilinear, /255; output [1,6,8400] channel-major
 // (cx,cy,w,h,conf,angle) in 640-space, /scale back to source pixels.
 //
@@ -15,12 +15,12 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../../.."); // mobile-apps/ios/scripts/session-labeling -> repo root
-const feRequire = createRequire(resolve(ROOT, "frontend/package.json"));
-const beRequire = createRequire(resolve(ROOT, "backend/package.json"));
+const feRequire = createRequire(resolve(ROOT, "apps/web/package.json"));
+const beRequire = createRequire(resolve(ROOT, "apps/server/package.json"));
 const tf = feRequire("@tensorflow/tfjs");
 const sharp = beRequire("sharp");
 
-const MODEL_DIR = resolve(ROOT, "frontend/public/models/yolo-card-detector");
+const MODEL_DIR = resolve(ROOT, "apps/web/public/models/yolo-card-detector");
 const FRAME = process.argv[2];
 const CONF = Number(process.argv[3] ?? 0.05);
 const MAX_DETS = Number(process.argv[4] ?? 3);

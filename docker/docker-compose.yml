@@ -197,9 +197,9 @@ services:
       - -ec
       - |
         cd /app
-        ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/backend...'
+        ONNXRUNTIME_NODE_INSTALL=skip pnpm install --frozen-lockfile --filter '@tcg/server...'
         pnpm --filter @tcg/api-types run build
-        cd /app/backend
+        cd /app/apps/server
         pnpm exec prisma generate
         if [ "$${BACKEND_MODE:-convex}" != "convex" ]; then pnpm exec prisma migrate deploy; fi
         exec pnpm run dev
@@ -259,8 +259,8 @@ services:
       APITCG_API_KEY: ${APITCG_API_KEY:-}
     volumes:
       - uploads_data:/app/uploads
-      - ../backend:/app/backend
-      - /app/backend/node_modules
+      - ../apps/server:/app/apps/server
+      - /app/apps/server/node_modules
       - ../packages:/app/packages
       - /app/packages/api-types/node_modules
       - ../data/catalog:/app/data/catalog:ro
@@ -280,7 +280,7 @@ services:
       dockerfile: docker/frontend.Dockerfile
       target: dev
     container_name: tcg-frontend
-    command: sh -c "cd /app && pnpm --filter @tcg/api-types run build && cd /app/frontend && pnpm run dev --hostname 0.0.0.0 --port 3000"
+    command: sh -c "cd /app && pnpm --filter @tcg/api-types run build && cd /app/apps/web && pnpm run dev --hostname 0.0.0.0 --port 3000"
     environment:
       NODE_ENV: development
       NEXT_DIST_DIR: ${NEXT_DIST_DIR:-.next-docker}
@@ -292,8 +292,8 @@ services:
       CONVEX_URL_INTERNAL: ${CONVEX_URL_INTERNAL:-http://convex-backend:3210}
       CONVEX_SITE_URL_INTERNAL: ${CONVEX_SITE_URL_INTERNAL:-http://convex-backend:3211}
     volumes:
-      - ../frontend:/app/frontend
-      - /app/frontend/node_modules
+      - ../apps/web:/app/apps/web
+      - /app/apps/web/node_modules
       - ../packages:/app/packages
       - /app/packages/api-types/node_modules
       - /app/packages/client-runtime/node_modules

@@ -257,14 +257,14 @@ that does not imply the encoder weights may be quantized the same way.
 ## 11. Build the browser index
 
 ```bash
-cd backend
+cd apps/server
 pnpm exec tsx src/scripts/build-arcface-web-index.ts \
   --bin <export>/CardsIndexVectors-arcface.bin \
   --metadata <export>/CardsIndexMetadata.json \
   --tcg <game> \
   --model-url <game>-card-embeddings-arcface.onnx \
   --version <next-version> \
-  --out ../frontend/public/scan-index/<game>-embeddings-arcface.json
+  --out ../apps/web/public/scan-index/<game>-embeddings-arcface.json
 ```
 
 Update the local scan-index manifest, run frontend type checking/tests, and run

@@ -471,7 +471,7 @@ negative fixtures plus the 38-session device replay remained green.
    card, all `noCandidates` — check its catalog image/index row before
    blaming the encoder.
 3. **Retrain the rejection gate** on ArcFace embeddings
-   (`backend/src/scripts/train-rejection-gate.ts`; needs a crop dataset —
+   (`apps/server/src/scripts/train-rejection-gate.ts`; needs a crop dataset —
    the original gate's source video is gone, so build one from dev-session
    crops). Until then ArcFace runs ungated; the policy tolerates it, but
    the gate's junk-rejection is a real loss on no-card frames.

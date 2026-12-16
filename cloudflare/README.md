@@ -106,7 +106,7 @@ NEXT_PUBLIC_SCAN_INDEX_BASE_URL=https://assets.tcger.ahmadjalil.com/scan-index
 ## Publish the browser scanner bundle
 
 Generate the local model/index artifacts as described in
-`frontend/public/scan-index/README.md`, then validate the content-addressed R2
+`apps/web/public/scan-index/README.md`, then validate the content-addressed R2
 plan:
 
 ```bash

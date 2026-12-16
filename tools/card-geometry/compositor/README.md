@@ -76,7 +76,7 @@ uv run --with-requirements tools/card-geometry/compositor/requirements.txt \
   --game pokemon \
   --train-count 64 \
   --validation-count 7 \
-  --card-back frontend/public/card-backs/pokemon.png \
+  --card-back apps/web/public/card-backs/pokemon.png \
   --output .artifacts/card-geometry/compositor-assets/pokemon-smoke-v1
 ```
 

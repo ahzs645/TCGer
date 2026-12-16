@@ -5,7 +5,7 @@
  * per *card*, with the physical copies nested inside it. Turning normalised rows
  * into that shape is pure, and it was written twice — `toLegacyBinder` in
  * `convex-backend/convex/http.ts` and a divergent hand copy in
- * `frontend/src/lib/api/demo-adapter.ts`. This is the one implementation.
+ * `apps/web/src/lib/api/demo-adapter.ts`. This is the one implementation.
  *
  * The card-level `id` is deliberately the first copy's id, preserving the
  * released contract. It is also the sharpest edge in it: a client holding "the

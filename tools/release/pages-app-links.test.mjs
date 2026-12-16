@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { pagesFallbackHtml, publishPagesAppLinks } from './pages-app-links.mjs';
-import { appAssociations } from '../../frontend/src/lib/app-associations.mjs';
+import { appAssociations } from '../../apps/web/src/lib/app-associations.mjs';
 const template = fs.readFileSync(new URL('../../marketing-site/public/404.html', import.meta.url), 'utf8');
 
 test('generated Pages 404 routes app links into the demo and retains marketing fallback', () => {

@@ -177,8 +177,8 @@ could settle.
 ### Web cross-check: the encoder is not the problem, the score is
 
 Ran the same crops through the node/web path
-(`backend/src/scripts/eval-recognition.ts --no-ocr`, which is a line-for-line
-port of `frontend/src/lib/scan/embedding-matcher.ts` with no quality gate, no
+(`apps/server/src/scripts/eval-recognition.ts --no-ocr`, which is a line-for-line
+port of `apps/web/src/lib/scan/embedding-matcher.ts` with no quality gate, no
 face gate, and no 0.72 threshold, so it reports raw retrieval). The index is
 byte-identical to the iOS one — 21828 x 384, same int8 payload hash, same row
 order as `CardsIndexMetadata.annIndex` — so any difference is encoder or crop,
@@ -217,7 +217,7 @@ never the index.
 Reproduce:
 
 ```bash
-cd backend
+cd apps/server
 pnpm exec tsx src/scripts/eval-recognition.ts --images /path/to/pocket-crops \
   --labels /path/to/labels.json --no-ocr --out /tmp/eval-manifest.json
 ```
@@ -1052,20 +1052,20 @@ Key takeaways:
 
 New artifacts and scripts (all in this repo):
 
-- `backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.v2.json`
+- `apps/server/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.v2.json`
   — rebuilt evidence-based ground truth: 79 windows (76 scored, 3 jumbo),
   each tagged `verified-frame` (human/agent eyeballed the frame) or
   `proposal` (pipeline-confident, sim >= 0.75). v1 kept for history; USE V2.
-- `backend/src/scripts/build-video-crop-dataset.ts` — auto-labeled crop
+- `apps/server/src/scripts/build-video-crop-dataset.ts` — auto-labeled crop
   dataset from a video + ground truth (card-face / negative / uncertain by
   window membership; ~650 crops from the Sinnoh video at 2s sampling).
-- `backend/src/scripts/train-rejection-gate.ts` — trains the card-face gate:
+- `apps/server/src/scripts/train-rejection-gate.ts` — trains the card-face gate:
   class-balanced logistic regression on the L2-normalized DINOv2 embedding,
   time-based train/val split, threshold table + recommendation.
-- `backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json` — trained
+- `apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json` — trained
   gate artifact (384-d weights + bias + recommendedThreshold 0.45). Runtime
   cost: one dot product. Portable to web and iOS as-is.
-- `backend/src/scripts/propose-video-ground-truth.ts` — dense full-res gated
+- `apps/server/src/scripts/propose-video-ground-truth.ts` — dense full-res gated
   pipeline pass that groups confident identifications into draft ground-truth
   windows with per-window evidence frames (labeling tool, uses tfjs-node).
 - `live-video-stream-scan.ts` new flags: `--gate <artifact>`,
@@ -1078,17 +1078,17 @@ Reproduce the best run:
 ```bash
 cd /Users/ahmadjalil/github/TCGer
 # serve the YOLO model (any static server on 3003 works)
-(cd frontend/public && python3 -m http.server 3003 &)
+(cd apps/web/public && python3 -m http.server 3003 &)
 
-pnpm --filter @tcg/backend run scan:video-live-stream \
+pnpm --filter @tcg/server run scan:video-live-stream \
   --video "/Users/ahmadjalil/Downloads/YTDown_YouTube_Sinnoh-Pokemon-TCG-First-Partner-Pack-Op_Media_wH1JUdnkKHA_001_1080p60.mp4" \
   --sample-seconds 10 \
-  --gate backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
+  --gate apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json \
   --full-res-crops \
   --out-dir /tmp/tcger-live-fullres
 
-pnpm --filter @tcg/backend run eval:video-stream \
-  --ground-truth /Users/ahmadjalil/github/TCGer/backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.v2.json \
+pnpm --filter @tcg/server run eval:video-stream \
+  --ground-truth /Users/ahmadjalil/github/TCGer/apps/server/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.v2.json \
   --results /tmp/tcger-live-fullres/live-stream-results.json \
   --exclude-tags jumbo --tolerance-seconds 5 \
   --out /tmp/tcger-live-fullres/eval-report.json
@@ -1096,7 +1096,7 @@ pnpm --filter @tcg/backend run eval:video-stream \
 
 Gotchas found this session:
 
-- npm scripts run with `backend/` as cwd; relative `--ground-truth` paths in
+- npm scripts run with `apps/server/` as cwd; relative `--ground-truth` paths in
   the older examples below resolve wrong. Pass absolute paths.
 - `@tensorflow/tfjs-node` breaks on Node >= 23 (`util.isNullOrUndefined`
   removed); offline tools shim it (see build-video-crop-dataset.ts). Never
@@ -1125,7 +1125,7 @@ Highest-leverage next steps — ALL SHIPPED later the same day (session 2):
    - NOTE: the web runtime copy remains gitignored. The iOS
      `Resources/ScanIndex/CardFaceGate.json` copy is now tracked and bundled so
      clean clones retain rejection gating. The canonical fixture remains
-     `backend/fixtures/models/card-face-rejection-gate-dinov2.v1.json`; the iOS
+     `apps/server/fixtures/models/card-face-rejection-gate-dinov2.v1.json`; the iOS
      asset pipeline verifies that the bundled JSON matches it.
 3. DONE — dense-sampling benchmark. `live-video-stream-scan.ts` gained
    `--native-backend` (tfjs-node, accuracy runs only). 3s sampling + full-res
@@ -1184,7 +1184,7 @@ Perspective rectification (2026-07-02, "what people do online" applied):
   `docs/manabox-inspired-geometry-experiment.md` for the decision, test matrix,
   metrics, and promotion gates.
 
-- `backend/src/scripts/card-rectify.ts` — pure-TS quad refinement + homography
+- `apps/server/src/scripts/card-rectify.ts` — pure-TS quad refinement + homography
   warp: Sobel edge scan per side -> RANSAC line fit (median rejection is NOT
   enough; fingers create contiguous outlier blocks) with 30-degree orientation
   constraint -> per-side detector-box fallback (max 1 side) -> DLT homography
@@ -1218,7 +1218,7 @@ Technique survey round 2 (2026-07-02, user-driven):
   (Yamask) or mixed-card windows. PORTED TO BROWSER: `EmbeddingTrackAverager`
   in use-video-scan-processor.ts (spatial-bucket tracks like the OCR voters,
   sliding window 5, mean-normalized query once >=2 frames) + the rescue
-  cascade via `frontend/src/lib/scan/card-rectify.ts` (copy of the backend
+  cascade via `apps/web/src/lib/scan/card-rectify.ts` (copy of the backend
   module — keep in sync). Production build passes. The offline harness
   remains per-frame (no tracker), so browser recall should now EXCEED the
   benchmark numbers.
@@ -1230,7 +1230,7 @@ Technique survey round 2 (2026-07-02, user-driven):
 
 Title-band OCR fallback (2026-07-02) — **100% window coverage reached**:
 
-- `backend/src/scripts/title-ocr.ts` + `--title-ocr` on the harness: when the
+- `apps/server/src/scripts/title-ocr.ts` + `--title-ocr` on the harness: when the
   cascade still fails on a gate-approved card face, OCR the title band
   (top 2-12% of the rectified/plain crop, 3x upscale), match the longest
   index card name contained verbatim in the collapsed text, then let the
@@ -1364,17 +1364,17 @@ The intended scanner pipeline is:
 
 Relevant web files:
 
-- `/Users/ahmadjalil/github/TCGer/frontend/src/lib/scan/yolo-detector.ts`
-- `/Users/ahmadjalil/github/TCGer/frontend/src/lib/scan/embedding-matcher.ts`
-- `/Users/ahmadjalil/github/TCGer/frontend/src/components/scan/use-video-scan-processor.ts`
-- `/Users/ahmadjalil/github/TCGer/frontend/src/components/scan/video-scan-tracks.ts`
-- `/Users/ahmadjalil/github/TCGer/frontend/src/components/scan/video-scan-lab.tsx`
+- `/Users/ahmadjalil/github/TCGer/apps/web/src/lib/scan/yolo-detector.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/web/src/lib/scan/embedding-matcher.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/web/src/components/scan/use-video-scan-processor.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/web/src/components/scan/video-scan-tracks.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/web/src/components/scan/video-scan-lab.tsx`
 
 Relevant backend/eval files:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/live-video-stream-scan.ts`
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/eval-video-stream.ts`
-- `/Users/ahmadjalil/github/TCGer/backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/live-video-stream-scan.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/eval-video-stream.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json`
 
 Relevant iOS files:
 
@@ -1409,13 +1409,13 @@ scanner/catalog bundle from shipping.
 
 Web YOLO model:
 
-- `/Users/ahmadjalil/github/TCGer/frontend/public/models/yolo-card-detector/model.json`
+- `/Users/ahmadjalil/github/TCGer/apps/web/public/models/yolo-card-detector/model.json`
 - shard files in the same directory
 
 Web Pokemon embedding index:
 
-- `/Users/ahmadjalil/github/TCGer/frontend/public/scan-index/pokemon-embeddings.json`
-- manifest: `/Users/ahmadjalil/github/TCGer/frontend/public/scan-index/manifest.json`
+- `/Users/ahmadjalil/github/TCGer/apps/web/public/scan-index/pokemon-embeddings.json`
+- manifest: `/Users/ahmadjalil/github/TCGer/apps/web/public/scan-index/manifest.json`
 
 iOS model/index resources:
 
@@ -1423,10 +1423,10 @@ iOS model/index resources:
 
 Backend embedding/export scripts:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/build-embedding-index.ts`
-- `/Users/ahmadjalil/github/TCGer/backend/scripts/export-external-embedding-assets.py`
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/benchmark-embeddings.ts`
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/build-ios-index.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/build-embedding-index.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/scripts/export-external-embedding-assets.py`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/benchmark-embeddings.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/build-ios-index.ts`
 
 ## Recognition Policy
 
@@ -1511,7 +1511,7 @@ Primary test video:
 Ground truth:
 
 ```text
-/Users/ahmadjalil/github/TCGer/backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json
+/Users/ahmadjalil/github/TCGer/apps/server/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json
 ```
 
 This video includes non-card objects and transition states. That is useful. The
@@ -1526,7 +1526,7 @@ Example full live-stream scan:
 ```bash
 cd /Users/ahmadjalil/github/TCGer
 
-pnpm --filter @tcg/backend run scan:video-live-stream \
+pnpm --filter @tcg/server run scan:video-live-stream \
   --video "/Users/ahmadjalil/Downloads/YTDown_YouTube_Sinnoh-Pokemon-TCG-First-Partner-Pack-Op_Media_wH1JUdnkKHA_001_1080p60.mp4" \
   --sample-seconds 10 \
   --out-dir /tmp/tcger-live-video-full-10s
@@ -1535,8 +1535,8 @@ pnpm --filter @tcg/backend run scan:video-live-stream \
 Then evaluate:
 
 ```bash
-pnpm --filter @tcg/backend run eval:video-stream \
-  --ground-truth backend/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json \
+pnpm --filter @tcg/server run eval:video-stream \
+  --ground-truth apps/server/fixtures/video-ground-truth/sinnoh-first-partner-pack.ground-truth.json \
   --results /tmp/tcger-live-video-full-10s/live-stream-results.json \
   --exclude-tags jumbo \
   --out /tmp/tcger-live-video-full-10s/eval-report.json
@@ -1545,7 +1545,7 @@ pnpm --filter @tcg/backend run eval:video-stream \
 Useful evaluator options:
 
 ```bash
-pnpm --filter @tcg/backend run eval:video-stream --help
+pnpm --filter @tcg/server run eval:video-stream --help
 ```
 
 Use `--include-proposals` only when intentionally scoring every proposal. The

@@ -8,7 +8,7 @@ import {
   warpQuadToCard,
   type Point,
   type RgbaImage,
-} from "../../frontend/src/lib/scan/card-rectify";
+} from "../../apps/web/src/lib/scan/card-rectify";
 
 interface CropCase {
   caseId: string;

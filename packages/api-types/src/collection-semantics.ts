@@ -2,7 +2,7 @@
  * Shared collection-mutation semantics, as data.
  *
  * The rules for adding, editing, moving and removing collection copies are
- * implemented twice — once in `frontend/src/stores/demo-store.ts` (+
+ * implemented twice — once in `apps/web/src/stores/demo-store.ts` (+
  * `demo-adapter.ts`) for demo mode, and once in
  * `convex-backend/convex/bridge.ts` (+ the `toLegacyBinder` projection in
  * `convex/http.ts`) for everyone else. They have drifted repeatedly, always in
@@ -16,7 +16,7 @@
  * contract, so the rules are pinned here as request/response fixtures instead:
  * data only, no logic, driven by a harness on each side.
  *
- *   - demo:   `frontend/src/lib/api/__tests__/collection-semantics.test.ts`
+ *   - demo:   `apps/web/src/lib/api/__tests__/collection-semantics.test.ts`
  *   - server: `convex-backend/convex/collectionSemantics.test.ts`
  *
  * A case added here fails on whichever side has not implemented it. That is the

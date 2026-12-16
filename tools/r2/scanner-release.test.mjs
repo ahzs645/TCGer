@@ -4,7 +4,7 @@ import { mkdir, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { unpackGallery } from "../../frontend/src/lib/scan/packed-gallery.mjs";
+import { unpackGallery } from "../../apps/web/src/lib/scan/packed-gallery.mjs";
 import { buildPublicationPlan } from "./publish-scan-index.mjs";
 import { buildPlan as buildIos } from "./publish-ios-scan-pack.mjs";
 import { buildPlan as buildAndroid } from "./publish-android-scan-pack.mjs";

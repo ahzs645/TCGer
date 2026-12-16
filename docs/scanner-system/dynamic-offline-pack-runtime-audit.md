@@ -43,7 +43,7 @@ an installed package without loading remote code.
 
 ### Web host and downloader
 
-- `frontend/src/lib/packs/offline-packs.ts` recognizes only `base1` and `me5`.
+- `apps/web/src/lib/packs/offline-packs.ts` recognizes only `base1` and `me5`.
 - Cache names use only `setID`; two games with the same set identifier collide.
 - The offline asset list always includes the Pokemon card back and a fixed
   `/pack/manifest.json` and mesh.

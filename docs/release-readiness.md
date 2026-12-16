@@ -20,7 +20,7 @@ must use the same signing key. `TCGER_APK_SIGNING_DIRECTORY` selects another
 private location. Existing keys are never overwritten or silently replaced.
 
 Only the public certificate fingerprint is saved in
-`frontend/src/lib/release-identities.json`. The APK is copied to
+`apps/web/src/lib/release-identities.json`. The APK is copied to
 `mobile-parity/results/release/android/TCGer.apk`, an ignored local artifact.
 Install it with `adb install -r <apk>` or transfer it to the device and approve
 installation from that source. A previous Debug installation uses a different

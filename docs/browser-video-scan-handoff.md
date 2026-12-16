@@ -33,36 +33,36 @@ pipeline lives.
 
 Relevant page and UI files:
 
-- `frontend/app/scan/page.tsx`
-- `frontend/src/components/scan/video-scan-lab.tsx`
+- `apps/web/app/scan/page.tsx`
+- `apps/web/src/components/scan/video-scan-lab.tsx`
 
 ## Architecture Summary
 
 The browser-side matcher was split out of the old monolithic
-`browser-video-matcher.ts` into smaller modules under `frontend/src/lib/scan/`.
+`browser-video-matcher.ts` into smaller modules under `apps/web/src/lib/scan/`.
 
 Current module layout:
 
-- `frontend/src/lib/scan/browser-video-matcher.ts`
+- `apps/web/src/lib/scan/browser-video-matcher.ts`
   Thin export layer for compatibility.
-- `frontend/src/lib/scan/scan-frame.ts`
+- `apps/web/src/lib/scan/scan-frame.ts`
   Main `scanVideoFrameCanvasInBrowser()` flow. Supports `detectionOnly` mode.
-- `frontend/src/lib/scan/proposal-windows.ts`
+- `apps/web/src/lib/scan/proposal-windows.ts`
   Portrait proposal generation, padded crop extraction, quad offset helpers.
-- `frontend/src/lib/scan/quad-refinement.ts`
+- `apps/web/src/lib/scan/quad-refinement.ts`
   Gradient sampling, border fitting, quad inference, clipped-card detection.
-- `frontend/src/lib/scan/quad-warp.ts`
+- `apps/web/src/lib/scan/quad-warp.ts`
   Perspective warp helpers.
-- `frontend/src/lib/scan/artwork-fingerprint.ts`
+- `apps/web/src/lib/scan/artwork-fingerprint.ts`
   Histogram-equalised 8x8 color grid fingerprints, cosine similarity matching.
   Ported from backend `artwork-matcher.ts`.
-- `frontend/src/lib/scan/rgb-hash.ts`
+- `apps/web/src/lib/scan/rgb-hash.ts`
   Browser RGB perceptual hash generation and Hamming distance.
-- `frontend/src/lib/scan/feature-hashes.ts`
+- `apps/web/src/lib/scan/feature-hashes.ts`
   Title/footer feature region hashing.
-- `frontend/src/lib/scan/rank-matches.ts`
+- `apps/web/src/lib/scan/rank-matches.ts`
   Candidate shortlist, feature-weighted score, public match confidence.
-- `frontend/src/lib/scan/scan-types.ts`
+- `apps/web/src/lib/scan/scan-types.ts`
   Shared types.
 
 ## How It Works Today
@@ -119,7 +119,7 @@ The video lab now:
 
 Relevant file:
 
-- `frontend/src/components/scan/video-scan-lab.tsx`
+- `apps/web/src/components/scan/video-scan-lab.tsx`
 
 ## Server Setup
 
@@ -161,14 +161,14 @@ the shared live backend stack without going through the normal sign-in flow.
 From repo root:
 
 ```bash
-pnpm --filter @tcg/frontend run dev:host
+pnpm --filter @tcg/web run dev:host
 ```
 
 That starts Next.js on port `3003`.
 
 ## Local Frontend Environment
 
-The current local setup uses `frontend/.env.local` with the local frontend
+The current local setup uses `apps/web/.env.local` with the local frontend
 proxying REST traffic back to the live backend.
 
 Important local env values:
@@ -196,7 +196,7 @@ SINGLE_USER_USERNAME=tcger-local
 
 The local Next app uses a rewrite-based proxy defined in:
 
-- `frontend/next.config.mjs`
+- `apps/web/next.config.mjs`
 
 Key behavior:
 
@@ -215,7 +215,7 @@ This avoids browser-side CORS problems during local UI development.
 
 ### Local Frontend Against Live Backend
 
-- Start command: `pnpm --filter @tcg/frontend run dev:host`
+- Start command: `pnpm --filter @tcg/web run dev:host`
 - URL: `http://localhost:3003/scan`
 - Uses local Next.js frontend
 - Proxies REST traffic to the live backend

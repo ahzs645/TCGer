@@ -5,9 +5,9 @@ description: High-level structure of TCGer services and applications.
 
 ## Repository layout
 
-- `backend/`: Express API gateway and compatibility service
+- `apps/server/`: Express API gateway and compatibility service
 - `convex-backend/`: Convex data, Better Auth, and native feature implementation
-- `frontend/`: Next.js 15 web app
+- `apps/web/`: Next.js 15 web app
 - `services/`: optional cache services (`scryfall-bulk`, `ygo-cache`, `tcgdex-cache`, `pokemon-cache`)
 - `docker/`: compose files, nginx gateway, backup/restore scripts
 - `mobile-apps/`: iOS app (in progress) and Android placeholder
@@ -23,7 +23,7 @@ description: High-level structure of TCGer services and applications.
 
 ### Backend modes
 
-The recommended Docker stack defaults `BACKEND_MODE` to `convex`. A directly started Express process currently defaults to `hybrid` in `backend/src/config/env.ts`, so local commands should set the mode explicitly.
+The recommended Docker stack defaults `BACKEND_MODE` to `convex`. A directly started Express process currently defaults to `hybrid` in `apps/server/src/config/env.ts`, so local commands should set the mode explicitly.
 
 - `convex`: collections, wishlists, decks, finance, sealed inventory, analytics, trades, and public routes use Convex-native handlers. Prices, notifications, alerts, shops, automations, and shipments are explicit `501 Not Implemented` groups.
 - `hybrid`: legacy routers remain active. Collections and wishlists can independently use Prisma or Convex through `COLLECTIONS_BACKEND` and `WISHLISTS_BACKEND`.
@@ -46,8 +46,8 @@ The frontend `SetSymbol` component renders the image when available and falls ba
 ## Frontend design
 
 - Next.js App Router structure with dashboard, cards, setup flow, collections sandbox, and wishlists.
-- Shared UI components under `frontend/src/components`.
-- API hooks and client helpers under `frontend/src/lib`.
+- Shared UI components under `apps/web/src/components`.
+- API hooks and client helpers under `apps/web/src/lib`.
 - Zustand stores for collections, wishlists, auth, and preferences.
 - Browser data access targets Express (directly in local development or through the `/api` gateway path); Convex and its bridge credentials remain server-side.
 

@@ -33,7 +33,7 @@ tcg-collection-manager/
 │   ├── docker-compose.yml
 │   ├── backend.Dockerfile
 │   └── frontend.Dockerfile
-├── backend/
+├── apps/server/
 │   ├── src/
 │   │   ├── app.ts
 │   │   ├── config/
@@ -59,7 +59,7 @@ tcg-collection-manager/
 │   │   └── migrations/
 │   ├── tests/
 │   └── package.json
-├── frontend/
+├── apps/web/
 │   ├── app/
 │   │   ├── layout.tsx
 │   │   ├── page.tsx

@@ -65,7 +65,7 @@ Artist metadata is included in generated Pokémon catalog packs, so the Clay gui
 also works without a configured server. Regenerate and synchronize packs with:
 
 ```sh
-pnpm exec tsx backend/src/scripts/build-catalog-packs.ts --game pokemon --sync
+pnpm exec tsx apps/server/src/scripts/build-catalog-packs.ts --game pokemon --sync
 ```
 
 ## Cross-game guide fields

@@ -3,7 +3,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
-const sharp = createRequire(resolve("frontend/package.json"))("sharp");
+const sharp = createRequire(resolve("apps/web/package.json"))("sharp");
 
 const directory = process.argv[2];
 if (!directory) throw Error("Pass the catalog recording directory.");

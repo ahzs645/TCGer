@@ -43,8 +43,8 @@ test("web and native share library changes only for the same account", async (t)
     CONVEX_HTTP_ORIGIN: await listen(t, sessions),
   });
   const { registerLibraryChanges } =
-    await import("../backend/src/api/routes/library-changes.ts");
-  const { requireAuth } = await import("../backend/src/api/middleware/auth.ts");
+    await import("../apps/server/src/api/routes/library-changes.ts");
+  const { requireAuth } = await import("../apps/server/src/api/middleware/auth.ts");
   const app = express();
   app.use(express.json());
   registerLibraryChanges(app);

@@ -14,7 +14,7 @@ The backend now includes:
 
 Entry point:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/probe-video-frame.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/probe-video-frame.ts`
 
 This script:
 
@@ -26,11 +26,11 @@ This script:
 
 The video source-variant builder is exposed for debugging from:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/modules/card-scan/video-scan.service.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/modules/card-scan/video-scan.service.ts`
 
 The video CLI now also includes a lightweight track manager in:
 
-- `/Users/ahmadjalil/github/TCGer/backend/src/scripts/scan-video.ts`
+- `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/scan-video.ts`
 
 The current tracking model is intentionally simple:
 
@@ -332,9 +332,9 @@ So the larger-video result is:
 New utilities added:
 
 - detector crop helpers:
-  - `/Users/ahmadjalil/github/TCGer/backend/src/modules/card-scan/detector-crop.ts`
+  - `/Users/ahmadjalil/github/TCGer/apps/server/src/modules/card-scan/detector-crop.ts`
 - repeatable probe:
-  - `/Users/ahmadjalil/github/TCGer/backend/src/scripts/probe-detector-handoff.ts`
+  - `/Users/ahmadjalil/github/TCGer/apps/server/src/scripts/probe-detector-handoff.ts`
 
 The new probe takes the saved detector summary and tries multiple detector-to-crop handoffs per frame:
 

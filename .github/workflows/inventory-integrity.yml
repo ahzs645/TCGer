@@ -41,11 +41,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm --filter @tcg/backend exec prisma generate
+      - run: pnpm --filter @tcg/server exec prisma generate
       - run: pnpm --filter @tcg/api-types run build
       - run: node --test tools/dev/*.test.mjs
-      - run: pnpm --filter @tcg/backend exec prisma migrate deploy
-      - run: pnpm exec tsx backend/src/integration/legacy-provider.acceptance.ts
+      - run: pnpm --filter @tcg/server exec prisma migrate deploy
+      - run: pnpm exec tsx apps/server/src/integration/legacy-provider.acceptance.ts
       - name: Validate supported Compose configurations
         run: |
           docker compose --env-file .env.docker.example -f docker/docker-compose.yml --profile frontend config --quiet

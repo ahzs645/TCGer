@@ -30,7 +30,7 @@ Checks from the repository root:
 
 ```sh
 node --test tools/game-packages/future-game-browser.test.mjs
-pnpm --filter @tcg/frontend test
+pnpm --filter @tcg/web test
 pnpm --filter @tcg/convex-backend run test:once convex/decks.test.ts
 mobile-apps/android/gradlew -p mobile-apps/android :app:testDebugUnitTest --tests '*FutureGameTest'
 ```

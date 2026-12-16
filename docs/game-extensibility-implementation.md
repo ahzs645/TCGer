@@ -63,7 +63,7 @@ another game-specific application branch.
 - Publishing guide: `docs/scanner-system/game-package-manifest.md`.
 - Example: `docs/scanner-system/examples/star-garden/README.md`.
 - Prisma migration:
-  `backend/prisma/migrations/20260905000100_game_deck_rules/migration.sql`.
+  `apps/server/prisma/migrations/20260905000100_game_deck_rules/migration.sql`.
 
 The Prisma client was regenerated locally. The database migration has not been
 applied and the Convex changes have not been deployed. Existing unrelated checkout

@@ -1,9 +1,7 @@
 packages:
-  - backend
+  - apps/*
   - convex-backend
-  - frontend
   - cloudflare/pricing
-  - mobile-apps/react-native
   - marketing-site
   - docs
   - packages/*
@@ -11,6 +9,8 @@ packages:
 # One version per dependency that more than one workspace uses. Reference an
 # entry with "catalog:" in package.json. packages/pack-core is a submodule with
 # its own manifest; the overrides below keep its React on the same version.
+# Expo's tooling reads literal versions, so apps/mobile pins react-native,
+# react-native-svg and its TypeScript line itself.
 catalog:
   "@convex-dev/better-auth": ^0.12.5
   "@huggingface/transformers": ^4.3.1
@@ -28,8 +28,6 @@ catalog:
   prettier: ^3.0.3
   react: 19.3.0
   react-dom: 19.3.0
-  react-native: 0.88.2
-  react-native-svg: 15.16.0
   sharp: ^0.35.5
   tsx: ^4.21.0
   typescript: ^5.9.3

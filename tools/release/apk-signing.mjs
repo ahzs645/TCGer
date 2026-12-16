@@ -37,7 +37,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const settings = prepareApkSigning();
   const fingerprint = apkCertificate(settings);
   // Public identity only. Signing secrets stay outside the repository.
-  const identityFile = path.join(root, 'frontend/src/lib/release-identities.json');
+  const identityFile = path.join(root, 'apps/web/src/lib/release-identities.json');
   const identities = fs.existsSync(identityFile) ? JSON.parse(fs.readFileSync(identityFile, 'utf8')) : {};
   fs.writeFileSync(identityFile, JSON.stringify({ ...identities, TCGER_ANDROID_CERT_SHA256: fingerprint }, null, 2) + '\n');
   console.log(`APK signing identity prepared in ${signingDirectory}. Public SHA-256: ${fingerprint}`);

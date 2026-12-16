@@ -199,7 +199,7 @@ upstream service.
 ## Verification boundaries
 
 The real PostgreSQL acceptance script is
-`backend/src/integration/legacy-provider.acceptance.ts`. It refuses to run unless
+`apps/server/src/integration/legacy-provider.acceptance.ts`. It refuses to run unless
 `TCGER_ACCEPTANCE_DATABASE=disposable` and the user table is empty. It runs real
 Express middleware, routes and Prisma persistence; only the identity-provider
 HTTP response is controlled; optional remote pricing is deliberately unavailable.

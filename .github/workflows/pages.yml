@@ -7,7 +7,7 @@ on:
     paths:
       - "marketing-site/**"
       - "docs/**"
-      - "frontend/**"
+      - "apps/web/**"
       - "packages/**"
       - "tools/release/**"
       - "package.json"
@@ -117,19 +117,19 @@ jobs:
           fi
           # Remove trailing slash for Next.js basePath (must not end with /)
           BASE_PATH="${BASE_PATH%/}"
-          DEMO_EXPORT=true BASE_PATH="$BASE_PATH" pnpm --filter @tcg/frontend run build:demo
+          DEMO_EXPORT=true BASE_PATH="$BASE_PATH" pnpm --filter @tcg/web run build:demo
 
       - name: Copy demo pages into Pages artifact
         run: |
-          cp -R frontend/out/demo marketing-site/dist/demo
-          cp -R frontend/out/_next marketing-site/dist/_next
-          cp -R frontend/out/icons marketing-site/dist/icons
-          cp -R frontend/out/card-backs marketing-site/dist/card-backs
-          cp frontend/out/manifest.webmanifest marketing-site/dist/manifest.webmanifest
-          cp frontend/out/pwa-192.png marketing-site/dist/pwa-192.png
-          cp frontend/out/pwa-192-maskable.png marketing-site/dist/pwa-192-maskable.png
-          cp frontend/out/pwa-512.png marketing-site/dist/pwa-512.png
-          cp frontend/out/pwa-512-maskable.png marketing-site/dist/pwa-512-maskable.png
+          cp -R apps/web/out/demo marketing-site/dist/demo
+          cp -R apps/web/out/_next marketing-site/dist/_next
+          cp -R apps/web/out/icons marketing-site/dist/icons
+          cp -R apps/web/out/card-backs marketing-site/dist/card-backs
+          cp apps/web/out/manifest.webmanifest marketing-site/dist/manifest.webmanifest
+          cp apps/web/out/pwa-192.png marketing-site/dist/pwa-192.png
+          cp apps/web/out/pwa-192-maskable.png marketing-site/dist/pwa-192-maskable.png
+          cp apps/web/out/pwa-512.png marketing-site/dist/pwa-512.png
+          cp apps/web/out/pwa-512-maskable.png marketing-site/dist/pwa-512-maskable.png
 
       - name: Verify demo runtime files
         run: |

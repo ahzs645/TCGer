@@ -1,6 +1,6 @@
 import type { NativeActions, ScanChoice } from "./operations";
 
-// Luminance profiles of the six existing frontend/public/card-backs assets.
+// Luminance profiles of the six existing apps/web/public/card-backs assets.
 // A 12 x 12 grid with the outer ring removed ignores the sleeve and border.
 // Each pair of hex digits is one cell's mean luma, in row-major order.
 // The web test checks these against the original assets, including rotations.

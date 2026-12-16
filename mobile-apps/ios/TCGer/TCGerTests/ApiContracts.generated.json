@@ -4,18 +4,18 @@
   "consumers": {
     "web": {
       "source": [
-        "frontend/src/lib/api/collections.ts",
-        "frontend/src/lib/api/cards.ts",
-        "frontend/src/lib/api-client.ts",
-        "frontend/src/lib/api/backups.ts",
-        "frontend/src/lib/api/sealed.ts",
-        "frontend/src/components/scan/scanner-workbench.tsx",
-        "frontend/src/lib/api/search-completeness.ts",
-        "frontend/src/lib/api/inventory-intake.ts",
-        "frontend/src/lib/api/pricing.ts",
-        "frontend/src/lib/api/session-fetch.ts",
-        "frontend/src/lib/api/card-geometry.ts",
-        "frontend/src/lib/api/transport.ts",
+        "apps/web/src/lib/api/collections.ts",
+        "apps/web/src/lib/api/cards.ts",
+        "apps/web/src/lib/api-client.ts",
+        "apps/web/src/lib/api/backups.ts",
+        "apps/web/src/lib/api/sealed.ts",
+        "apps/web/src/components/scan/scanner-workbench.tsx",
+        "apps/web/src/lib/api/search-completeness.ts",
+        "apps/web/src/lib/api/inventory-intake.ts",
+        "apps/web/src/lib/api/pricing.ts",
+        "apps/web/src/lib/api/session-fetch.ts",
+        "apps/web/src/lib/api/card-geometry.ts",
+        "apps/web/src/lib/api/transport.ts",
         "packages/client-runtime/src/transport.ts",
         "packages/client-runtime/src/api/collections.ts",
         "packages/client-runtime/src/api/cards.ts",
@@ -28,7 +28,7 @@
         "packages/api-types/src/library-changes.ts",
         "packages/client-runtime/src/api/library-changes.ts"
       ],
-      "test": "frontend/src/lib/api/server.api-contract.test.ts"
+      "test": "apps/web/src/lib/api/server.api-contract.test.ts"
     },
     "ios": {
       "source": [
@@ -58,27 +58,27 @@
   "providers": {
     "express": {
       "source": [
-        "backend/src/api/routes/collections.router.ts",
-        "backend/src/api/routes/cards.router.ts",
-        "backend/src/api/middleware/auth.ts",
-        "backend/src/api/routes/backups.router.ts",
-        "backend/src/api/routes/convex-http.proxy.ts",
-        "backend/src/api/routes/sealed.router.ts",
-        "backend/src/modules/cards/cards.service.ts",
-        "backend/src/modules/adapters/magic-adapter.ts",
-        "backend/src/api/routes/collections.convex.router.ts",
-        "backend/src/api/routes/finance.convex.router.ts",
-        "backend/src/api/routes/atomic-operations.guard.ts",
-        "backend/src/api/routes/card-geometry.router.ts",
-        "backend/src/modules/card-scan/card-geometry.service.ts",
+        "apps/server/src/api/routes/collections.router.ts",
+        "apps/server/src/api/routes/cards.router.ts",
+        "apps/server/src/api/middleware/auth.ts",
+        "apps/server/src/api/routes/backups.router.ts",
+        "apps/server/src/api/routes/convex-http.proxy.ts",
+        "apps/server/src/api/routes/sealed.router.ts",
+        "apps/server/src/modules/cards/cards.service.ts",
+        "apps/server/src/modules/adapters/magic-adapter.ts",
+        "apps/server/src/api/routes/collections.convex.router.ts",
+        "apps/server/src/api/routes/finance.convex.router.ts",
+        "apps/server/src/api/routes/atomic-operations.guard.ts",
+        "apps/server/src/api/routes/card-geometry.router.ts",
+        "apps/server/src/modules/card-scan/card-geometry.service.ts",
         "packages/api-types/src/card-geometry.ts",
-        "backend/src/utils/service-runtime.ts",
-        "backend/src/utils/async-handler.ts",
-        "backend/src/api/routes/index.ts",
+        "apps/server/src/utils/service-runtime.ts",
+        "apps/server/src/utils/async-handler.ts",
+        "apps/server/src/api/routes/index.ts",
         "packages/api-types/src/library-changes.ts",
-        "backend/src/api/routes/library-changes.ts"
+        "apps/server/src/api/routes/library-changes.ts"
       ],
-      "test": "backend/src/api/routes/server.api-contract.test.ts",
+      "test": "apps/server/src/api/routes/server.api-contract.test.ts",
       "limitation": "Domain services and auth-session lookup are stubbed; this verifies real routing, validation, middleware and HTTP envelopes, not Prisma persistence or live identity."
     },
     "convex": {
