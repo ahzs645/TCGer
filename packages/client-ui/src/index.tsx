@@ -862,7 +862,7 @@ function Shell({
                   padding: 13,
                   borderRadius: 10,
                   gap: 12,
-                  backgroundColor: root === key ? "#23314A" : undefined,
+                  backgroundColor: root === key ? color.selected : undefined,
                 }
               : { flex: 1, paddingVertical: 6, gap: 4 },
             { alignItems: "center" },

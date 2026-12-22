@@ -5,6 +5,7 @@ import {
   CaptureCancelledError,
   CaptureGeneration,
   initialScannerEngine,
+  localCardOutlines,
   resolveCaptureGeometry,
 } from "./capture-geometry";
 import type { VideoQuad } from "./scan-types";
@@ -191,4 +192,53 @@ test("a stale local fallback cannot overwrite newer manually corrected corners",
   generation.invalidate();
   finish([localQuad]);
   await assert.rejects(pending, CaptureCancelledError);
+});
+
+test("local outlines use detected cards and never invent a page of cards", async () => {
+  const manual = localQuad.map((point) => ({ ...point, x: 1 })) as VideoQuad;
+  const outlines = (page: boolean, detect: () => Promise<VideoQuad[]>) =>
+    localCardOutlines({
+      page,
+      request: new CaptureGeneration().begin(),
+      detect,
+      manualBox: () => manual,
+    });
+  const failed = async () => {
+    throw new Error("model unavailable");
+  };
+
+  for (const page of [true, false]) {
+    assert.deepEqual(await outlines(page, async () => [localQuad]), {
+      quads: [localQuad],
+      problem: null,
+    });
+    const quads = page ? [] : [manual];
+    assert.deepEqual(await outlines(page, async () => []), {
+      quads,
+      problem: "none",
+    });
+    assert.deepEqual(await outlines(page, failed), {
+      quads,
+      problem: "unavailable",
+    });
+  }
+});
+
+test("local outlines from a replaced capture are discarded", async () => {
+  for (const fails of [false, true]) {
+    const captures = new CaptureGeneration();
+    await assert.rejects(
+      localCardOutlines({
+        page: true,
+        request: captures.begin(),
+        detect: async () => {
+          captures.invalidate();
+          if (fails) throw new Error("late failure");
+          return [localQuad];
+        },
+        manualBox: () => localQuad,
+      }),
+      CaptureCancelledError,
+    );
+  }
 });

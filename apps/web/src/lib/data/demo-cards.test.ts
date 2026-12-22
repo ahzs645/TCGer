@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isSyntheticDemoCardId, splitDemoPrintingCode } from "./demo-cards";
+import {
+  DEMO_CARDS,
+  isSyntheticDemoCardId,
+  splitDemoPrintingCode,
+} from "./demo-cards";
 
 test("splits demo printing codes into routable set and collector values", () => {
   assert.deepEqual(splitDemoPrintingCode("MH2-138"), {
@@ -23,4 +27,16 @@ test("leaves a set-only demo code intact", () => {
 test("recognizes only seeded demo card identifiers", () => {
   assert.equal(isSyntheticDemoCardId("mtg-004"), true);
   assert.equal(isSyntheticDemoCardId("external-card-004"), false);
+});
+
+test("sample cards carry art for their printing, except Yu-Gi-Oh!", () => {
+  for (const card of DEMO_CARDS) {
+    if (card.tcg === "yugioh") assert.equal(card.imageUrl, undefined);
+    else
+      assert.match(
+        card.imageUrl ?? "",
+        /^https:\/\/(cards\.scryfall\.io|assets\.tcgdex\.net|images\.pokemontcg\.io)\//,
+        card.name,
+      );
+  }
 });

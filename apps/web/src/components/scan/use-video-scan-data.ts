@@ -19,6 +19,7 @@ import {
 } from "@/lib/scan/embedding-matcher";
 import type { SupportedTcg } from "@/lib/scan/scan-types";
 import { scanIndexAssetUrl } from "@/lib/scan/scan-index-assets";
+import { gameLabel } from "@/lib/utils";
 import {
   SCAN_CACHE_ARTWORK_STORE as ARTWORK_STORE,
   SCAN_CACHE_EMBEDDING_STORE as EMBEDDING_STORE,
@@ -444,6 +445,9 @@ export function useVideoScanData(
 
         if (!entry) return null;
 
+        callbacks.onHashStatus(
+          `Downloading ${requestedFilter === "all" ? "" : `${gameLabel(tcg)} `}recognition data. This happens once, then it is saved in this browser.`,
+        );
         try {
           const res = await fetch(scanIndexAssetUrl(entry.file), {
             cache: "force-cache",
@@ -470,7 +474,7 @@ export function useVideoScanData(
       callbacks.onHashStatus(
         requestedFilter === "all"
           ? "Loading compatible game shards…"
-          : `Loading ${requestedFilter} embedding index…`,
+          : `Loading ${gameLabel(requestedFilter)} recognition data…`,
       );
       const loaded = (await Promise.all(games.map(loadShard))).filter(
         (index): index is EmbeddingIndex => index !== null,

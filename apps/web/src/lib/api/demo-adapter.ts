@@ -685,7 +685,7 @@ function demoValueBreakdown() {
       tcg: card.tcg,
       name: card.name,
       value: Number((card.price * card.quantity).toFixed(2)),
-      imageUrl: card.cardData?.imageUrlSmall ?? card.cardData?.imageUrl,
+      imageUrl: demoCardArt(card.cardId, card.cardData).imageUrlSmall,
     }))
     .sort((left, right) => right.value - left.value)
     .slice(0, 10);
@@ -947,6 +947,20 @@ function demoConnectedArtItems(): CollectionGuideItemResponse[] {
 /*  Type converters                                                     */
 /* ------------------------------------------------------------------ */
 
+/** Stored art wins; a seeded sample card otherwise uses its built-in art. */
+function demoCardArt(
+  cardId: string,
+  stored?: { imageUrl?: string | null; imageUrlSmall?: string | null },
+) {
+  const imageUrl =
+    stored?.imageUrl ??
+    stored?.imageUrlSmall ??
+    DEMO_CARDS.find((card) => card.id === cardId)?.imageUrl;
+  return imageUrl
+    ? { imageUrl, imageUrlSmall: stored?.imageUrlSmall ?? imageUrl }
+    : {};
+}
+
 function toCollectionCard(
   card: DemoBinderCard,
   binderId: string,
@@ -963,6 +977,7 @@ function toCollectionCard(
       }));
   return {
     ...card.cardData,
+    ...demoCardArt(card.cardId, card.cardData),
     id: card.id,
     cardId: card.cardId,
     externalId: card.cardData?.externalId ?? card.cardId,
@@ -1019,6 +1034,7 @@ function toWishlistCard(card: DemoWishlistCard) {
   const missingQuantity = Math.max(desiredQuantity - ownedQuantity, 0);
   return {
     ...card.cardData,
+    ...demoCardArt(card.cardId, card.cardData),
     id: card.id,
     externalId: card.cardData?.externalId ?? card.cardId,
     tcg: card.tcg,
@@ -1088,6 +1104,7 @@ function demoCardToSearchResult(dc: DemoCard) {
     setName: dc.setName,
     rarity: dc.rarity,
     collectorNumber,
+    ...demoCardArt(dc.id),
     attributes: { price: dc.price },
   };
 }
@@ -1105,6 +1122,7 @@ function demoOwnedCards(tcg?: TcgCode): Card[] {
       if (tcg && owned.tcg !== tcg) continue;
       cards.set(owned.cardId, {
         ...owned.cardData,
+        ...demoCardArt(owned.cardId, owned.cardData),
         id: owned.cardId,
         tcg: owned.tcg,
         name: owned.name,

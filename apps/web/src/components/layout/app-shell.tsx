@@ -184,7 +184,7 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
       (demoMode || !item.feature || isFeatureAvailable(features, item.feature)),
   );
   const primaryNavigation = primaryNavigationFor();
-  const mobilePrimaryHrefs = ["/", "/collections", "/cards"];
+  const mobilePrimaryHrefs = ["/", "/collections", "/scan", "/cards"];
   const mobileNavPrimary = mobilePrimaryHrefs.flatMap((href) => {
     const item = primaryNavigation.find((candidate) => candidate.href === href);
     return item ? [item] : [];

@@ -28,6 +28,19 @@ test("[navigation.appLinks] a search link executes its supplied query", async ({
   await expect(page.getByText("Pikachu", { exact: true }).first()).toBeVisible();
 });
 
+test("[navigation.appLinks] a direct demo link opens the same sample collection as the entry screen", async ({ page }) => {
+  await page.goto("/demo/workspace");
+  await expect(page.getByText("Cards owned", { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("tcg-demo-mode"))).toBe("true");
+  await page.goto("/demo/dashboard");
+  await expect(page.getByRole("button", { name: "Open user menu" })).toBeVisible();
+  // Leaving the demo must stay left until the visitor opens it again.
+  await page.getByRole("button", { name: "Open user menu" }).click();
+  await page.getByRole("menuitem", { name: /log ?out|sign ?out/i }).click();
+  await expect(page).toHaveURL(/\/demo\/?$/);
+  expect(await page.evaluate(() => localStorage.getItem("tcg-demo-mode"))).toBeNull();
+});
+
 test("[navigation.appLinks] demo entry rejects an external return destination", async ({ page }) => {
   await page.goto("/demo/?next=https%3A%2F%2Fevil.example");
   await page.getByRole("button", { name: "Enter Demo" }).click();

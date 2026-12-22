@@ -36,7 +36,8 @@ import {
 } from "@/lib/scan/recorded-runs";
 import { SCANNER_REVIEW_DB_NAME } from "@/lib/storage/keys";
 import Dexie, { type Table } from "dexie";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { GAME_LABELS } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 import { getCollections, type Collection } from "@/lib/api/collections";
 import { API_BASE_URL } from "@/lib/api/base-url";
@@ -77,9 +78,11 @@ import {
 import {
   CaptureCancelledError,
   CaptureGeneration,
+  localCardOutlines,
   quadArea,
   resolveCaptureGeometry,
   type CaptureRequest,
+  type LocalOutlines,
   type ScannerEngine,
 } from "@/lib/scan/capture-geometry";
 import { detectCards, ensureYoloModel } from "@/lib/scan/yolo-detector";
@@ -332,6 +335,8 @@ export function ScannerWorkbench() {
   const draftLoaded = useRef<Promise<void>>(new Promise(() => {}));
   const hydratedOwner = useRef<string | null>(null);
   const [manualQuery, setManualQuery] = useState("");
+  const [gridOpen, setGridOpen] = useState(false);
+  const [openingOpen, setOpeningOpen] = useState(false);
   const callbacks = useMemo(
     () => ({
       onHashStatus: setStatus,
@@ -581,7 +586,9 @@ export function ScannerWorkbench() {
       const indexes = await ensureEmbeddingIndexes(filter);
       request?.assertCurrent();
       if (!indexes.length)
-        throw new Error("No recognition package is available for this game.");
+        throw new Error(
+          "Recognition data for this game couldn’t be loaded. Check your connection and try again.",
+        );
       const candidates = await recognizeCrop(crop, indexes);
       request?.assertCurrent();
       const best = candidates[0];
@@ -696,27 +703,21 @@ export function ScannerWorkbench() {
         ? "Finding precise card outlines on the server…"
         : "Preparing the on-device card outline…",
     );
-    let manual = !page;
+    let problem: LocalOutlines["problem"] = null;
     const geometry = await geometryFor(source, request, async () => {
-      if (page) {
-        try {
+      const outlines = await localCardOutlines({
+        page,
+        request,
+        detect: async () => {
           await ensureYoloModel();
           request.assertCurrent();
           const detected = await detectCards(source);
-          request.assertCurrent();
-          if (detected.length)
-            return detected.slice(0, 100).map((item) => item.quad);
-        } catch {
-          request.assertCurrent();
-        }
-        manual = true;
-      }
-      return gridQuads(
-        source.width,
-        source.height,
-        page ? rows : 1,
-        page ? columns : 1,
-      );
+          return detected.slice(0, 100).map((item) => item.quad);
+        },
+        manualBox: () => gridQuads(source.width, source.height, 1, 1)[0]!,
+      });
+      problem = outlines.problem;
+      return outlines.quads;
     });
     request.assertCurrent();
     const center = (quad: VideoQuad, axis: "x" | "y") =>
@@ -730,7 +731,9 @@ export function ScannerWorkbench() {
         )
       : geometry.quads.sort((a, b) => quadArea(b) - quadArea(a)).slice(0, 1);
     setGeometryNotice(
-      `${geometry.notice}${geometry.provider === "local" && manual ? " Manual grid shown: move its corners to the card edges." : ""}${!page && geometry.quads.length > 1 ? " Multiple cards were found; the largest is selected. Use Detect page to review all cards." : ""}`,
+      problem
+        ? ""
+        : `${geometry.notice}${!page && geometry.quads.length > 1 ? " Multiple cards were found; the largest is selected. Use Find all cards to review every card." : ""}`,
     );
     const next = quads.map((quad) => ({
       id: crypto.randomUUID(),
@@ -742,8 +745,26 @@ export function ScannerWorkbench() {
     }));
     setRegions(next);
     setActive(next[0]?.id ?? null);
+    if (problem) {
+      const reason =
+        problem === "none"
+          ? page
+            ? "No cards were found in this photo."
+            : "No card was found in this photo."
+          : "The card finder couldn’t be loaded.";
+      if (page) setGridOpen(true);
+      setStatus(
+        page
+          ? `${reason} Try a brighter, closer photo, or place a grid by hand.`
+          : `${reason} Drag the blue corners to the card edges and choose Recognize this crop, or try another photo.`,
+      );
+      return;
+    }
     if (!page) await recognizeRegions(source, next, request);
-    else setStatus("Review the card outlines, then choose Recognize regions.");
+    else
+      setStatus(
+        `Found ${next.length} ${next.length === 1 ? "card" : "cards"}. Check the outlines, then choose Recognize cards.`,
+      );
   }
   async function preparePhoto(page: boolean) {
     const request = beginCapture();
@@ -1103,9 +1124,9 @@ export function ScannerWorkbench() {
           Camera &amp; binder pages
         </button>
       </h2>
-      <div className="flex flex-wrap gap-3">
-        <label>
-          Game{" "}
+      <div className="flex flex-wrap items-end gap-3 text-sm">
+        <label className="flex flex-col gap-1">
+          Game
           <select
             aria-label="Scanner game"
             value={filter}
@@ -1114,13 +1135,15 @@ export function ScannerWorkbench() {
               setFilter(e.target.value as ScanFilter);
             }}
           >
-            {["pokemon", "magic", "yugioh", "all"].map((game) => (
-              <option key={game}>{game}</option>
+            {(["pokemon", "magic", "yugioh", "all"] as const).map((game) => (
+              <option key={game} value={game}>
+                {GAME_LABELS[game]}
+              </option>
             ))}
           </select>
         </label>
-        <label>
-          Processing{" "}
+        <label className="flex flex-col gap-1">
+          Processing
           <select
             aria-label="Scanner processing"
             value={engine}
@@ -1144,7 +1167,7 @@ export function ScannerWorkbench() {
             </option>
           </select>
         </label>
-        <label>
+        <label className="py-2">
           <input
             type="checkbox"
             checked={autoOpen}
@@ -1153,7 +1176,7 @@ export function ScannerWorkbench() {
           Open card after capture
         </label>
         {(engine === "embedding" || engine === "phash") && connected && (
-          <label>
+          <label className="py-2">
             <input
               type="checkbox"
               checked={debug}
@@ -1189,25 +1212,30 @@ export function ScannerWorkbench() {
           )}
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           disabled={busy && !camera}
           onClick={() => (camera ? stopCamera() : void run(startCamera))}
         >
           {camera ? "Stop camera" : "Start camera"}
         </Button>
-        <Button
-          disabled={!camera || busy}
-          onClick={() => void run(() => capture(false))}
-        >
-          Capture card
-        </Button>
-        <Button
-          disabled={!camera || busy}
-          onClick={() => void run(() => capture(true))}
-        >
-          Capture binder page
-        </Button>
+        {camera && (
+          <>
+            <Button
+              disabled={busy}
+              onClick={() => void run(() => capture(false))}
+            >
+              Capture card
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => void run(() => capture(true))}
+            >
+              Capture binder page
+            </Button>
+          </>
+        )}
         {camera && (
           <label>
             <input
@@ -1236,9 +1264,16 @@ export function ScannerWorkbench() {
             {torch ? "Turn torch off" : "Turn torch on"}
           </Button>
         )}
-        <label className="text-sm">
-          Upload card or page
+        <label
+          className={buttonVariants({
+            variant: "outline",
+            className:
+              "cursor-pointer focus-within:ring-2 focus-within:ring-ring has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
+          })}
+        >
+          Upload a photo
           <input
+            className="sr-only"
             aria-label="Upload scanner photo"
             // The saved draft replaces the page state when it loads, so an
             // upload accepted before then would be discarded.
@@ -1276,7 +1311,7 @@ export function ScannerWorkbench() {
                     await prepare(source, true, request);
                   else
                     setStatus(
-                      "Choose Detect page, Grid, or Single card below.",
+                      "Photo ready. Choose Find one card or Find all cards.",
                     );
                 });
             }}
@@ -1289,10 +1324,10 @@ export function ScannerWorkbench() {
             captureGeneration.current.invalidate();
             setAutomatic(false);
             setGeometryNotice(
-              "Precision request cancelled. Adjust the existing corners or choose a manual grid.",
+              "Precision request cancelled. Adjust the existing corners or place a grid by hand.",
             );
             setStatus(
-              "Capture cancelled. Choose Detect page or Single card to try again.",
+              "Capture cancelled. Choose Find one card or Find all cards to try again.",
             );
           }}
         >
@@ -1328,80 +1363,97 @@ export function ScannerWorkbench() {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              disabled={busy}
-              onClick={() => void run(() => preparePhoto(true))}
-            >
-              Detect page
-            </Button>
-            <Button
+              variant={regions.length ? "outline" : "default"}
               disabled={busy}
               onClick={() => void run(() => preparePhoto(false))}
             >
-              Single card
+              Find one card
             </Button>
-            <label>
-              Rows
-              <input
-                className="w-12"
-                type="number"
-                min={1}
-                max={10}
-                value={rows}
-                onChange={(e) =>
-                  setRows(
-                    Math.max(1, Math.min(10, Number(e.target.value) || 1)),
-                  )
-                }
-              />
-            </label>
-            <label>
-              Columns
-              <input
-                className="w-12"
-                type="number"
-                min={1}
-                max={10}
-                value={columns}
-                onChange={(e) =>
-                  setColumns(
-                    Math.max(1, Math.min(10, Number(e.target.value) || 1)),
-                  )
-                }
-              />
-            </label>
             <Button
+              variant="outline"
               disabled={busy}
-              onClick={() => {
-                captureGeneration.current.invalidate();
-                const next = gridQuads(
-                  dimensions.width,
-                  dimensions.height,
-                  rows,
-                  columns,
-                ).map((quad) => ({
-                  id: crypto.randomUUID(),
-                  quad,
-                  candidates: [],
-                  selected: 0,
-                  confirmed: false,
-                  included: true,
-                }));
-                setRegions(next);
-                setActive(next[0]?.id ?? null);
-                setGeometryNotice(
-                  "Manual grid in use. Adjust its corners before recognizing; no photo was sent for this grid.",
-                );
-              }}
+              onClick={() => void run(() => preparePhoto(true))}
             >
-              Use grid
+              Find all cards
             </Button>
-            <Button
-              disabled={busy || !regions.length}
-              onClick={() => void run(() => recognizePhoto(regions))}
-            >
-              Recognize regions
-            </Button>
+            {regions.length > 0 && (
+              <Button
+                disabled={busy}
+                onClick={() => void run(() => recognizePhoto(regions))}
+              >
+                Recognize cards
+              </Button>
+            )}
           </div>
+          <details
+            className="text-sm"
+            open={gridOpen}
+            onToggle={(event) => setGridOpen(event.currentTarget.open)}
+          >
+            <summary className="cursor-pointer">Place a grid by hand</summary>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label>
+                Rows{" "}
+                <input
+                  className="w-16"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={rows}
+                  onChange={(e) =>
+                    setRows(
+                      Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                    )
+                  }
+                />
+              </label>
+              <label>
+                Columns{" "}
+                <input
+                  className="w-16"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={columns}
+                  onChange={(e) =>
+                    setColumns(
+                      Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                    )
+                  }
+                />
+              </label>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  captureGeneration.current.invalidate();
+                  const next = gridQuads(
+                    dimensions.width,
+                    dimensions.height,
+                    rows,
+                    columns,
+                  ).map((quad) => ({
+                    id: crypto.randomUUID(),
+                    quad,
+                    candidates: [],
+                    selected: 0,
+                    confirmed: false,
+                    included: true,
+                  }));
+                  setRegions(next);
+                  setActive(next[0]?.id ?? null);
+                  setGeometryNotice(
+                    "Manual grid in use. Adjust its corners before recognizing; no photo was sent for this grid.",
+                  );
+                  setStatus(
+                    "Drag the corners to the card edges, then choose Recognize cards.",
+                  );
+                }}
+              >
+                Use grid
+              </Button>
+            </div>
+          </details>
           <div
             className="relative mx-auto max-w-3xl"
             style={{ aspectRatio: `${dimensions.width}/${dimensions.height}` }}
@@ -1488,12 +1540,14 @@ export function ScannerWorkbench() {
             </svg>
           </div>
           {selected && (
-            <div className="space-y-2 rounded border p-3">
-              <h3>
-                Card {regions.indexOf(selected) + 1} — drag the four blue
-                corners to correct its crop
+            <div className="space-y-3 rounded-lg border p-3">
+              <h3 className="font-semibold">
+                Card {regions.indexOf(selected) + 1} of {regions.length}
               </h3>
-              <label>
+              <p className="text-sm text-muted-foreground">
+                Drag the four blue corners if the outline misses the card edges.
+              </p>
+              <label className="block text-sm">
                 <input
                   type="checkbox"
                   checked={selected.included}
@@ -1503,88 +1557,101 @@ export function ScannerWorkbench() {
                 />{" "}
                 Include this slot
               </label>
-              <div className="flex flex-wrap gap-2">
-                {selected.quad.map((point, index) => (
-                  <label key={index}>
-                    Corner {index + 1}
-                    {(["x", "y"] as const).map((axis) => (
-                      <input
-                        key={axis}
-                        aria-label={`Corner ${index + 1} ${axis}`}
-                        type="number"
-                        className="w-20"
-                        value={Math.round(point[axis])}
-                        onChange={(e) =>
-                          patch(selected.id, {
-                            quad: selected.quad.map((p, i) =>
-                              i === index
-                                ? {
-                                    ...p,
-                                    [axis]: Math.max(
-                                      0,
-                                      Math.min(
-                                        axis === "x"
-                                          ? dimensions.width
-                                          : dimensions.height,
-                                        Number(e.target.value),
+              <details className="text-sm">
+                <summary className="cursor-pointer">
+                  Type corner positions
+                </summary>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {selected.quad.map((point, index) => (
+                    <label key={index} className="flex items-center gap-1">
+                      Corner {index + 1}
+                      {(["x", "y"] as const).map((axis) => (
+                        <input
+                          key={axis}
+                          aria-label={`Corner ${index + 1} ${axis}`}
+                          type="number"
+                          className="w-20"
+                          value={Math.round(point[axis])}
+                          onChange={(e) =>
+                            patch(selected.id, {
+                              quad: selected.quad.map((p, i) =>
+                                i === index
+                                  ? {
+                                      ...p,
+                                      [axis]: Math.max(
+                                        0,
+                                        Math.min(
+                                          axis === "x"
+                                            ? dimensions.width
+                                            : dimensions.height,
+                                          Number(e.target.value),
+                                        ),
                                       ),
-                                    ),
-                                  }
-                                : p,
-                            ) as VideoQuad,
-                            candidates: [],
-                            confirmed: false,
-                          })
-                        }
-                      />
-                    ))}
-                  </label>
-                ))}
+                                    }
+                                  : p,
+                              ) as VideoQuad,
+                              candidates: [],
+                              confirmed: false,
+                            })
+                          }
+                        />
+                      ))}
+                    </label>
+                  ))}
+                </div>
+              </details>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void run(() => recognizePhoto([selected]))}
+                >
+                  Recognize this crop
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() =>
+                    patch(selected.id, {
+                      quad: [
+                        selected.quad[3],
+                        selected.quad[0],
+                        selected.quad[1],
+                        selected.quad[2],
+                      ],
+                      candidates: [],
+                      confirmed: false,
+                    })
+                  }
+                >
+                  Rotate crop 90°
+                </Button>
               </div>
-              <Button
-                disabled={busy}
-                onClick={() => void run(() => recognizePhoto([selected]))}
-              >
-                Recognize this crop
-              </Button>
-              <Button
-                disabled={busy}
-                onClick={() =>
-                  patch(selected.id, {
-                    quad: [
-                      selected.quad[3],
-                      selected.quad[0],
-                      selected.quad[1],
-                      selected.quad[2],
-                    ],
-                    candidates: [],
-                    confirmed: false,
-                  })
-                }
-              >
-                Rotate crop 90°
-              </Button>
-              {selected.error && <p>{selected.error}</p>}
-              <select
-                aria-label="Card match"
-                value={selected.selected}
-                onChange={(e) =>
-                  patch(selected.id, {
-                    selected: Number(e.target.value),
-                    confirmed: false,
-                  })
-                }
-              >
-                {selected.candidates.map((card, index) => (
-                  <option key={`${key(card)}:${index}`} value={index}>
-                    {card.name} · {card.setName ?? card.setCode} ·{" "}
-                    {card.externalId}
-                  </option>
-                ))}
-              </select>
+              {selected.error && <p className="text-sm">{selected.error}</p>}
+              {selected.candidates.length > 0 && (
+                <select
+                  aria-label="Card match"
+                  className="block w-full max-w-xl"
+                  value={selected.selected}
+                  onChange={(e) =>
+                    patch(selected.id, {
+                      selected: Number(e.target.value),
+                      confirmed: false,
+                    })
+                  }
+                >
+                  {selected.candidates.map((card, index) => (
+                    <option key={`${key(card)}:${index}`} value={index}>
+                      {card.name} · {card.setName ?? card.setCode} ·{" "}
+                      {card.externalId}
+                    </option>
+                  ))}
+                </select>
+              )}
               {selected.candidates[selected.selected]?.printings?.length ? (
                 <select
                   aria-label="Exact printing"
+                  className="block w-full max-w-xl"
                   defaultValue=""
                   onChange={(e) => {
                     const card = selected.candidates[selected.selected]!;
@@ -1619,15 +1686,18 @@ export function ScannerWorkbench() {
                   )}
                 </select>
               ) : null}
-              <Button
-                disabled={
-                  !selected.candidates[selected.selected] ||
-                  selected.candidates[selected.selected]?.requiresPrintingChoice
-                }
-                onClick={() => patch(selected.id, { confirmed: true })}
-              >
-                Confirm match
-              </Button>
+              {selected.candidates.length > 0 && (
+                <Button
+                  disabled={
+                    !selected.candidates[selected.selected] ||
+                    selected.candidates[selected.selected]
+                      ?.requiresPrintingChoice
+                  }
+                  onClick={() => patch(selected.id, { confirmed: true })}
+                >
+                  Confirm match
+                </Button>
+              )}
               <form
                 className="flex gap-2"
                 onSubmit={(e) => {
@@ -1658,54 +1728,69 @@ export function ScannerWorkbench() {
                 }}
               >
                 <input
+                  className="min-w-0 flex-1 sm:max-w-xs"
                   aria-label="Find a replacement card"
                   placeholder="Find a replacement card"
                   value={manualQuery}
                   onChange={(e) => setManualQuery(e.target.value)}
                 />
-                <Button disabled={busy || !manualQuery.trim()}>Search</Button>
+                <Button
+                  variant="outline"
+                  disabled={busy || !manualQuery.trim()}
+                >
+                  Search
+                </Button>
               </form>
             </div>
           )}
-          <Button
-            disabled={!reviewed.length || busy}
-            onClick={() => {
-              reviewed
-                .filter((region) => !region.saved)
-                .forEach((region) => {
-                  addToSession(region.candidates[region.selected]!, region.id);
-                  patch(region.id, { saved: true });
-                });
-            }}
-          >
-            Add {reviewed.filter((region) => !region.saved).length} reviewed
-            cards to session
-          </Button>
-          <label>
-            Page number
-            <input
-              aria-label="Binder page number"
-              type="number"
-              min={1}
-              max={10000}
-              value={pageNumber}
-              onChange={(e) =>
-                setPageNumber(
-                  Math.max(1, Math.min(10000, Number(e.target.value) || 1)),
-                )
-              }
-            />
-          </label>
-          <Button
-            disabled={!token || !binderId || busy || !regions.length}
-            onClick={() => void run(savePage)}
-          >
-            Save page &amp; photo
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              disabled={!reviewed.length || busy}
+              onClick={() => {
+                reviewed
+                  .filter((region) => !region.saved)
+                  .forEach((region) => {
+                    addToSession(
+                      region.candidates[region.selected]!,
+                      region.id,
+                    );
+                    patch(region.id, { saved: true });
+                  });
+              }}
+            >
+              Add {reviewed.filter((region) => !region.saved).length} reviewed
+              cards to session
+            </Button>
+            <label className="text-sm">
+              Binder page{" "}
+              <input
+                className="w-20"
+                aria-label="Binder page number"
+                type="number"
+                min={1}
+                max={10000}
+                value={pageNumber}
+                onChange={(e) =>
+                  setPageNumber(
+                    Math.max(1, Math.min(10000, Number(e.target.value) || 1)),
+                  )
+                }
+              />
+            </label>
+            <Button
+              variant="outline"
+              disabled={!token || !binderId || busy || !regions.length}
+              onClick={() => void run(savePage)}
+            >
+              Save page &amp; photo
+            </Button>
+          </div>
         </>
       )}
-      <div className="space-y-2 border-t pt-3">
-        <h3 className="font-semibold">Session · {session.length} copies</h3>
+      <div className="space-y-3 border-t pt-3">
+        <h3 className="font-semibold">
+          Session · {session.length} {session.length === 1 ? "copy" : "copies"}
+        </h3>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -1730,7 +1815,7 @@ export function ScannerWorkbench() {
             Session pricing: {pricing.error}
           </p>
         )}
-        <label>
+        <label className="block text-sm">
           Destination binder{" "}
           <select
             aria-label="Scanner destination binder"
@@ -1746,54 +1831,62 @@ export function ScannerWorkbench() {
             ))}
           </select>
         </label>
-        <fieldset
-          className="space-y-2 rounded-lg border p-3"
-          disabled={busy || Boolean(pendingIntake)}
+        <details
+          className="text-sm"
+          open={openingOpen || Boolean(sealedInventoryId)}
+          onToggle={(event) => setOpeningOpen(event.currentTarget.open)}
         >
-          <legend className="px-1 text-sm font-medium">
-            Physical opening (optional)
-          </legend>
-          <p className="text-xs text-muted-foreground">
-            Review the actual cards in this session before linking sealed
-            inventory. Saving adds these copies and decrements the selected
-            stock together.
-          </p>
-          <label className="block text-sm">
-            Sealed product
-            <select
-              aria-label="Physical opening sealed product"
-              value={sealedInventoryId}
-              onChange={(e) => setSealedInventoryId(e.target.value)}
-            >
-              <option value="">No sealed inventory link</option>
-              {sealedInventory
-                .filter((item) => item.quantity > 0)
-                .map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.product.name} · {item.quantity} owned
-                  </option>
-                ))}
-            </select>
-          </label>
-          {sealedInventoryId && (
+          <summary className="cursor-pointer">
+            These cards came from a sealed product
+          </summary>
+          <fieldset
+            className="mt-2 space-y-2 rounded-lg border p-3"
+            disabled={busy || Boolean(pendingIntake)}
+          >
+            <legend className="sr-only">Physical opening</legend>
+            <p className="text-xs text-muted-foreground">
+              Review the actual cards in this session before linking sealed
+              inventory. Saving adds these copies and decrements the selected
+              stock together.
+            </p>
             <label className="block text-sm">
-              Units opened
-              <input
-                aria-label="Physical units opened"
-                type="number"
-                min={1}
-                max={
-                  sealedInventory.find((item) => item.id === sealedInventoryId)
-                    ?.quantity ?? 1
-                }
-                value={openedQuantity}
-                onChange={(e) =>
-                  setOpenedQuantity(Math.max(1, Number(e.target.value) || 1))
-                }
-              />
+              Sealed product
+              <select
+                aria-label="Physical opening sealed product"
+                value={sealedInventoryId}
+                onChange={(e) => setSealedInventoryId(e.target.value)}
+              >
+                <option value="">No sealed inventory link</option>
+                {sealedInventory
+                  .filter((item) => item.quantity > 0)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.product.name} · {item.quantity} owned
+                    </option>
+                  ))}
+              </select>
             </label>
-          )}
-        </fieldset>
+            {sealedInventoryId && (
+              <label className="block text-sm">
+                Units opened
+                <input
+                  aria-label="Physical units opened"
+                  type="number"
+                  min={1}
+                  max={
+                    sealedInventory.find(
+                      (item) => item.id === sealedInventoryId,
+                    )?.quantity ?? 1
+                  }
+                  value={openedQuantity}
+                  onChange={(e) =>
+                    setOpenedQuantity(Math.max(1, Number(e.target.value) || 1))
+                  }
+                />
+              </label>
+            )}
+          </fieldset>
+        </details>
         {pendingIntake && (
           <p role="status" className="text-sm">
             A saved intake is awaiting confirmation. Retry to recover the same{" "}
@@ -2011,6 +2104,7 @@ export function ScannerWorkbench() {
               : "Save reviewed physical cards"}
           </Button>
           <Button
+            variant="outline"
             disabled={
               busy || !pricing.allowed || pricing.loading || !session.length
             }

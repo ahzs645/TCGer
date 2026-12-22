@@ -197,6 +197,7 @@ export default function DemoActivityPage() {
               key={option.value}
               type="button"
               size="sm"
+              className="shrink-0"
               variant={filter === option.value ? "default" : "outline"}
               aria-pressed={filter === option.value}
               onClick={() => setFilter(option.value)}

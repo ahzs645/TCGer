@@ -128,6 +128,35 @@ export async function resolveCaptureGeometry(options: {
   return { quads, provider: "local", notice };
 }
 
+export interface LocalOutlines {
+  quads: VideoQuad[];
+  /** Why there is no detected card, or null when at least one was found. */
+  problem: "none" | "unavailable" | null;
+}
+
+/**
+ * Outlines found on this device. A page with no detected card stays empty
+ * rather than showing a grid of cards that are not there; a single card gets
+ * one box to drag into place, which the caller must not recognize unseen.
+ */
+export async function localCardOutlines(options: {
+  page: boolean;
+  request: CaptureRequest;
+  detect(): Promise<VideoQuad[]>;
+  manualBox(): VideoQuad;
+}): Promise<LocalOutlines> {
+  let problem: LocalOutlines["problem"] = "none";
+  try {
+    const quads = await options.detect();
+    options.request.assertCurrent();
+    if (quads.length) return { quads, problem: null };
+  } catch {
+    options.request.assertCurrent();
+    problem = "unavailable";
+  }
+  return { quads: options.page ? [] : [options.manualBox()], problem };
+}
+
 export function quadArea(quad: VideoQuad): number {
   return (
     Math.abs(

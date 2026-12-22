@@ -18,12 +18,19 @@ export function workspaceIndexRoot(
     : "/workspace/scan-index";
 }
 
+/**
+ * Where this page loads recognition data. Development without a configured
+ * root keeps reading a locally built index from public/scan-index.
+ */
 export const SCAN_INDEX_ROOT =
-  process.env.NEXT_PUBLIC_SCAN_INDEX_BASE_URL?.trim()
-    ? trimTrailingSlash(process.env.NEXT_PUBLIC_SCAN_INDEX_BASE_URL.trim())
-    : process.env.NODE_ENV === "production"
-      ? PRODUCTION_SCAN_INDEX_ROOT
-      : "/scan-index";
+  process.env.NODE_ENV !== "production" &&
+  !process.env.NEXT_PUBLIC_SCAN_INDEX_BASE_URL?.trim()
+    ? "/scan-index"
+    : workspaceIndexRoot(
+        typeof window === "undefined"
+          ? "https://tcger.ahmadjalil.com"
+          : window.location.origin,
+      );
 
 /**
  * Resolve one publisher-controlled scan artifact against the configured CDN.

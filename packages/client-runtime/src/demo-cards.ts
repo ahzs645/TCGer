@@ -14,6 +14,11 @@ export interface DemoCard {
   setName: string;
   rarity: string;
   price: number;
+  /**
+   * Art for the exact printing. Yu-Gi-Oh! samples have none, because their
+   * image host does not allow direct links; they show the card back.
+   */
+  imageUrl?: string;
 }
 
 export function isSyntheticDemoCardId(value: string): boolean {
@@ -226,15 +231,17 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Strixhaven Mystical Archive",
     rarity: "Uncommon",
     price: 1.5,
+    imageUrl: "https://cards.scryfall.io/normal/front/4/e/4eaac4fd-95f5-4f38-b593-0101e79a20f9.jpg",
   },
   {
     id: "mtg-002",
     tcg: "magic",
     name: "Counterspell",
-    setCode: "STA-016",
+    setCode: "STA-015",
     setName: "Strixhaven Mystical Archive",
     rarity: "Uncommon",
     price: 2.25,
+    imageUrl: "https://cards.scryfall.io/normal/front/f/f/ffdf9d2a-c163-43df-9a2f-20b8749c86ae.jpg",
   },
   {
     id: "mtg-003",
@@ -244,6 +251,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Strixhaven Mystical Archive",
     rarity: "Uncommon",
     price: 3.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/c/c/cc9ece2f-7eda-4fc5-a562-3e16e71560e9.jpg",
   },
   {
     id: "mtg-004",
@@ -253,6 +261,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 68.4,
+    imageUrl: "https://cards.scryfall.io/normal/front/a/9/a9738cda-adb1-47fb-9f4c-ecd930228c4d.jpg",
   },
   {
     id: "mtg-005",
@@ -262,6 +271,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons",
     rarity: "Mythic Rare",
     price: 55.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/4/a/4a706ecf-3277-40e3-871c-4ba4ead16e20.jpg",
   },
   {
     id: "mtg-006",
@@ -271,6 +281,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons",
     rarity: "Rare",
     price: 42.5,
+    imageUrl: "https://cards.scryfall.io/normal/front/e/9/e9be371c-c688-44ad-ab71-bd4c9f242d58.jpg",
   },
   {
     id: "mtg-007",
@@ -280,6 +291,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons",
     rarity: "Rare",
     price: 28.75,
+    imageUrl: "https://cards.scryfall.io/normal/front/e/3/e37da81e-be12-45a2-9128-376f1ad7b3e8.jpg",
   },
   {
     id: "mtg-008",
@@ -289,6 +301,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Rare",
     price: 35.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg",
   },
   {
     id: "mtg-009",
@@ -298,6 +311,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Dominaria",
     rarity: "Mythic Rare",
     price: 16.75,
+    imageUrl: "https://cards.scryfall.io/normal/front/5/d/5d10b752-d9cb-419d-a5c4-d4ee1acb655e.jpg",
   },
   {
     id: "mtg-010",
@@ -307,6 +321,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 18.5,
+    imageUrl: "https://cards.scryfall.io/normal/front/2/0/20c4aae1-7665-4df7-bd51-a1d95bf8a17d.jpg",
   },
   {
     id: "mtg-011",
@@ -316,6 +331,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 32.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/4/7/47a6234f-309f-4e03-9263-66da48b57153.jpg",
   },
   {
     id: "mtg-012",
@@ -325,6 +341,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 12.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/b/d/bd281158-8180-40b9-a5b7-03cfc712d81a.jpg",
   },
   {
     id: "mtg-013",
@@ -334,6 +351,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 26.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/e/b/eb0e0404-4846-4891-acfa-bd0951ecf9c6.jpg",
   },
   {
     id: "mtg-014",
@@ -343,6 +361,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Aether Revolt",
     rarity: "Uncommon",
     price: 3.5,
+    imageUrl: "https://cards.scryfall.io/normal/front/b/5/b5e81649-9954-424c-89d1-f87d73b66047.jpg",
   },
   {
     id: "mtg-015",
@@ -352,6 +371,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Theros",
     rarity: "Rare",
     price: 14.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/6/5/65b7275a-5305-42e6-b5c3-8b88568b4e28.jpg",
   },
   {
     id: "mtg-016",
@@ -361,6 +381,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Conflux",
     rarity: "Uncommon",
     price: 4.25,
+    imageUrl: "https://cards.scryfall.io/normal/front/2/9/29b7a8b1-b98e-483a-87a4-73bd831c03d4.jpg",
   },
   {
     id: "mtg-017",
@@ -370,15 +391,17 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Darksteel",
     rarity: "Uncommon",
     price: 22.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/7/4/741c479b-5e92-4837-9673-9bc72aa11d26.jpg",
   },
   {
     id: "mtg-018",
     tcg: "magic",
     name: "Mishra's Bauble",
-    setCode: "IMA-219",
+    setCode: "IMA-221",
     setName: "Iconic Masters",
     rarity: "Uncommon",
     price: 1.75,
+    imageUrl: "https://cards.scryfall.io/normal/front/8/d/8dbe32c7-180f-4b9e-b260-0ff1d9017e28.jpg",
   },
   {
     id: "mtg-019",
@@ -388,6 +411,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Masters",
     rarity: "Rare",
     price: 45.0,
+    imageUrl: "https://cards.scryfall.io/normal/front/1/e/1e472d9d-4e00-4f01-9daa-559e630403cc.jpg",
   },
   {
     id: "mtg-020",
@@ -397,6 +421,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Modern Horizons 2",
     rarity: "Mythic Rare",
     price: 8.5,
+    imageUrl: "https://cards.scryfall.io/normal/front/e/6/e6befbc4-1320-4f26-bd9f-b1814fedda10.jpg",
   },
 
   // ── Pokemon ────────────────────────────────────────────────────────
@@ -404,10 +429,11 @@ export const DEMO_CARDS: DemoCard[] = [
     id: "pkm-001",
     tcg: "pokemon",
     name: "Charizard ex",
-    setCode: "PAL-199",
-    setName: "Paldea Evolved",
+    setCode: "MEW-199",
+    setName: "Pokemon 151",
     rarity: "Special Art Rare",
     price: 85.0,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv03.5/199/low.webp",
   },
   {
     id: "pkm-002",
@@ -417,6 +443,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Vivid Voltage",
     rarity: "VMAX",
     price: 24.5,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh4/44/low.webp",
   },
   {
     id: "pkm-003",
@@ -426,6 +453,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Pokemon 151",
     rarity: "Double Rare",
     price: 18.75,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv03.5/151/low.webp",
   },
   {
     id: "pkm-004",
@@ -435,6 +463,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Pokemon GO",
     rarity: "VSTAR",
     price: 7.5,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh10.5/031/low.webp",
   },
   {
     id: "pkm-005",
@@ -444,6 +473,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Paldea Evolved",
     rarity: "Special Art Rare",
     price: 32.0,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv02/185/low.webp",
   },
   {
     id: "pkm-006",
@@ -453,6 +483,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Scarlet & Violet",
     rarity: "Double Rare",
     price: 6.25,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv01/086/low.webp",
   },
   {
     id: "pkm-007",
@@ -462,33 +493,37 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Scarlet & Violet",
     rarity: "Double Rare",
     price: 8.0,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv01/081/low.webp",
   },
   {
     id: "pkm-008",
     tcg: "pokemon",
     name: "Koraidon ex",
-    setCode: "SVI-124",
+    setCode: "SVI-125",
     setName: "Scarlet & Violet",
     rarity: "Double Rare",
     price: 5.5,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv01/125/low.webp",
   },
   {
     id: "pkm-009",
     tcg: "pokemon",
     name: "Umbreon ex",
-    setCode: "OBF-130",
-    setName: "Obsidian Flames",
+    setCode: "PRE-060",
+    setName: "Prismatic Evolutions",
     rarity: "Special Art Rare",
     price: 42.0,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv08.5/060/low.webp",
   },
   {
     id: "pkm-010",
     tcg: "pokemon",
     name: "Arcanine ex",
-    setCode: "OBF-032",
-    setName: "Obsidian Flames",
+    setCode: "SVI-032",
+    setName: "Scarlet & Violet",
     rarity: "Double Rare",
     price: 4.75,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv01/032/low.webp",
   },
   {
     id: "pkm-011",
@@ -498,42 +533,47 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Paldea Evolved",
     rarity: "Rare",
     price: 2.5,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv02/172/low.webp",
   },
   {
     id: "pkm-012",
     tcg: "pokemon",
     name: "Charizard VSTAR",
-    setCode: "SWSH12-030",
-    setName: "Silver Tempest",
+    setCode: "CRZ-019",
+    setName: "Crown Zenith",
     rarity: "Ultra Rare",
     price: 8.95,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh12.5/019/low.webp",
   },
   {
     id: "pkm-013",
     tcg: "pokemon",
     name: "Pikachu",
-    setCode: "XY7-054",
-    setName: "Ancient Origins",
+    setCode: "MEW-025",
+    setName: "Pokemon 151",
     rarity: "Common",
     price: 2.5,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv03.5/025/low.webp",
   },
   {
     id: "pkm-014",
     tcg: "pokemon",
     name: "Shining Mew",
-    setCode: "SM35-032",
+    setCode: "SM35-040",
     setName: "Shining Legends",
     rarity: "Shining",
     price: 75.0,
+    imageUrl: "https://images.pokemontcg.io/sm35/40.png",
   },
   {
     id: "pkm-015",
     tcg: "pokemon",
     name: "Eevee",
-    setCode: "SVI-133",
-    setName: "Scarlet & Violet",
+    setCode: "MEW-133",
+    setName: "Pokemon 151",
     rarity: "Common",
     price: 0.75,
+    imageUrl: "https://assets.tcgdex.net/en/sv/sv03.5/133/low.webp",
   },
   {
     id: "pkm-016",
@@ -543,6 +583,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Fusion Strike",
     rarity: "VMAX",
     price: 15.25,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh8/157/low.webp",
   },
   {
     id: "pkm-017",
@@ -552,6 +593,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Evolving Skies",
     rarity: "Alt Art VMAX",
     price: 195.0,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh7/218/low.webp",
   },
   {
     id: "pkm-018",
@@ -561,6 +603,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Silver Tempest",
     rarity: "VSTAR",
     price: 22.0,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh12/139/low.webp",
   },
   {
     id: "pkm-019",
@@ -570,6 +613,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Lost Origin",
     rarity: "VSTAR",
     price: 16.5,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh11/131/low.webp",
   },
   {
     id: "pkm-020",
@@ -579,6 +623,7 @@ export const DEMO_CARDS: DemoCard[] = [
     setName: "Astral Radiance",
     rarity: "VSTAR",
     price: 9.75,
+    imageUrl: "https://assets.tcgdex.net/en/swsh/swsh10/040/low.webp",
   },
 ];
 

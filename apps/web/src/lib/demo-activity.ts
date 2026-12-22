@@ -34,7 +34,7 @@ export const DEMO_ACTIVITY_ITEMS: readonly DemoActivityItem[] = [
     id: "price-charizard-ex",
     category: "price",
     title: "Charizard ex moved up 8.4%",
-    body: "The Paldea Evolved printing in your demo collection is now valued at $85.00.",
+    body: "The Pokemon 151 printing in your demo collection is now valued at $85.00.",
     timeLabel: "2 hours ago",
     href: "/demo/prices",
     actionLabel: "View prices",

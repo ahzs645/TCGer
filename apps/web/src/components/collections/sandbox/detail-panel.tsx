@@ -3,7 +3,7 @@
 "use client";
 import { cardSupportsPrintSelection } from "@tcg/api-types";
 
-import { gameLabel } from "@/lib/utils";
+import { gameLabel, getCardBackImage } from "@/lib/utils";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "@/components/ui/image";
@@ -147,13 +147,15 @@ function CompactCardHeader({ card }: { card: CollectionCard }) {
             data-oid="6qh0:3e"
           />
         ) : (
-          <div
-            className="flex h-20 items-center justify-center rounded-md border-2 bg-muted text-[10px] text-muted-foreground"
-            style={{ borderColor }}
+          <Image
+            src={getCardBackImage(card.tcg)}
+            alt={`${card.name}, image unavailable`}
+            width={64}
+            height={90}
+            className="w-full rounded-md border-2 object-contain"
+            style={{ borderColor, height: "auto" }}
             data-oid="gtu02q7"
-          >
-            No image
-          </div>
+          />
         )}
       </div>
       <div className="flex-1 min-w-0" data-oid="8vhirt4">
@@ -225,12 +227,15 @@ function FullCardHeader({
             />
           </Button>
         ) : (
-          <div
-            className="flex h-40 items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground"
+          <Image
+            src={getCardBackImage(card.tcg)}
+            alt={`${card.name}, image unavailable`}
+            width={240}
+            height={340}
+            className="w-full rounded-lg border object-contain"
+            style={{ height: "auto" }}
             data-oid="_21b_bz"
-          >
-            No image
-          </div>
+          />
         )}
       </div>
       <div className="min-w-0 flex-1 space-y-2" data-oid="ekm:rxa">

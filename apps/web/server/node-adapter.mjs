@@ -21,13 +21,15 @@ export function toWebRequest(req) {
   });
 }
 
-// fetch() has already decoded the upstream body, so these no longer describe it.
-const dropped = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive"]);
+const dropped = new Set(["content-length", "transfer-encoding", "connection", "keep-alive"]);
 
 export async function sendWebResponse(res, response) {
   res.statusCode = response.status;
+  // fetch() has already decoded an upstream body, so its encoding no longer
+  // describes it. Only fetched responses have a URL; ours may be compressed.
+  const decoded = Boolean(response.url);
   for (const [name, value] of response.headers) {
-    if (name === "set-cookie" || dropped.has(name)) continue;
+    if (name === "set-cookie" || dropped.has(name) || (decoded && name === "content-encoding")) continue;
     res.setHeader(name, value);
   }
   const cookies = response.headers.getSetCookie();

@@ -1,4 +1,5 @@
 import type { Metadata } from "@/lib/metadata";
+import { DemoSession } from "@/components/auth/demo-session";
 
 export const metadata: Metadata = {
   // Own template so demo pages compose as "<page> · TCGer Demo" instead of
@@ -15,5 +16,5 @@ export default function DemoLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <DemoSession>{children}</DemoSession>;
 }

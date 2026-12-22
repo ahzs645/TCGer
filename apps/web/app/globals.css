@@ -67,6 +67,25 @@
   --chart-grid: 216 34% 20%;
 }
 
+/* Theme for the shared workspace (packages/client-ui, `color` in ui.tsx). */
+:root {
+  --workspace-bg: hsl(var(--background));
+  --workspace-panel: hsl(var(--card));
+  --workspace-stroke: hsl(var(--border));
+  --workspace-field: hsl(var(--input));
+  --workspace-muted: hsl(var(--muted-foreground));
+  --workspace-ink: hsl(var(--foreground));
+  --workspace-accent: hsl(var(--chart-1));
+  --workspace-selected: hsl(var(--accent));
+  --workspace-button: hsl(var(--primary));
+  --workspace-on-button: hsl(var(--primary-foreground));
+  --workspace-danger: hsl(0 72% 42%);
+}
+
+.dark {
+  --workspace-danger: hsl(0 91% 78%);
+}
+
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));

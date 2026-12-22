@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -12,15 +13,25 @@ import {
 } from "react-native";
 import { ChevronRight, Layers } from "./icons";
 
+/**
+ * The web app sets --workspace-* to its own light and dark theme. Native apps,
+ * and pages that do not set them, use the dark value.
+ */
+const themed = (name: string, dark: string) =>
+  Platform.OS === "web" ? `var(--workspace-${name}, ${dark})` : dark;
+
 export const color = {
-  bg: "#0D1017",
-  panel: "#171C26",
-  stroke: "#2A3140",
-  muted: "#A1ACBE",
-  ink: "#F4F7FB",
-  accent: "#95B8FF",
-  blue: "#2459C9",
-  danger: "#FFACAC",
+  bg: themed("bg", "#0D1017"),
+  panel: themed("panel", "#171C26"),
+  stroke: themed("stroke", "#2A3140"),
+  field: themed("field", "#414C61"),
+  muted: themed("muted", "#A1ACBE"),
+  ink: themed("ink", "#F4F7FB"),
+  accent: themed("accent", "#95B8FF"),
+  selected: themed("selected", "#203559"),
+  blue: themed("button", "#2459C9"),
+  onBlue: themed("on-button", "#F4F7FB"),
+  danger: themed("danger", "#FFACAC"),
 };
 export const palette = [
   "426BD9",
@@ -93,7 +104,7 @@ export const styles = StyleSheet.create({
   },
   field: {
     backgroundColor: color.bg,
-    borderColor: "#414C61",
+    borderColor: color.field,
     borderWidth: 1,
     borderRadius: 11,
     color: color.ink,
@@ -124,7 +135,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
-  active: { borderColor: color.accent, backgroundColor: "#203559" },
+  active: { borderColor: color.accent, backgroundColor: color.selected },
   notice: { color: color.accent, fontSize: 14, lineHeight: 20 },
   cover: {
     height: 64,
@@ -166,7 +177,14 @@ export function Button({
       ]}
     >
       {icon}
-      <Text style={[styles.text, { fontWeight: "600" }]}>{title}</Text>
+      <Text
+        style={[
+          styles.text,
+          { color: quiet ? color.ink : color.onBlue, fontWeight: "600" },
+        ]}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }
@@ -176,7 +194,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
       <Text style={styles.meta}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#8490A6"
+        placeholderTextColor={color.muted}
         style={styles.field}
         {...props}
       />

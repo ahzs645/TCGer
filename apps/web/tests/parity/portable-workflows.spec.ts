@@ -91,7 +91,9 @@ test("[collections.copies] the copy editor stays on its card through a save and 
     .getByRole("button", { name: "Delete this copy" })
     .click();
   await expect(
-    page.getByRole("button", { name: /^Edit Lightning Bolt/, pressed: true }).first(),
+    page
+      .getByRole("button", { name: /^Edit Lightning Bolt/, pressed: true })
+      .first(),
   ).toBeVisible();
   await expect(notes).not.toHaveValue("Demo graded copy");
   await expect(
@@ -120,6 +122,7 @@ test("[scanner.binderCorners] grid crops can be corrected and survive reload", a
     mimeType: "image/png",
     buffer: Buffer.from(photo, "base64"),
   });
+  await page.getByText("Place a grid by hand", { exact: true }).click();
   await page.getByRole("button", { name: "Use grid", exact: true }).click();
   const scanner = page.getByRole("region", {
     name: "Camera and binder scanner",
@@ -129,6 +132,7 @@ test("[scanner.binderCorners] grid crops can be corrected and survive reload", a
     .locator("polygon")
     .first()
     .click({ position: { x: 80, y: 100 } });
+  await page.getByText("Type corner positions", { exact: true }).click();
   await page.getByLabel("Corner 1 x", { exact: true }).fill("25");
   await expect(page.getByLabel("Corner 1 x", { exact: true })).toHaveValue(
     "25",
@@ -167,9 +171,53 @@ test("[scanner.binderCorners] grid crops can be corrected and survive reload", a
     .locator("polygon")
     .first()
     .click({ position: { x: 80, y: 100 } });
+  await page.getByText("Type corner positions", { exact: true }).click();
   await expect(page.getByLabel("Corner 1 x", { exact: true })).toHaveValue(
     "25",
   );
+});
+
+test("[scanner.capture.photo] a photo without cards does not show invented outlines", async ({
+  page,
+}) => {
+  await enterDemo(page);
+  await page.goto("/demo/scan");
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 900;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#ddd";
+    context.fillRect(0, 0, 600, 900);
+    return canvas.toDataURL("image/png").split(",")[1]!;
+  });
+  await page.getByLabel("Upload scanner photo").setInputFiles({
+    name: "blank.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(photo, "base64"),
+  });
+  const scanner = page.getByRole("region", {
+    name: "Camera and binder scanner",
+  });
+  // Either reason is acceptable offline: nothing found, or no model to look.
+  const problem = /No cards? (was|were) found|card finder couldn’t be loaded/;
+  await page
+    .getByRole("button", { name: "Find all cards", exact: true })
+    .click();
+  await expect(scanner.getByText(problem)).toBeVisible({ timeout: 60_000 });
+  await expect(scanner.locator("polygon")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Use grid", exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Find one card", exact: true })
+    .click();
+  await expect(scanner.getByText(/Drag the blue corners/)).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(scanner.locator("polygon")).toHaveCount(1);
+  await expect(page.getByLabel("Card match")).toHaveCount(0);
 });
 
 test("[scanner.binderReview] recover a committed intake exactly once and reopen a saved page photo", async ({
@@ -189,6 +237,7 @@ test("[scanner.binderReview] recover a committed intake exactly once and reopen 
     mimeType: "image/png",
     buffer: Buffer.from(photo, "base64"),
   });
+  await page.getByText("Place a grid by hand", { exact: true }).click();
   await page.getByRole("button", { name: "Use grid", exact: true }).click();
   await page.getByLabel("Find a replacement card").fill("Pikachu");
   await page.getByRole("button", { name: "Search", exact: true }).click();

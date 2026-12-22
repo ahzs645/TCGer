@@ -10,6 +10,13 @@ export const PRODUCTION_SCAN_INDEX_ROOT = "https://assets.tcger.ahmadjalil.com/s
 
 const trimSlash = (value) => value.replace(/\/+$/, "");
 
+function acceptsGzip(header) {
+  return (header ?? "").split(",").some((item) => {
+    const [name, ...parameters] = item.trim().toLowerCase().split(";");
+    return name.trim() === "gzip" && !parameters.some((value) => /^\s*q=0(\.0*)?\s*$/.test(value));
+  });
+}
+
 function forward(request, target, extraHeaders = {}) {
   const headers = new Headers(request.headers);
   headers.delete("host");
@@ -109,13 +116,24 @@ export function createRequestHandler(env = process.env) {
         await upstream.body?.cancel();
         return new Response(null, { status: upstream.status });
       }
-      return new Response(upstream.body, {
-        headers: {
-          "Content-Type": file.endsWith(".json") ? "application/json" : "application/octet-stream",
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff",
-        },
-      });
+      const json = file.endsWith(".json");
+      const headers = {
+        "Content-Type": json ? "application/json" : "application/octet-stream",
+        // Object names are content hashes, so only the manifest ever changes.
+        "Cache-Control": file === "manifest.json" ? "no-store" : "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+      };
+      // fetch() has unpacked the index; send it compressed again (about 32 MB
+      // instead of 106 MB for Magic).
+      if (json && upstream.body) {
+        headers.Vary = "Accept-Encoding";
+        if (acceptsGzip(request.headers.get("accept-encoding"))) {
+          return new Response(upstream.body.pipeThrough(new CompressionStream("gzip")), {
+            headers: { ...headers, "Content-Encoding": "gzip" },
+          });
+        }
+      }
+      return new Response(upstream.body, { headers });
     }
 
     if (pathname === "/health") return forward(request, `${backendOrigin}/health${url.search}`);

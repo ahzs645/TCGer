@@ -40,7 +40,7 @@ export function ListRow({
     Icon = kind === "binders" ? Album : Heart;
   const hex = list.colorHex?.replace(/^#/, "");
   const tint =
-    hex && /^([a-f\d]{3}|[a-f\d]{6})$/i.test(hex) ? "#" + hex : color.blue;
+    hex && /^([a-f\d]{3}|[a-f\d]{6})$/i.test(hex) ? "#" + hex : "#2459C9";
   const owned = list.cards.reduce(
     (sum, item) => sum + Math.min(item.quantity, item.owned ?? 0),
     0,
