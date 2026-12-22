@@ -29,9 +29,13 @@ thresholds.
 | Magic | `exports/magic/full/visual-style-v2-5c27e506-r2` | 67,849 artwork families (109,546 printings) |
 | Yu-Gi-Oh! | `exports/yugioh/full` | see `CardsIndexMetadata.json` |
 
-Everything else is kept for provenance or rollback: older exports in the
-parent folders, checkpoints and trainer snapshots under `training/`, source
-catalogs under `catalogs/`, and the earlier Pokémon model under `baselines/`.
+Other recognition files are kept for provenance or rollback: older exports in
+the parent folders, checkpoints and trainer snapshots under `training/`, job
+scripts and settings under `jobs/` and `runs/`, source catalogs under
+`catalogs/`, and the earlier Pokémon model under `baselines/`.
+
+`geometry/` is separate work on finding card corners in a photo. This card does
+not describe those models.
 
 ## Input and output
 
