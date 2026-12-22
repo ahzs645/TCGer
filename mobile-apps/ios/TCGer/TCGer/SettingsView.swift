@@ -39,7 +39,7 @@ struct SettingsView: View {
     @State private var exportData: Data?
     @State private var exportFilename: String?
     @State private var gameDisableBlock: GameDisableBlock?
-    @State private var gameDisableCheckError: String?
+    @State private var failure: SettingsFailure?
     @State private var gamesBeingUpdated: Set<TCGGame> = []
     @State private var sampleDataLoaded = false
     @State private var localBackupURLs: [URL] = []
@@ -928,15 +928,15 @@ struct SettingsView: View {
                 Text(block.message)
             }
             .alert(
-                "Couldn’t Check Saved Cards",
+                failure?.title ?? "Something Went Wrong",
                 isPresented: Binding(
-                    get: { gameDisableCheckError != nil },
-                    set: { if !$0 { gameDisableCheckError = nil } }
+                    get: { failure != nil },
+                    set: { if !$0 { failure = nil } }
                 )
             ) {
-                Button("OK", role: .cancel) { gameDisableCheckError = nil }
+                Button("OK", role: .cancel) { failure = nil }
             } message: {
-                Text(gameDisableCheckError ?? "The game stayed enabled. Please try again.")
+                Text(failure?.message ?? "Please try again.")
             }
             .sheet(isPresented: $showingProfile) {
                 ProfileView()
@@ -1020,7 +1020,10 @@ struct SettingsView: View {
             offlinePackDownloads.refresh()
             updateCacheInfo()
         } catch {
-            print("Failed to clear cache: \(error)")
+            // Some files may already be gone, so refresh what is shown.
+            offlinePackDownloads.refresh()
+            updateCacheInfo()
+            failure = SettingsFailure(title: "Couldn’t Clear Cache", message: error.localizedDescription)
         }
     }
 
@@ -1048,13 +1051,19 @@ struct SettingsView: View {
             isSyncing = false
         } catch {
             guard environmentStore.matches(session), !Task.isCancelled else { return }
-            print("Sync failed: \(error)")
             isSyncing = false
+            failure = SettingsFailure(title: "Couldn’t Sync", message: error.localizedDescription)
         }
     }
 }
 
 extension SettingsView {
+    /// A settings action that did not finish, worded for the person who tapped it.
+    struct SettingsFailure {
+        let title: String
+        let message: String
+    }
+
     struct GameCardUsage {
         let collectionCount: Int
         let wishlistCount: Int
@@ -1129,7 +1138,10 @@ private extension SettingsView {
         guard usage.isVerified else {
             await MainActor.run {
                 guard environmentStore.matches(session), !Task.isCancelled else { return }
-                gameDisableCheckError = "TCGer couldn’t verify your collections and wishlists, so \(game.displayName) stayed enabled. Check your connection and try again."
+                failure = SettingsFailure(
+                    title: "Couldn’t Check Saved Cards",
+                    message: "TCGer couldn’t verify your collections and wishlists, so \(game.displayName) stayed enabled. Check your connection and try again."
+                )
             }
             return
         }
@@ -1182,7 +1194,10 @@ private extension SettingsView {
             }
         } catch {
             guard environmentStore.matches(session), !Task.isCancelled else { return }
-            print("Failed to clear disabled default game: \(error)")
+            failure = SettingsFailure(
+                title: "Default Game Not Updated",
+                message: "The game was turned off, but it is still your default game. \(error.localizedDescription)"
+            )
             await refreshPreferencesIfNeeded()
         }
     }
@@ -1435,7 +1450,7 @@ private extension SettingsView {
             return environmentStore.matches(session) && !Task.isCancelled
         } catch {
             guard environmentStore.matches(session), !Task.isCancelled else { return false }
-            print("Failed to update preferences: \(error)")
+            failure = SettingsFailure(title: "Couldn’t Save Setting", message: error.localizedDescription)
             await refreshPreferencesIfNeeded()
             return false
         }
@@ -1502,8 +1517,8 @@ private extension SettingsView {
             await MainActor.run {
                 guard environmentStore.matches(session), !Task.isCancelled else { return }
                 isExporting = false
+                failure = SettingsFailure(title: "Couldn’t Export Collection", message: error.localizedDescription)
             }
-            print("Export failed: \(error)")
         }
     }
 
@@ -1547,8 +1562,8 @@ private extension SettingsView {
             await MainActor.run {
                 guard environmentStore.matches(session), !Task.isCancelled else { return }
                 isExporting = false
+                failure = SettingsFailure(title: "Couldn’t Export Code Vault", message: error.localizedDescription)
             }
-            print("Code Vault export failed: \(error)")
         }
     }
 }

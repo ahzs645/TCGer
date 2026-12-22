@@ -35,11 +35,7 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
     @ViewBuilder let leadingContent: () -> LeadingContent
 
     var body: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: 12) {
-                toolbarContent
-            }
-        } else {
+        GlassEffectContainer(spacing: 12) {
             toolbarContent
         }
     }
@@ -123,54 +119,31 @@ struct ScannerCameraToolbar<LeadingContent: View>: View {
 
     @ViewBuilder
     private var dismissButtonLabel: some View {
-        if #available(iOS 26.0, *) {
-            Image(systemName: dismissIcon)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-                .glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            Image(systemName: dismissIcon)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.ultraThinMaterial, in: Circle())
-        }
+        Image(systemName: dismissIcon)
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
     @ViewBuilder
     private var scannerOptionsLabel: some View {
-        if #available(iOS 26.0, *) {
-            Image(systemName: "ellipsis")
-                .font(.headline)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-                .glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            Image(systemName: "ellipsis")
-                .font(.headline)
-                .frame(width: 44, height: 44)
-                .background(.ultraThinMaterial, in: Circle())
-        }
+        Image(systemName: "ellipsis")
+            .font(.headline)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
     @ViewBuilder
     private var torchButtonLabel: some View {
-        if #available(iOS 26.0, *) {
-            Image(systemName: cameraController.isTorchEnabled ? "flashlight.on.fill" : "flashlight.off.fill")
-                .font(.headline)
-                .foregroundStyle(cameraController.isTorchEnabled ? Color.yellow : Color.primary)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-                .glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            Image(systemName: cameraController.isTorchEnabled ? "flashlight.on.fill" : "flashlight.off.fill")
-                .font(.headline)
-                .foregroundStyle(cameraController.isTorchEnabled ? Color.yellow : Color.white)
-                .frame(width: 44, height: 44)
-                .background(.ultraThinMaterial, in: Circle())
-        }
+        Image(systemName: cameraController.isTorchEnabled ? "flashlight.on.fill" : "flashlight.off.fill")
+            .font(.headline)
+            .foregroundStyle(cameraController.isTorchEnabled ? Color.yellow : Color.primary)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 }
 

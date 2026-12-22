@@ -109,6 +109,22 @@ final class DeepLinkRoutingTests: XCTestCase {
         XCTAssertEqual(layout.presentation(for: .settings), .primary(.settings))
     }
 
+    func testDefaultOrderKeepsScanOutsideMoreAndIncludesEveryTab() {
+        let layout = AppTabLayout(tabs: AppTab.defaultOrder)
+
+        XCTAssertEqual(layout.presentation(for: .scan), .primary(.scan))
+        XCTAssertEqual(AppTab.defaultOrder.count, AppTab.allCases.count)
+        XCTAssertEqual(Set(AppTab.defaultOrder), Set(AppTab.allCases))
+    }
+
+    func testStoredTabOrderIsNotRearrangedByTheDefault() {
+        let stored: [AppTab] = [.home, .collections, .sets, .wishlists, .scan]
+        let order = AppTab.normalizedOrder(from: stored.map(\.rawValue))
+
+        XCTAssertEqual(Array(order.prefix(stored.count)), stored)
+        XCTAssertEqual(Set(order), Set(AppTab.allCases))
+    }
+
     func testActivityTabFollowsNotificationFeatureCapability() {
         XCTAssertTrue(AppTab.activity.isSupported(by: .allEnabled))
         XCTAssertFalse(

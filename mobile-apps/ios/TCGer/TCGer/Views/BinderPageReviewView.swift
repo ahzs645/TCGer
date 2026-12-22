@@ -1795,17 +1795,10 @@ struct ScannerCardMatchSearchView: View {
         }
         .padding(10)
 
-        if #available(iOS 26.0, *) {
-            content
-                .glassEffect(.regular, in: .rect(cornerRadius: 18))
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-        }
+        content
+            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+            .padding(.horizontal)
+            .padding(.bottom, 8)
     }
 
     @MainActor

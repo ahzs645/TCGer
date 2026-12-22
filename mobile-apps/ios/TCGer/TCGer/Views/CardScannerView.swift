@@ -770,15 +770,9 @@ struct CardScannerView: View {
 
     @ViewBuilder
     private var framingInstructionLabel: some View {
-        if #available(iOS 26.0, *) {
-            framingInstructionContent
-                .foregroundStyle(.primary)
-                .glassEffect(.regular, in: .capsule)
-        } else {
-            framingInstructionContent
-                .foregroundStyle(.white)
-                .background(.ultraThinMaterial, in: Capsule())
-        }
+        framingInstructionContent
+            .foregroundStyle(.primary)
+            .glassEffect(.regular, in: .capsule)
     }
 
     private var showsCorrectionHint: Bool {
@@ -855,11 +849,7 @@ struct CardScannerView: View {
 
     @ViewBuilder
     private var adaptiveCaptureControls: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: 12) {
-                captureControlsLayout
-            }
-        } else {
+        GlassEffectContainer(spacing: 12) {
             captureControlsLayout
         }
     }
@@ -1815,13 +1805,8 @@ private struct ScannerOptionLabel: View {
 
     @ViewBuilder
     private var adaptiveLabel: some View {
-        if #available(iOS 26.0, *) {
-            labelContent
-                .glassEffect(.regular.interactive(isInteractive), in: .capsule)
-        } else {
-            labelContent
-                .background(.ultraThinMaterial, in: Capsule())
-        }
+        labelContent
+            .glassEffect(.regular.interactive(isInteractive), in: .capsule)
     }
 
     private var labelContent: some View {

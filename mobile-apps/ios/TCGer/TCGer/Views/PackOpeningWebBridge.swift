@@ -22,9 +22,7 @@ final class PackOpeningWebSession: ObservableObject {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         configuration.preferences.isTextInteractionEnabled = false
-        if #available(iOS 17.0, *) {
-            configuration.preferences.inactiveSchedulingPolicy = .none
-        }
+        configuration.preferences.inactiveSchedulingPolicy = .none
         configuration.userContentController.add(coordinator, name: PackOpeningWebCoordinator.bridgeName)
         configuration.userContentController.addScriptMessageHandler(
             coordinator.resourceBridge,

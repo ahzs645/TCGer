@@ -255,11 +255,7 @@ struct OnlineCodeScannerSheet: View {
 
     @ViewBuilder
     private var scannerToolbar: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: AppSpacing.medium) {
-                scannerToolbarContent
-            }
-        } else {
+        GlassEffectContainer(spacing: AppSpacing.medium) {
             scannerToolbarContent
         }
     }
@@ -275,13 +271,8 @@ struct OnlineCodeScannerSheet: View {
 
             Spacer(minLength: AppSpacing.small)
 
-            if #available(iOS 26.0, *) {
-                saveButton
-                    .buttonStyle(.glassProminent)
-            } else {
-                saveButton
-                    .buttonStyle(.borderedProminent)
-            }
+            saveButton
+                .buttonStyle(.glassProminent)
         }
     }
 
@@ -329,13 +320,8 @@ struct OnlineCodeScannerSheet: View {
 
     @ViewBuilder
     private var adaptiveGameModeLabel: some View {
-        if #available(iOS 26.0, *) {
-            gameModeLabelContent
-                .glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            gameModeLabelContent
-                .background(.ultraThinMaterial, in: Capsule())
-        }
+        gameModeLabelContent
+            .glassEffect(.regular.interactive(), in: .capsule)
     }
 
     private var gameModeLabelContent: some View {
@@ -354,20 +340,12 @@ struct OnlineCodeScannerSheet: View {
 
     @ViewBuilder
     private func adaptiveCircleLabel(systemImage: String) -> some View {
-        if #available(iOS 26.0, *) {
-            Image(systemName: systemImage)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-                .glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            Image(systemName: systemImage)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.ultraThinMaterial, in: Circle())
-        }
+        Image(systemName: systemImage)
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
     @ViewBuilder
@@ -382,11 +360,7 @@ struct OnlineCodeScannerSheet: View {
 
     @ViewBuilder
     private var capturedCodesTray: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: AppSpacing.small) {
-                capturedCodesTrayContent
-            }
-        } else {
+        GlassEffectContainer(spacing: AppSpacing.small) {
             capturedCodesTrayContent
         }
     }
@@ -435,11 +409,7 @@ struct OnlineCodeScannerSheet: View {
         .frame(height: 44)
         .contentShape(Capsule())
 
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            content.background(.ultraThinMaterial, in: Capsule())
-        }
+        content.glassEffect(.regular.interactive(), in: .capsule)
     }
 
     @ViewBuilder
@@ -451,11 +421,7 @@ struct OnlineCodeScannerSheet: View {
             .padding(.horizontal, AppSpacing.medium)
             .padding(.vertical, AppSpacing.small)
 
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: .capsule)
-        } else {
-            content.background(.ultraThinMaterial, in: Capsule())
-        }
+        content.glassEffect(.regular, in: .capsule)
     }
 
     private var gameModeTitle: String {

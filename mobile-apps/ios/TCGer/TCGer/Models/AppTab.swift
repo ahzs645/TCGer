@@ -131,7 +131,12 @@ enum AppTab: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    static let defaultOrder: [AppTab] = allCases
+    /// Scanning is a core action, so it starts in the bar instead of under
+    /// More. Only the first four tabs fit beside More when it is needed.
+    static let defaultOrder: [AppTab] = {
+        let leading: [AppTab] = [.home, .collections, .scan, .sets]
+        return leading + allCases.filter { !leading.contains($0) }
+    }()
 
     /// Rebuild a stored order into a valid one: drop anything unrecognized and
     /// append tabs added by a newer build so they are not silently missing.

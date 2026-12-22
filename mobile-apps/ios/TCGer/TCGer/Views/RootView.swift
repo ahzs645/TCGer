@@ -81,7 +81,7 @@ struct RootView: View {
                 .background(.regularMaterial)
             }
         }
-        .alert(errorMessage == nil ? "Sign-in Storage" : "Oops", isPresented: Binding(
+        .alert(errorMessage == nil ? "Sign-in Storage" : "Something Went Wrong", isPresented: Binding(
             get: { errorMessage != nil || environmentStore.tokenPersistenceWarning != nil },
             set: { if !$0 {
                 if errorMessage != nil { self.errorMessage = nil }

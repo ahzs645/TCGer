@@ -1,25 +1,19 @@
-# On-device Embedding Scanner (Experimental)
+# On-device embedding scanner
 
-This directory now contains the scaffolding for a third card recognition strategy that mirrors the "instance retrieval" pipeline outlined in the BG Snapshot article. The goal is to remove the dependency on server-powered OCR search by running three steps locally:
-
-1. **Rectangle isolation** – `CardCropper` shares a Vision-powered rectangle detector plus a Core Image perspective normalizer so that every downstream strategy works with frames that look like the training distribution.
-2. **Embedding inference** – `CardEmbeddingEncoder` is a thin wrapper around a Core ML encoder (for example a SimCLR/Barlow Twins tuned MobileNet). It expects a compiled model named `CardEmbeddings.mlmodelc` in the app bundle and returns the raw float vector produced by the model's `embedding` output. Before the resize/centre-crop contract every query crop passes through `QueryColorNormalization` when the game's acceptance policy declares `queryNormalization: grey-world-autocontrast` (Magic): a grey-world white balance then a per-channel 1 % autocontrast, pixel-exact with the Android and trainer implementations. It exists because hand-held crops arrive low-contrast under a room colour cast while the gallery is embedded from clean renders (2026-08-30: correct family first on 79 → 104 of 108 labeled Magic crops); it is per game because the Pokémon encoder, trained toward camera captures, loses under it.
-3. **Approximate nearest-neighbor lookup** – `AnnoyIndexStore` (placeholder) and `CardIndexMetadataStore` represent the offline ANN index and the metadata table that maps ANN rows to `CardDetails`. Today the store reads JSON, but it is structured so you can drop in a SwiftAnnoy-backed memory-mapped `.ann` file without touching call sites.
-
-The `BoardCardEmbeddingScannerStrategy` wires the three pieces together, exposes the `.mlDetector` `ScanStrategyKind`, and is registered in `CardScannerCoordinator.makeDefault()`. At runtime the flow is:
+The shipped card recognizer. It finds the card, embeds the crop and looks the
+embedding up in a bundled or downloaded catalog index, without a server:
 
 ```
-video frame -> CardCropper -> CardEmbeddingEncoder -> ANN lookup -> CardScanResult
+video frame -> CardCropper -> CardEmbeddingEncoder -> index lookup -> CardScanResult
 ```
 
-## How to finish the pipeline
+1. **Card outline** – `CardCropper` uses the bundled `CardObjectDetector` plus Vision rectangle requests, then a Core Image perspective correction, so every strategy works with frames that look like the training distribution.
+2. **Embedding** – `CardEmbeddingEncoder` wraps the per-game Core ML encoder (ArcFace by default, DINOv2 as the rollback; see "Dual-encoder recognition" below) and returns the raw vector from its `embedding` output. Before the resize/centre-crop contract every query crop passes through `QueryColorNormalization` when the game's acceptance policy declares `queryNormalization: grey-world-autocontrast` (Magic): a grey-world white balance then a per-channel 1 % autocontrast, pixel-exact with the Android and trainer implementations. It exists because hand-held crops arrive low-contrast under a room colour cast while the gallery is embedded from clean renders (2026-08-30: correct family first on 79 → 104 of 108 labeled Magic crops); it is per game because the Pokémon encoder, trained toward camera captures, loses under it.
+3. **Nearest-neighbour lookup** – `AnnoyIndexStore` memory-maps the packed Int8 index and ranks it with an exact cosine search; the name is historical and no Annoy library is involved. `CardIndexMetadataStore` maps index rows to card details.
 
-- **Train a model**: fine-tune a lightweight encoder (e.g., MobileNetV3, EfficientNet-Lite) with SimCLR/Barlow Twins/BOYL on your card catalog. Export the encoder head alone and compile it as `CardEmbeddings.mlmodelc` with an `image` input and `embedding` output.
-- **Bake the index**: generate embeddings for every catalog item and build an Annoy (or Faiss/HNSW) index. Ship the `.ann` binary plus a compact metadata JSON (`CardsIndexMetadata.json`). Update `AnnoyIndexStore` to memory-map the ANN file and to return ids via `AnnoyIndex.getNNsForVector` instead of brute-force cosine distance.
-- **Update metadata**: include enough context in each metadata entry (tcg, rarity, pricing seed) to build `CardDetails` without hitting the API, then optionally hydrate prices by calling the backend after a match is confirmed.
-- **Tune heuristics**: `BoardCardEmbeddingScannerStrategy` currently transforms distances into confidence scores with a simple clamp. Feed device measurements back into this function and add multi-frame voting (store the top candidate for the last N frames and require agreement) before surfacing a result.
+`BoardCardEmbeddingScannerStrategy` wires these together, exposes the `.mlDetector` `ScanStrategyKind`, and is registered in `CardScannerCoordinator.makeDefault()`. Acceptance thresholds are per game in `ScannerGameAcceptancePolicy`. Package contents and installation are described in `docs/scanner-asset-packaging.md`.
 
-The scaffolding compiles on-device today even without the real assets, allowing you to iterate on the ML/index artifacts independently from the app code. Once the artifacts are ready, drop them into the app bundle (or download/cached them via `CacheManager`) and the scanner strategy will start returning results without blocking on network latency.
+The dated sections below are a work log. Where one of them disagrees with the code, the code is current.
 
 ## Live pipeline mechanics (ported from The Tin, 2026-08-12)
 
@@ -129,10 +123,12 @@ TCGer-Session-Reference corpus) plus a read of the pipeline:
 
 ### The four options (`ScannerPerfOptions.swift`)
 
-All DEFAULT OFF; each reads env `SCANNER_PERF_*` (drive tests via
+These were introduced default OFF. Validated options have since been turned ON;
+only `scannerPerfBatchedOrientation` is still opt-in (`ScannerPerfOptions.swift`
+has the current value of each). Each reads env `SCANNER_PERF_*` (drive tests via
 `TEST_RUNNER_` passthrough) then a `UserDefaults` key, checked at call time.
-User-facing toggles live in the Scanner Options popover ("Speed
-(Experimental)" section, `ScannerSessionControls.swift`).
+The toggles live in Settings → Developer Tools → Scanner Performance
+(`ScannerSessionControls.swift`).
 
 1. `scannerPerfVectorizedANN` — one vDSP matrix-vector product over a flat
    buffer ranks candidates, then the top-(limit+8) shortlist is re-ranked

@@ -13,6 +13,9 @@ struct DashboardView: View {
     @State private var selectedCollection: Collection?
     @State private var hasLoaded = false
     @State private var loadID: UUID?
+    @State private var showingCreateSheet = false
+    @State private var createErrorMessage: String?
+    @State private var pendingCreateError: String?
 
     private let apiService = APIService()
     private var recentCollections: [Collection] {
@@ -80,7 +83,10 @@ struct DashboardView: View {
 
                         // Recent Collections
                         if recentCollections.isEmpty {
-                            EmptyStateView()
+                            EmptyStateView(
+                                hasUnsortedCards: collections.contains { $0.isUnsortedBinder && $0.totalCopies > 0 },
+                                onCreate: environmentStore.isAuthenticated ? { showingCreateSheet = true } : nil
+                            )
                         } else {
                             RecentCollectionsSection(
                                 collections: recentCollections,
@@ -111,6 +117,33 @@ struct DashboardView: View {
             .refreshable {
                 await loadData()
             }
+            .sheet(isPresented: $showingCreateSheet, onDismiss: {
+                // An alert raised while the sheet is still up can be dropped.
+                createErrorMessage = pendingCreateError
+                pendingCreateError = nil
+            }) {
+                CreateBinderSheet(onCreateWithPresentation: { name, description, colorHex, defaultCondition, presentation in
+                    await createBinder(CreateCollectionInput(
+                        name: name,
+                        description: description,
+                        colorHex: colorHex,
+                        defaultCondition: defaultCondition,
+                        containerType: presentation.containerType,
+                        imageUrl: presentation.imageUrl,
+                        associatedTcg: presentation.associatedTcg,
+                        associatedSetCode: presentation.associatedSetCode,
+                        associatedSetName: presentation.associatedSetName
+                    ))
+                })
+            }
+            .alert("Couldn’t Create Binder", isPresented: Binding(
+                get: { createErrorMessage != nil },
+                set: { if !$0 { createErrorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { createErrorMessage = nil }
+            } message: {
+                Text(createErrorMessage ?? "Please try again.")
+            }
             .navigationDestination(isPresented: Binding(
                 get: { selectedCollection != nil },
                 set: { if !$0 { selectedCollection = nil } }
@@ -120,6 +153,24 @@ struct DashboardView: View {
                         .onDisappear { Task { await loadData() } }
                 }
             }
+    }
+
+    @MainActor
+    private func createBinder(_ input: CreateCollectionInput) async {
+        let session = environmentStore.sessionIdentity
+        guard let token = session.token else { return }
+        do {
+            _ = try await APICollectionRepository(apiService: apiService).createCollection(
+                config: session.configuration,
+                token: token,
+                input: input
+            )
+            guard environmentStore.matches(session), !Task.isCancelled else { return }
+            await loadData(force: true)
+        } catch {
+            guard environmentStore.matches(session), !Task.isCancelled else { return }
+            pendingCreateError = error.localizedDescription
+        }
     }
 
     @MainActor
@@ -262,20 +313,23 @@ private struct RecentCollectionsSection: View {
 
 // MARK: - Empty State
 private struct EmptyStateView: View {
+    let hasUnsortedCards: Bool
+    let onCreate: (() -> Void)?
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "folder.badge.plus")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
-            Text("No Binders Yet")
-                .font(.title2)
-                .fontWeight(.semibold)
-            Text("Create your first binder to start organizing your TCG collection.")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
+        ContentUnavailableView {
+            Label("No Binders Yet", systemImage: "folder.badge.plus")
+        } description: {
+            Text(hasUnsortedCards
+                ? "Your cards are in Unsorted. Create a binder to organize them."
+                : "Create your first binder to start organizing your cards.")
+        } actions: {
+            if let onCreate {
+                Button("Create Binder", systemImage: "plus", action: onCreate)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+            }
         }
-        .padding(.vertical, 40)
+        .padding(.vertical, AppSpacing.section)
     }
 }
